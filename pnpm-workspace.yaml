@@ -1,0 +1,7 @@
+packages:
+  - protocol
+  - verify
+  - web
+onlyBuiltDependencies:
+  - "@biomejs/biome"
+  - sharp

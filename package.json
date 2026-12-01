@@ -1,0 +1,27 @@
+{
+  "name": "cohold",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Cohold: raise money by selling real ownership, and govern it under one signed charter that binds founders too. Bitcoin-native, non-custodial, and verifiable by anyone from public data.",
+  "packageManager": "pnpm@10.30.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @cohold/web dev",
+    "build": "pnpm --filter @cohold/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check . && node tools/check-text.ts",
+    "format": "biome check --write .",
+    "test": "pnpm -r test",
+    "vectors": "node protocol/scripts/vectors.ts",
+    "verify": "node verify/cli.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "24.19.0",
+    "typescript": "7.0.2"
+  }
+}

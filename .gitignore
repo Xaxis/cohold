@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# builds and scratch
+build/
+out/
+*.log
+.DS_Store
+
+# downloaded raw datasets are re-fetched by scripts/fetch-*.ts (each names its source)
+data/raw/cache/
+
+# agent worktrees, local settings, private notes
+.claude/worktrees/
+.claude/settings.local.json
+.claude/handoffs/*.private.md
+
+# the site
+node_modules/
+.next/
+.next-dev/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
