@@ -1,0 +1,53 @@
+# Venture pages, votes and founder actions
+
+The public face of a venture: its cap table, seats, clocks, charter, votes and updates, all
+folded from signed records; plus the pages to propose, vote and act as a founder.
+
+<!-- covers: page:/ventures, page:/v/[slug], page:/v/[slug]/act, page:/v/[slug]/p/[pid], page:/v/[slug]/propose, api:GET /v/[slug]/bundle.json -->
+
+## Sub-features
+
+- page: `/v/<slug>` shows owners (table), seats with term ends, clocks (next vote close,
+  next update due), the charter in plain words, votes, updates and backing.
+- time travel: a range slider on the venture page ("Time travel") refolds the register at
+  any block since formation; clocks and the cap table follow it.
+- bundle: `/v/<slug>/bundle.json` is every record with its stamps and anchors
+  (`cohold_bundle`, `venture`, `written_at_height`, `records`, `anchors`); anyone can fold it.
+- propose: `/v/<slug>/propose` opens a vote (general, issue, amend with a redline, founder
+  removal, appointment, milestone).
+- vote: `/v/<slug>/p/<pid>` shows the count, ballots and the rule; signed-in holders vote;
+  anyone records the result once it is decided.
+- act: `/v/<slug>/act` lets a seated founder post an update, move to a new key, or resign.
+- list: `/ventures` lists public ventures.
+
+## How to reach it
+
+- `/ventures`, then a venture; the venture page links to propose, each vote and "Post or act".
+- Keyboard on `/v/<slug>` (outside form fields): `[` and `]` move time travel a month back or
+  forward, `{` and `}` a year, `n` returns to now.
+
+## How to check it
+
+Static: `pnpm test` (fold, votes, seats, time travel in `protocol/test/fold.test.ts`).
+
+Runtime, read only:
+
+```sh
+curl -s localhost:$PORT/v/demo-co | grep -o '<h1[^>]*>[^<]*'            # <h1 ...>Demo Co.
+curl -s localhost:$PORT/v/demo-co/bundle.json | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['cohold_bundle'],len(d['records']))"
+node verify/cli.ts http://localhost:$PORT/v/demo-co | tail -8           # folds match the page
+```
+
+Runtime, writing: the smoke run opens a vote, casts both ballots and records the result;
+`SMOKE_ACT=1` adds an update, a key change (co-signed by a majority of seated founders)
+and a resignation, and checks `/v/<slug>` and `/v/<slug>/act` answer 200 for the founder.
+
+Proves it when: the page's owners and the CLI's "Counting signatures still waiting"
+fold agree, and the smoke run ends without an error.
+
+## Gotchas
+
+- New records show "pending" until Bitcoin anchors them (an hour or more); the page's
+  provisional view counts them, the confirmed view does not.
+- `/v/<slug>/act` answers 404 to anyone who is not a seated founder.
+- The bundle is served `no-store`; a cached copy once hid a new proposal.

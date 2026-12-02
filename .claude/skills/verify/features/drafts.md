@@ -1,0 +1,39 @@
+# Drafts and invitations
+
+A founder drafts a charter with defaults, live plain-language preview and lint, invites
+co-founders, then freezes it into a formation record for everyone to sign.
+
+<!-- covers: page:/drafts/[id], page:/invite/[token], page:/home, api:* /api/drafts*, api:POST /api/invites/accept -->
+
+## Sub-features
+
+- create: `POST /api/drafts {"name"}` returns the draft id; `/drafts/<id>` is the builder.
+- edit: the builder autosaves with `PUT /api/drafts/<id>` 700 ms after the last change.
+- lint: danger and warning findings show beside the clause they concern.
+- invite: `POST /api/drafts/<id>/invite {"founder","email"}` mails a link to `/invite/<token>`.
+- accept: `POST /api/invites/accept {"token","address"}` binds the invitee and one of their
+  keys to a founder row. Only while the draft is being edited (409 once signing or formed).
+- freeze: `POST /api/drafts/<id>/freeze` turns the draft into a formation record and
+  answers its id; signing happens on `/r/<id>`.
+- home: `/home` lists the signed-in person's drafts and ventures.
+
+## How to reach it
+
+- `/home` (signed in), then "New venture"; `/drafts/<id>`; the emailed `/invite/<token>`.
+
+## How to check it
+
+Static: `pnpm typecheck`; protocol defaults and lint in `protocol/test/bundle.test.ts`.
+
+Runtime: the smoke run (see `../SKILL.md`) drafts, invites Ben, accepts as Ben, freezes
+and has both founders sign. Proves it when it prints the formation id and the venture
+becomes public at `/v/<slug>`.
+
+In a browser: open `/drafts/<id>`, change a founder's shares, wait a second, reload: the
+change persisted. Set removal to "founders decide": a danger finding appears.
+
+## Gotchas
+
+- Accepting an invitation on a draft that is already signing answers 409 "the founders
+  are already signing this charter". Reopen the draft first (any edit by the owner does).
+- Freezing withdraws nothing; editing a signing draft withdraws its record.

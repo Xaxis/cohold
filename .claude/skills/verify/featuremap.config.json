@@ -1,0 +1,45 @@
+{
+  "manual": [
+    {
+      "kind": "job",
+      "label": "smoke",
+      "entry": "web/scripts/smoke.ts",
+      "reach": "cd web && node --env-file=../.env scripts/smoke.ts http://localhost:$PORT \"Smoke Test <name>\"",
+      "area": "ops"
+    },
+    {
+      "kind": "job",
+      "label": "deploy",
+      "entry": "tools/site/deploy.sh",
+      "reach": "VERCEL_TOKEN=... tools/site/deploy.sh",
+      "area": "ops"
+    },
+    {
+      "kind": "job",
+      "label": "migrate",
+      "entry": "web/scripts/migrate.ts",
+      "reach": "pnpm --filter @cohold/web migrate",
+      "area": "ops"
+    },
+    {
+      "kind": "job",
+      "label": "shots",
+      "entry": "tools/site/shots.ts",
+      "reach": "~/.claude/claude-core/bin/heavy node tools/site/shots.ts <origin>",
+      "area": "ops"
+    },
+    {
+      "kind": "job",
+      "label": "flow",
+      "entry": "tools/site/flow.ts",
+      "reach": "node tools/site/flow.ts --url http://localhost:$PORT [--out DIR]",
+      "area": "ops"
+    }
+  ],
+  "tests": [
+    "web/scripts/smoke.ts",
+    "tools/site/shots.ts",
+    "tools/site/flow.ts"
+  ],
+  "url": "http://localhost:$PORT"
+}
