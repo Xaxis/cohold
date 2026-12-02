@@ -11,9 +11,16 @@ export interface Sentence {
   path: string;
   section: string;
   text: string;
-  /** false for free-text clauses the protocol cannot check. */
+  /**
+   * true when the fold enforces the rule: ownership, seats, decisions and votes. false for rules
+   * the company keeps itself, outside this software for now (owner protections, the treasury,
+   * transfers and exits), and for free-text clauses.
+   */
   machine: boolean;
 }
+
+/** Sections whose rules the fold does not enforce yet: the company keeps them. */
+const KEPT_BY_THE_COMPANY = new Set(["protections", "treasury", "transfers", "exits"]);
 
 export const SECTION_TITLES: Record<string, string> = {
   registrar: "The register",
@@ -64,13 +71,13 @@ const num = (n: number) => n.toLocaleString("en-US");
 export function explain(c: Charter): Sentence[] {
   const out: Sentence[] = [];
   const add = (section: string, path: string, text: string) =>
-    out.push({ section, path, text, machine: true });
+    out.push({ section, path, text, machine: !KEPT_BY_THE_COMPANY.has(section) });
 
   add(
     "registrar",
     "registrar",
     c.registrar.by === "founders"
-      ? `The register of who owns what is kept by the founders: ${c.registrar.threshold === 1 ? "any one seated founder" : `any ${String(c.registrar.threshold)} seated founders`} can record a change, and only a change these rules allow.`
+      ? `The register of who owns what is kept by the founders: ${c.registrar.threshold === "majority" ? "a majority of the seated founders" : c.registrar.threshold === 1 ? "any one seated founder" : `any ${String(c.registrar.threshold)} seated founders`} must sign each change, and only a change these rules allow.`
       : `The register of who owns what is kept by ${String(c.registrar.addresses.length)} named key${c.registrar.addresses.length === 1 ? "" : "s"}, ${String(c.registrar.threshold)} of which must sign each change. They can record only changes these rules allow.`,
   );
 

@@ -7,13 +7,15 @@
  *
  * It downloads (or reads) the venture's bundle, verifies every OC Stamp signature (BIP-322) and
  * every OpenTimestamps proof against Bitcoin block headers, then folds the records into the cap
- * table, founder seats and votes. Headers come from mempool.space unless --headers names another
- * Esplora API (your own node's, ideally). Exit status 1 means something did not verify.
+ * table, founder seats and votes. Each block header must carry real proof of work, and by default
+ * mempool.space and blockstream.info must both return it; --headers names one Esplora API to use
+ * instead (your own node's, ideally). Exit status 1 means something did not verify.
  */
 import { readFile } from "node:fs/promises";
 import {
+  checkedHeaderSource,
+  DEFAULT_HEADER_APIS,
   fold,
-  mempoolHeaderSource,
   otsAnchorCheck,
   stateRootOf,
   type VentureState,
@@ -26,7 +28,7 @@ const flag = (name: string) => {
   return i >= 0 ? args.splice(i, 2)[1] : undefined;
 };
 const atArg = flag("--at");
-const headersUrl = flag("--headers") ?? "https://mempool.space/api";
+const headersUrl = flag("--headers");
 const source = args[0];
 if (!source) {
   console.error(
@@ -45,10 +47,16 @@ async function load(src: string): Promise<unknown> {
   return JSON.parse(await readFile(src, "utf8"));
 }
 
+/** The chain tip: from --headers alone, or the lower of the default explorers' answers. */
 async function tip(): Promise<number> {
-  const r = await fetch(`${headersUrl}/blocks/tip/height`);
-  if (!r.ok) throw new Error("could not read the chain tip");
-  return Number(await r.text());
+  const heights = await Promise.all(
+    (headersUrl ? [headersUrl] : DEFAULT_HEADER_APIS).map(async (api) => {
+      const r = await fetch(`${api}/blocks/tip/height`);
+      if (!r.ok) throw new Error(`could not read the chain tip from ${api}`);
+      return Number(await r.text());
+    }),
+  );
+  return Math.min(...heights);
 }
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -80,7 +88,7 @@ try {
   const bundle = await load(source);
   const rep = await verifyBundle(
     bundle,
-    otsAnchorCheck(mempoolHeaderSource({ baseUrl: headersUrl })),
+    otsAnchorCheck(checkedHeaderSource(headersUrl ? { baseUrl: headersUrl } : {})),
   );
   const sigs = Object.values(rep.signatures).flat();
   console.log(

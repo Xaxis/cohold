@@ -134,6 +134,17 @@ export async function acceptInvite(token: string, v: Viewer, address: string): P
   if (!info) throw new RecordError(404, "no such invitation");
   if (info.person_id && info.person_id !== v.personId)
     throw new RecordError(409, "someone else accepted this invitation");
+  // Accepting changes who the founders are, so it is only possible while the draft is being
+  // edited. Once founders are signing, or the venture has formed, an invitation can't reopen it.
+  if (info.draft.status !== "editing") {
+    if (info.person_id === v.personId) return info.draft_id;
+    throw new RecordError(
+      409,
+      info.draft.status === "signing"
+        ? "the founders are already signing this charter: ask whoever invited you to reopen it"
+        : "this draft is closed",
+    );
+  }
   const data = info.draft.data;
   const f = data.founders.find(
     (x) => x.email === info.email && (!x.person_id || x.person_id === v.personId),
@@ -142,10 +153,11 @@ export async function acceptInvite(token: string, v: Viewer, address: string): P
   f.person_id = v.personId;
   f.address = address;
   if (!f.name.trim()) f.name = v.name;
+  const saved = await pg()`update cohold.drafts set data = ${pg().json(data)}, updated_at = now()
+    where id = ${info.draft_id} and status = 'editing' returning id`;
+  if (saved.length !== 1) throw new RecordError(409, "the draft changed: reload and try again");
   await pg()`update cohold.invites set person_id = ${v.personId}, address = ${address}, accepted_at = now()
     where token_hash = ${sha256(token)}`;
-  await pg()`update cohold.drafts set data = ${pg().json(data)}, status = 'editing', record_id = null,
-    updated_at = now() where id = ${info.draft_id}`;
   await audit({ actor: v.personId, action: "draft.joined", detail: { draft: info.draft_id } });
   return info.draft_id;
 }

@@ -1,4 +1,12 @@
-import { canSign, lint, missing, needsFor, type VentureState } from "@cohold/protocol";
+import {
+  canSign,
+  type Issuance,
+  lint,
+  lintGrants,
+  missing,
+  needsFor,
+  type VentureState,
+} from "@cohold/protocol";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,9 +60,23 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
     >`select address, kind, credential_id from cohold.keys where person_id = ${viewer.personId}`;
     mine = keys.filter((k) => canSign(needs, signed, k.address));
   }
-  const charter = r.body.type === "formation" ? r.body.charter : null;
-  const findings = charter ? lint(charter) : [];
+  // A formation's charter, or the new charter an amendment proposes: both are linted, and danger
+  // findings must be acknowledged before signing either.
+  const b = r.body;
+  const amendment = b.type === "proposal" && b.action?.type === "amend" ? b.action.charter : null;
+  const charter = b.type === "formation" ? b.charter : amendment;
+  const grants: Issuance[] =
+    b.type === "formation" || b.type === "issue"
+      ? b.issuances
+      : b.type === "proposal" && b.action?.type === "issue"
+        ? b.action.issuances
+        : [];
+  const findings = [
+    ...(charter ? lint(charter) : []),
+    ...("height" in b ? lintGrants(grants, b.height) : []),
+  ];
   const danger = findings.filter((f) => f.level === "danger").length;
+  const grantFindings = findings.filter((f) => f.code === "vesting_backdated");
   const names = new Map<string, string>();
   if (r.body.type === "formation") for (const f of r.body.founders) names.set(f.address, f.name);
   for (const h of state?.holders ?? []) names.set(h.address, h.names[0] ?? "");
@@ -78,10 +100,19 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
           <section className="card">
             <RecordSummary body={r.body} s={state} tip={tip} />
           </section>
-          {charter ? (
+          {grantFindings.length ? (
+            <section className="card stack">
+              {grantFindings.map((f) => (
+                <p key={f.path} className="note small warn" style={{ margin: 0 }}>
+                  {f.text}
+                </p>
+              ))}
+            </section>
+          ) : null}
+          {b.type === "formation" ? (
             <section className="card">
               <p className="kicker">The charter you are signing</p>
-              <CharterText charter={charter} findings={findings} />
+              <CharterText charter={b.charter} findings={findings} />
             </section>
           ) : null}
         </div>

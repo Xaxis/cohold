@@ -2,14 +2,14 @@
 
 import {
   type BundleReport,
+  checkedHeaderSource,
   fold,
-  mempoolHeaderSource,
   otsAnchorCheck,
   stateRootOf,
   type VentureState,
   verifyBundle,
 } from "@cohold/protocol";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fmt, pctOf, short } from "@/components/format";
 import { ScrollX } from "@/components/ScrollX";
 
@@ -32,8 +32,14 @@ export function Verifier({ initial }: { initial: string }) {
     root: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Numbers each check: only the latest may change the page, so an earlier one that finishes later
+  // can't put its venture's results under another's (development runs effects twice, and a person
+  // can start a second check before the first is done).
+  const latest = useRef(0);
 
-  const run = useCallback(async (bundle: unknown) => {
+  const run = useCallback(async (bundle: unknown, me: number) => {
+    const live = () => latest.current === me;
+    if (!live()) return;
     setError(null);
     setReport(null);
     setState(null);
@@ -43,7 +49,9 @@ export function Verifier({ initial }: { initial: string }) {
       { label: "Check every anchor against Bitcoin block headers", state: "wait" },
       { label: "Rebuild the cap table, seats and votes", state: "wait" },
     ];
-    const show = () => setSteps(s.map((x) => ({ ...x })));
+    const show = () => {
+      if (live()) setSteps(s.map((x) => ({ ...x })));
+    };
     show();
     try {
       const b = bundle as { records?: unknown[]; anchors?: Record<string, unknown> };
@@ -55,7 +63,8 @@ export function Verifier({ initial }: { initial: string }) {
       s[1] = { ...s[1], state: "run" } as Step;
       s[2] = { ...s[2], state: "run" } as Step;
       show();
-      const rep = await verifyBundle(bundle, otsAnchorCheck(mempoolHeaderSource()));
+      const rep = await verifyBundle(bundle, otsAnchorCheck(checkedHeaderSource()));
+      if (!live()) return;
       const sigs = Object.values(rep.signatures).flat();
       const anchored = sigs.filter((x) => x.anchor !== null).length;
       s[1] = {
@@ -74,12 +83,14 @@ export function Verifier({ initial }: { initial: string }) {
       show();
       setReport(rep);
       const tip = await tipFromMempool();
+      if (!live()) return;
       const confirmed = fold(rep.records, { at: tip, provisional: false });
       const now = fold(rep.records, { at: tip, provisional: true });
       s[3] = { ...s[3], state: "ok", detail: `as of block ${fmt(tip)}` } as Step;
       show();
       setState({ confirmed, now, tip, root: stateRootOf(now) });
     } catch (e) {
+      if (!live()) return;
       const i = s.findIndex((x) => x.state === "run");
       if (i >= 0)
         s[i] = {
@@ -99,12 +110,13 @@ export function Verifier({ initial }: { initial: string }) {
         .replace(/^https?:\/\/[^/]+\/v\//, "")
         .replace(/\/.*$/, "");
       if (!slug) return;
+      const me = ++latest.current;
       try {
         const r = await fetch(`/v/${encodeURIComponent(slug)}/bundle.json`);
         if (!r.ok) throw new Error(`no venture "${slug}" here`);
-        await run(await r.json());
+        await run(await r.json(), me);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        if (latest.current === me) setError(e instanceof Error ? e.message : String(e));
       }
     },
     [run],
@@ -145,10 +157,11 @@ export function Verifier({ initial }: { initial: string }) {
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
+              const me = ++latest.current;
               try {
-                await run(JSON.parse(await f.text()));
+                await run(JSON.parse(await f.text()), me);
               } catch {
-                setError("That file isn't JSON.");
+                if (latest.current === me) setError("That file isn't JSON.");
               }
             }}
           />

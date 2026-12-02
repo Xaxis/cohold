@@ -3,7 +3,7 @@
  * The fold enforces the same rules; this is for asking the right people, and for showing who is
  * still missing.
  */
-import type { VentureState } from "./fold.ts";
+import { registrarK, type VentureState } from "./fold.ts";
 import type { Address, RecordBody } from "./types.ts";
 
 export interface Needs {
@@ -32,8 +32,11 @@ export function needsFor(s: VentureState | null, body: RecordBody): Needs {
     reg.by === "founders"
       ? {
           of: seated,
-          k: Math.min(reg.threshold, Math.max(1, seated.length)),
-          label: "the registrar (a seated founder)",
+          k: registrarK(reg.threshold, seated.length),
+          label:
+            reg.threshold === "majority"
+              ? "the registrar (a majority of seated founders)"
+              : `the registrar (${String(reg.threshold)} seated founder${reg.threshold === 1 ? "" : "s"})`,
         }
       : { of: reg.addresses, k: reg.threshold, label: "the registrar" };
   switch (body.type) {

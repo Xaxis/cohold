@@ -78,7 +78,8 @@ export function Vote({
           <p className="hint" style={{ margin: 0 }}>
             You review the ballot before signing it. It counts once Bitcoin anchors it before the
             close, which takes an hour or two, so don&apos;t leave it to the last block. If you vote
-            twice, your first anchored ballot counts.
+            twice, the ballot Bitcoin anchored first counts; if both land in the same block, the one
+            with the lower record id does. To be sure which counts, vote once.
           </p>
         </section>
       ) : null}

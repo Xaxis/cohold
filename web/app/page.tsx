@@ -18,7 +18,7 @@ const POINTS = [
   },
   {
     title: "Plain words are the rules",
-    text: "Every rule in a charter reads as a sentence anyone can follow, and the same rule is what the software enforces. Dangerous clauses are flagged before anyone signs them.",
+    text: "Every rule in a charter reads as a sentence anyone can follow. The rules on ownership, seats and votes are the same ones the software enforces, and the page marks the few the company keeps itself. Dangerous clauses are flagged before anyone signs them.",
   },
 ];
 

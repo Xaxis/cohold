@@ -298,6 +298,8 @@ if (process.env.SMOKE_ACT === "1") {
   const rkid = await record(ada, rekey);
   await signAndSend(ada, rkid, rekey);
   await signAndSend(ada2, rkid, rekey);
+  // The registrar is a majority of the seated founders: with two seated, Ben signs as well.
+  await signAndSend(ben, rkid, rekey);
 
   st = fold((await verifyBundle(await bundle(slug))).records, { at: tipNow, provisional: true });
   const resign: RecordBody = {

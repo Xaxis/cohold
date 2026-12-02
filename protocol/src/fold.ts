@@ -216,6 +216,8 @@ interface Work {
   proposals: Map<RecordId, ProposalState>;
   /** When each address held a seated founder seat, ends inclusive: who could speak for the venture. */
   spans: { address: Address; from: Height; to: Height | null }[];
+  /** Key changes, old address to new: a vote about a founder follows their seat to a new key. */
+  moved: Map<Address, Address>;
   /** Effective height reached so far: lapses up to here have been processed. */
   height: Height;
 }
@@ -265,6 +267,19 @@ function weightsAt(w: Work, h: Height): Map<Address, number> {
     if (votes > 0) weights.set(l.holder, (weights.get(l.holder) ?? 0) + votes);
   }
   return weights;
+}
+
+/** How many seated founders a founders-kept register needs for a change. */
+export function registrarK(threshold: number | "majority", seatedCount: number): number {
+  const n = Math.max(1, seatedCount);
+  return threshold === "majority" ? Math.floor(n / 2) + 1 : Math.min(threshold, n);
+}
+
+/** Where an address's seat and holdings are now, following every key change since. */
+function current(w: Work, a: Address): Address {
+  let x = a;
+  for (let i = 0; i < 1000 && w.moved.has(x); i++) x = w.moved.get(x) as Address;
+  return x;
 }
 
 function seated(w: Work): Address[] {
@@ -462,7 +477,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
   const registrarGroup = (): Requirement["groups"][number] => {
     const reg = w.charter.registrar;
     return reg.by === "founders"
-      ? { of: seated(w), k: Math.min(reg.threshold, Math.max(1, seated(w).length)) }
+      ? { of: seated(w), k: registrarK(reg.threshold, seated(w).length) }
       : { of: reg.addresses, k: reg.threshold };
   };
 
@@ -504,6 +519,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     seats: new Map(),
     proposals: new Map(),
     spans: [],
+    moved: new Map(),
     height: formation.height,
   };
 
@@ -633,7 +649,11 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     }
     for (const st of all) {
       const c = chosen.get(st.voter);
-      if (c && c.r.id !== st.id && st.note === null) st.note = "this voter's earlier ballot counts";
+      if (c && c.r.id !== st.id && st.note === null)
+        st.note =
+          anchorOf(st.anchored) === c.anchor
+            ? "anchored in the same block as this voter's other ballot, which counts (the lower record id wins)"
+            : "this voter's earlier ballot counts";
     }
     return { chosen, all };
   }
@@ -750,12 +770,13 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         } else if (a?.type === "issue") {
           checkIssuances(w, c, a.issuances, e);
         } else if (a?.type === "remove_founder") {
-          if (w.seats.get(a.address)?.status !== "seated") reject("that address holds no seat");
+          if (w.seats.get(current(w, a.address))?.status !== "seated")
+            reject("that address holds no seat");
         } else if (a?.type === "appoint_founder") {
           if (w.seats.get(a.founder.address)?.status === "seated")
             reject("that address already holds a seat");
         } else if (a?.type === "renew_founder") {
-          const s = w.seats.get(a.address);
+          const s = w.seats.get(current(w, a.address));
           if (!s) reject("that address has never held a seat");
           const seat = s as SeatState;
           const lapsedThisTerm = seat.status === "lapsed" && seat.ended_at === seat.term_end;
@@ -802,6 +823,8 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           for (const id of b.ballots) {
             const found = [...chosen.values()].find((c) => c.r.id === id);
             if (!found) reject(`ballot ${id} is not its voter's counting ballot`);
+            if ((found as { anchor: number }).anchor > prop.closes)
+              reject(`ballot ${id} was anchored after the vote closed`);
             const fb = (found as { r: SignedRecord }).r.body as BallotBody;
             use.push({ voter: fb.voter, choice: fb.choice });
           }
@@ -827,7 +850,12 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           if (a.type === "issue") checkIssuances(w, w.charter, a.issuances, e);
           if (a.type === "amend" && a.charter.version !== w.charter.version + 1)
             reject("the charter changed since the proposal; this amendment is stale");
-          if (a.type === "remove_founder" && w.seats.get(a.address)?.status !== "seated")
+          if (
+            a.type === "remove_founder" &&
+            w.seats.get(current(w, a.address))?.status !== "seated"
+          )
+            reject("that founder no longer holds a seat");
+          if (a.type === "renew_founder" && !w.seats.has(current(w, a.address)))
             reject("that founder no longer holds a seat");
         }
         return;
@@ -873,7 +901,9 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           body: b,
           proposer: signers,
           opened: e,
-          closes: b.closes,
+          // Every vote gets the charter's full minimum period from the block it took effect, however
+          // early its author claimed to have written it.
+          closes: Math.max(b.closes, e + w.charter.voting.min_period_blocks),
           rule: w.charter.decisions[b.decision],
           weights,
           total,
@@ -902,7 +932,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         } else if (a.type === "remove_founder") {
           endSeat(
             w,
-            w.seats.get(a.address) as SeatState,
+            w.seats.get(current(w, a.address)) as SeatState,
             e,
             p.body.decision === "founder_remove_cause" ? "removed_for_cause" : "removed",
             r.id,
@@ -914,7 +944,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           );
           openSpan(w, a.founder.address, e);
         } else if (a.type === "renew_founder") {
-          const s = w.seats.get(a.address) as SeatState;
+          const s = w.seats.get(current(w, a.address)) as SeatState;
           const boundary = s.term_end;
           if (s.status === "lapsed" && s.ended_at === boundary) {
             // Renewed after the term ran out: the new term starts where the old one ended.
@@ -947,6 +977,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         (w.lots.get(b.lot) as LotState).resolved[b.milestone] = e;
         return;
       case "rekey": {
+        w.moved.set(b.from, b.to);
         for (const l of w.lots.values()) if (l.holder === b.from) l.holder = b.to;
         const s = w.seats.get(b.from);
         if (s) {

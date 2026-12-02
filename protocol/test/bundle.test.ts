@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Bundle, checkSignature, stampMessage, verifyBundle } from "../src/bundle.ts";
-import { defaultCharter } from "../src/defaults.ts";
+import { defaultCharter, defaultVesting } from "../src/defaults.ts";
 import { explain, redline } from "../src/explain.ts";
 import { fold } from "../src/fold.ts";
-import { lint } from "../src/lint.ts";
-import { ADA, BEN, CY, SIGNED_AT, signed, twoFounders } from "./kit.ts";
+import { lint, lintGrants } from "../src/lint.ts";
+import { BLOCKS_PER_YEAR } from "../src/vesting.ts";
+import { ADA, BEN, CY, H0, issuance, SIGNED_AT, signed, twoFounders } from "./kit.ts";
 
 test("a record's stamps verify, and tampering with one byte breaks them", async () => {
   const { body } = twoFounders();
@@ -83,6 +84,34 @@ test("lint finds entrenchment against the real cap table", () => {
   const codes = lint(bad).map((x) => x.code);
   assert.ok(codes.includes("amend_by_founders"));
   assert.ok(codes.includes("supervote_forever"));
+});
+
+test("removal for cause that needs the founder's own consent is dangerous too", () => {
+  const c = defaultCharter();
+  c.decisions.founder_remove_cause = {
+    by: "vote",
+    threshold_bp: 5000,
+    quorum_bp: 3334,
+    founder_consent: true,
+  };
+  const f = lint(c).filter((x) => x.code === "removal_needs_consent");
+  assert.deepEqual(
+    f.map((x) => [x.level, x.path]),
+    [["danger", "decisions.founder_remove_cause"]],
+  );
+});
+
+test("vesting that starts long before the grant is pointed out with what it hands over", () => {
+  const fair = issuance(ADA, 4_000_000, defaultVesting(H0 - 500));
+  assert.deepEqual(lintGrants([fair], H0), [], "a few days back is normal");
+  const back = issuance(BEN, 4_000_000, defaultVesting(H0 - 2 * BLOCKS_PER_YEAR));
+  const [f] = lintGrants([fair, back], H0);
+  assert.equal(f?.code, "vesting_backdated");
+  assert.equal(f?.path, "issuances[1].vesting.start");
+  assert.match(
+    f?.text ?? "",
+    /^Ben's vesting starts about 2 years before this record, so 2,000,000 of 4,000,000 shares are vested/,
+  );
 });
 
 test("a redline shows exactly the sentences that changed", () => {

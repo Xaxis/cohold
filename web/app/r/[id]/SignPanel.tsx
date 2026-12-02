@@ -1,7 +1,7 @@
 "use client";
 
 import { type RecordBody, signRecord, stampMessage } from "@cohold/protocol";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { messageOf, post } from "@/lib/api";
 import { deviceKeys, type LocalKey, sign, unlockPasskey } from "@/lib/keys";
 
@@ -27,7 +27,10 @@ export function SignPanel({
   keys: MyKey[];
   danger: number;
 }) {
-  const [signedAt] = useState(nowStamp);
+  // The signing time is part of the signed message. It is taken in the browser once the page is
+  // live, never during the server render, so what is shown is exactly what gets signed.
+  const [signedAt, setSignedAt] = useState<string | null>(null);
+  useEffect(() => setSignedAt(nowStamp()), []);
   const [chosen, setChosen] = useState(keys[0]?.address ?? "");
   const [ack, setAck] = useState(danger === 0);
   const [busy, setBusy] = useState(false);
@@ -35,12 +38,12 @@ export function SignPanel({
   const [walletSig, setWalletSig] = useState("");
   const key = keys.find((k) => k.address === chosen);
   const shown = useMemo(
-    () => (chosen ? stampMessage(body, chosen, signedAt) : null),
+    () => (chosen && signedAt ? stampMessage(body, chosen, signedAt) : null),
     [body, chosen, signedAt],
   );
 
   async function go() {
-    if (!key || !shown) return;
+    if (!key || !shown || !signedAt) return;
     setBusy(true);
     setError(null);
     try {
@@ -151,7 +154,12 @@ export function SignPanel({
           read the {danger} clause(s) marked dangerous.
         </label>
       ) : null}
-      <button type="button" className="btn seal" disabled={busy || !ack} onClick={() => void go()}>
+      <button
+        type="button"
+        className="btn seal"
+        disabled={busy || !ack || !shown}
+        onClick={() => void go()}
+      >
         {busy ? "Signing…" : key?.kind === "passkey" ? "Sign with my passkey" : "Sign"}
       </button>
       <p className="hint" style={{ margin: 0 }}>

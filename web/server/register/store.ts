@@ -7,6 +7,7 @@ import {
   type Bundle,
   type BundleRecord,
   checkSignature,
+  FoldError,
   fold,
   isRegister,
   missing,
@@ -23,6 +24,7 @@ import {
   type VentureState,
 } from "@cohold/protocol";
 import type { OtsProof } from "@orangecheck/stamp-ots";
+import { take } from "../auth/limits";
 import { tipHeight } from "../chain";
 import { randomId } from "../crypto";
 import { pg } from "../db";
@@ -182,13 +184,26 @@ export async function createRecord(
   }
   const id = recordId(body);
   const venture = body.type === "formation" ? id : body.venture;
+  const room = await take([
+    { name: "records-person-h", who: personId, limit: 60, windowSec: 3600 },
+    { name: "records-venture-h", who: venture, limit: 600, windowSec: 3600 },
+  ]);
+  if (!room.ok) throw new RecordError(429, "too many new records: try again later");
   let state: VentureState | null = null;
+  let view: VentureView | undefined;
   if (body.type !== "formation") {
-    const view = await ventureView(venture);
+    view = await ventureView(venture);
     if (!view) throw new RecordError(404, "no such venture");
     state = view.now;
     if (isRegister(body) && body.prev !== view.now.head)
       throw new RecordError(409, "the register moved on: reload and try again");
+  }
+  // A record's height starts its clocks (terms, vesting, vote periods), so it must be now. Ballots
+  // carry no height.
+  if (body.type !== "ballot") {
+    const tip = view?.tip ?? (await tipHeight());
+    if (body.height > tip + 1 || body.height < tip - 12)
+      throw new RecordError(400, `its height must be the current tip (block ${String(tip)})`);
   }
   let needs: Needs;
   try {
@@ -196,6 +211,7 @@ export async function createRecord(
   } catch (e) {
     throw new RecordError(400, e instanceof Error ? e.message : "nobody can sign this");
   }
+  rehearse(view, id, body, needs);
   const named = needs.all;
   await pg()`
     insert into cohold.records (id, venture, type, body, needs, created_by)
@@ -205,6 +221,47 @@ export async function createRecord(
   if (!record) throw new Error("the record vanished");
   return { record, needs };
 }
+
+/**
+ * Refuses a record the fold would reject even once everyone it needs has signed, so nobody can
+ * fill a venture's register with entries that can never count. The record is folded as if signed
+ * by the first signers it needs, unanchored, on top of what is published now.
+ */
+function rehearse(view: VentureView | undefined, id: string, body: RecordBody, needs: Needs) {
+  const signers = new Set(needs.all);
+  for (const g of needs.groups) {
+    if (g.of === "anyone") {
+      if (signers.size === 0 && body.type === "resolution") signers.add(REHEARSAL_SIGNER);
+      continue;
+    }
+    for (const a of g.of.slice(0, g.k)) signers.add(a);
+  }
+  const rec: SignedRecord = { id, body, signatures: new Map([...signers].map((a) => [a, null])) };
+  if (!view) {
+    try {
+      fold([rec], { at: body.type === "formation" ? body.height : 0, provisional: true });
+    } catch (e) {
+      throw new RecordError(400, e instanceof FoldError ? e.message : "not a valid formation");
+    }
+    return;
+  }
+  if (body.type === "ballot") {
+    const p = view.now.proposals.find((x) => x.id === body.proposal);
+    if (!p) throw new RecordError(404, "no such vote in this venture");
+    if (p.status !== "open" || view.tip > p.closes)
+      throw new RecordError(409, "this vote has closed");
+    const founderVote = p.rule.by === "founders" && p.founders.includes(body.voter);
+    if (!(p.weights[body.voter] ?? 0) && !founderVote)
+      throw new RecordError(403, "that key had no votes when this vote opened");
+    return;
+  }
+  const s = fold([...view.records.map(toSigned), rec], { at: view.tip, provisional: true });
+  const problem = s.issues.find((i) => i.record === id);
+  if (problem) throw new RecordError(422, `this would not count: ${problem.reason}`);
+}
+
+/** Stands in for "anyone" when rehearsing a resolution: never a real key, never stored. */
+const REHEARSAL_SIGNER = `bc1p${"q".repeat(58)}`;
 
 /**
  * Adds one signature. The stamp must verify against the record's bytes; then its digest goes to
@@ -227,7 +284,7 @@ export async function addStamp(
   try {
     await submitAnchor(checked.sig.digest);
   } catch (e) {
-    // The cron retries: a stamp without an anchor yet is still a valid signature.
+    // The cron resubmits it (submitMissing): a stamp without an anchor yet is still a valid signature.
     console.error("anchor submit failed", e);
   }
   const published = await publishIfComplete(record.id);

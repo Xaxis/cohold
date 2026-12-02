@@ -25,7 +25,8 @@ function proposal(
     title: "Adopt the roadmap",
     text: "",
     action: null,
-    closes: height + 1008,
+    // A little past the minimum, as the app does: the period counts from the proposal's anchor.
+    closes: height + 1008 + 12,
     ...patch,
   };
 }
@@ -303,15 +304,21 @@ describe("issuance", () => {
       authority: res.id,
       issuances: grant,
     };
-    const noAccept = asSigned(issue, [ADA], H0 + 31);
+    const noAccept = asSigned(issue, [ADA, BEN], H0 + 31);
     const s0 = fold([rec, prop, y1, y2, res, noAccept], at(H0 + 40));
     assert.match(s0.issues[0]?.reason ?? "", /not yet signed by/);
-    const ok = asSigned(issue, [ADA, CY], H0 + 31);
+    // The registrar is a majority of the seated founders: with two, both.
+    const oneFounder = asSigned(issue, [ADA, CY], H0 + 31);
+    assert.match(
+      fold([rec, prop, y1, y2, res, oneFounder], at(H0 + 40)).issues[0]?.reason ?? "",
+      /no qualifying signature/,
+    );
+    const ok = asSigned(issue, [ADA, BEN, CY], H0 + 31);
     const s = fold([rec, prop, y1, y2, res, ok], at(H0 + 40));
     assert.equal(s.issues.length, 0, JSON.stringify(s.issues));
     assert.equal(s.holders.find((h) => h.address === CY.address)?.outstanding, 500_000);
     assert.equal(s.proposals[0]?.issued, ok.id);
-    const twice = asSigned({ ...issue, prev: ok.id, height: H0 + 41 }, [ADA, CY], H0 + 42);
+    const twice = asSigned({ ...issue, prev: ok.id, height: H0 + 41 }, [ADA, BEN, CY], H0 + 42);
     const s2 = fold([rec, prop, y1, y2, res, ok, twice], at(H0 + 50));
     assert.match(s2.issues[0]?.reason ?? "", /already issued/);
   });
@@ -439,8 +446,13 @@ describe("the register", () => {
       from: BEN.address,
       to: CY.address,
     };
-    // Ben signs as old and new holder's key, and as registrar (a seated founder): enough.
-    const ok = asSigned(body, [BEN, CY], H0 + 11);
+    // Ben alone is not the registrar: a majority of the two seated founders means both.
+    const alone = asSigned(body, [BEN, CY], H0 + 11);
+    assert.match(
+      fold([rec, alone], at(H0 + 20)).issues[0]?.reason ?? "",
+      /no qualifying signature/,
+    );
+    const ok = asSigned(body, [ADA, BEN, CY], H0 + 11);
     const s = fold([rec, ok], at(H0 + 20));
     assert.equal(s.issues.length, 0, JSON.stringify(s.issues));
     assert.ok(s.seats.some((x) => x.address === CY.address && x.status === "seated"));
@@ -470,7 +482,7 @@ describe("the register", () => {
         from: BEN.address,
         to: CY.address,
       },
-      [BEN, CY],
+      [ADA, BEN, CY],
       H0 + 11,
     );
     const after = asSigned(update("After the move", H0 + 12), [CY], H0 + 13);
@@ -509,6 +521,73 @@ describe("the register", () => {
       ["Not anchored yet"],
     );
     assert.equal(fold([rec, rekey, pending], at(H0 + 16)).updates.length, 0);
+  });
+});
+
+describe("the threat model's cases", () => {
+  test("a vote stays open the full minimum period from its anchor, whatever height it claims", () => {
+    const { rec, id } = twoFounders();
+    // Claimed at H0 + 10 with the shortest legal close, but anchored only at H0 + 900.
+    const pb = proposal(id, id, H0 + 10, { closes: H0 + 10 + 1008 });
+    const prop = asSigned(pb, [ADA], H0 + 900);
+    const s = fold([rec, prop], at(H0 + 901));
+    assert.equal(s.proposals[0]?.closes, H0 + 900 + 1008);
+    // Ben votes after the claimed close but inside the real period: his ballot counts.
+    const no = asSigned(ballot(id, prop.id, BEN, "no"), [BEN], H0 + 1500);
+    const s2 = fold([rec, prop, no], at(H0 + 2000));
+    assert.equal(s2.proposals[0]?.ballots[0]?.counted, true);
+  });
+
+  test("a consent result cannot count a ballot anchored after the close", () => {
+    const { rec, id } = twoFounders();
+    const pb = proposal(id, id, H0 + 10, {});
+    const prop = asSigned(pb, [ADA], H0 + 12);
+    const closes = pb.closes;
+    const late = asSigned(ballot(id, prop.id, ADA, "yes"), [ADA], closes + 5);
+    const t = { yes: 6_000_000, no: 0, abstain: 0, total: 10_000_000, passed: true };
+    const res = asSigned(
+      resolution(id, prop.id, closes + 6, prop.id, [late.id], t, "consent"),
+      [ADA],
+      closes + 7,
+    );
+    const s = fold([rec, prop, late, res], at(closes + 20));
+    assert.notEqual(s.proposals[0]?.status, "resolved");
+    assert.match(s.issues[0]?.reason ?? "", /anchored after the vote closed/);
+  });
+
+  test("a founder cannot dodge a removal vote by moving to a new key", () => {
+    const { rec, id } = twoFounders();
+    const pb = proposal(id, id, H0 + 10, {
+      decision: "founder_remove",
+      title: "Remove Ben",
+      action: { type: "remove_founder", address: BEN.address },
+    });
+    const prop = asSigned(pb, [ADA], H0 + 12);
+    // Ben moves his seat to a new key while the vote is open (Ada co-signs as registrar).
+    const rekey = asSigned(
+      {
+        cohold: 1,
+        type: "rekey",
+        venture: id,
+        prev: prop.id,
+        height: H0 + 20,
+        from: BEN.address,
+        to: CY.address,
+      },
+      [ADA, BEN, CY],
+      H0 + 21,
+    );
+    const y1 = asSigned(ballot(id, prop.id, ADA, "yes"), [ADA], H0 + 30);
+    const y2 = asSigned(ballot(id, prop.id, BEN, "yes"), [BEN], H0 + 30);
+    const t = { yes: 10_000_000, no: 0, abstain: 0, total: 10_000_000, passed: true };
+    const res = asSigned(
+      resolution(id, rekey.id, H0 + 40, prop.id, [y1.id, y2.id], t, "consent"),
+      [ADA],
+      H0 + 41,
+    );
+    const s = fold([rec, prop, rekey, y1, y2, res], at(H0 + 50));
+    assert.equal(s.issues.length, 0, JSON.stringify(s.issues));
+    assert.equal(s.seats.find((x) => x.address === CY.address)?.status, "removed");
   });
 });
 

@@ -48,8 +48,8 @@ export default function How() {
       <ul>
         <li>Forming a venture: every founder, and everyone receiving shares.</li>
         <li>
-          Issuing shares: the registrar (a founder by default) and each new holder, plus a passed
-          vote if the charter requires one.
+          Issuing shares: the registrar (by default, a majority of the seated founders) and each new
+          holder, plus a passed vote if the charter requires one.
         </li>
         <li>
           Opening a vote: any owner or seated founder. Recording its result: anyone; the rules check

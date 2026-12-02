@@ -100,10 +100,11 @@ export interface ExitRules {
 /**
  * Who keeps the register of shareholders: only these keys can change who owns what (issue, rekey).
  * Governance (proposals, ballots, resolutions) never needs them, so a registrar cannot block a vote.
- * `founders`: any `threshold` seated founders. `keys`: named keys, e.g. a transfer agent's.
+ * `founders`: any `threshold` seated founders, or a majority of them. `keys`: named keys, e.g. a
+ * transfer agent's.
  */
 export type Registrar =
-  | { by: "founders"; threshold: number }
+  | { by: "founders"; threshold: number | "majority" }
   | { by: "keys"; addresses: Address[]; threshold: number };
 
 export interface Charter {

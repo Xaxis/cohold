@@ -177,7 +177,11 @@ function decisionRule(v: unknown, path: string): DecisionRule {
 function registrar(v: unknown, path: string): Registrar {
   if (v && typeof v === "object" && (v as Obj).by === "founders") {
     const o = obj(v, path, ["by", "threshold"]);
-    return { by: "founders", threshold: int(o.threshold, `${path}.threshold`, 1, 12) };
+    return {
+      by: "founders",
+      threshold:
+        o.threshold === "majority" ? "majority" : int(o.threshold, `${path}.threshold`, 1, 12),
+    };
   }
   const o = obj(v, path, ["by", "addresses", "threshold"]);
   if (o.by !== "keys") throw new ParseError(`${path}.by`, "expected founders or keys");

@@ -61,6 +61,11 @@ export function CharterText({
                         {s.path}
                       </code>
                     ) : null}
+                    {!s.machine && s.section !== "clauses" ? (
+                      <span className="muted small" style={{ display: "block" }}>
+                        Kept by the company: Cohold does not enforce this one yet.
+                      </span>
+                    ) : null}
                     {f.map((x) => (
                       <span
                         key={x.code}

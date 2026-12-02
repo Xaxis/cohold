@@ -4,8 +4,8 @@
  * shown at the point of signing so nobody signs one without reading it.
  */
 import { DECISION_NAMES, pct } from "./explain.ts";
-import type { Charter, DecisionKey, DecisionRule } from "./types.ts";
-import { BLOCKS_PER_YEAR, blocksToWords } from "./vesting.ts";
+import type { Charter, DecisionKey, DecisionRule, Height, Issuance } from "./types.ts";
+import { BLOCKS_PER_YEAR, blocksToWords, timeVested } from "./vesting.ts";
 
 export interface Finding {
   level: "danger" | "warn" | "info";
@@ -69,13 +69,16 @@ export function lint(c: Charter, ctx?: LintContext): Finding[] {
       "Founders decide their own removal. Owners have no way to replace them.",
     );
   }
-  if (d.founder_remove.by === "vote" && d.founder_remove.founder_consent) {
-    add(
-      "danger",
-      "removal_needs_consent",
-      "decisions.founder_remove",
-      "Removing a founder needs every founder's consent, including the founder being removed.",
-    );
+  for (const k of ["founder_remove", "founder_remove_cause"] as const) {
+    const r = d[k];
+    if (r.by === "vote" && r.founder_consent) {
+      add(
+        "danger",
+        "removal_needs_consent",
+        `decisions.${k}`,
+        `${cap(DECISION_NAMES[k])} needs every founder's consent, including the founder being removed.`,
+      );
+    }
   }
   if (d.founder_renew.by === "founders") {
     add(
@@ -227,4 +230,29 @@ export function lint(c: Charter, ctx?: LintContext): Finding[] {
 
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** How far back a vesting start may lie before it is worth pointing out: about a week. */
+const BACKDATE_GRACE = 1008;
+
+/**
+ * Grants whose vesting starts well before the record that issues them, so shares are vested the
+ * day it is signed. That can be fair (credit for work already done), so it is a warning: everyone
+ * signing should see how many shares it hands over at once.
+ */
+export function lintGrants(issuances: Issuance[], height: Height): Finding[] {
+  const out: Finding[] = [];
+  for (const [i, g] of issuances.entries()) {
+    const v = g.vesting;
+    if (!v || v.start >= height - BACKDATE_GRACE) continue;
+    const timeShares = g.shares - v.milestones.reduce((n, m) => n + m.shares, 0);
+    const now = timeVested(timeShares, v, height);
+    out.push({
+      level: "warn",
+      code: "vesting_backdated",
+      path: `issuances[${String(i)}].vesting.start`,
+      text: `${g.name || "This holder"}'s vesting starts ${blocksToWords(height - v.start)} before this record, so ${now.toLocaleString("en-US")} of ${g.shares.toLocaleString("en-US")} shares are vested the day it is signed.`,
+    });
+  }
+  return out;
 }

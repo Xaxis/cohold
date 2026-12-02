@@ -18,7 +18,7 @@ export const QUARTER_BLOCKS = 3 * BLOCKS_PER_MONTH;
 export function defaultCharter(): Charter {
   return {
     version: 1,
-    registrar: { by: "founders", threshold: 1 },
+    registrar: { by: "founders", threshold: "majority" },
     classes: [
       {
         id: "common",
