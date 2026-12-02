@@ -9,6 +9,12 @@ export interface VentureRow {
   tagline: string;
   listed: boolean;
   lightning_address: string | null;
+  lightning_set_at: Date | null;
+  cosign_slug: string | null;
+  cosign_title: string | null;
+  cosign_goal_sats: number | null;
+  cosign_settled_sats: number | null;
+  cosign_imported_at: Date | null;
   formed_at: Date;
 }
 

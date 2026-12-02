@@ -1,9 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fmt } from "@/components/format";
+import { getViewer } from "@/server/auth/viewer";
+import { type Supporter, supportersOf, unconfirmedGifts } from "@/server/backing";
 import { ventureView } from "@/server/register/store";
 import { findVenture } from "@/server/ventures";
+import { Backing, type WireSupporter } from "./Backing";
 import { VentureLive, type WireRecord } from "./VentureLive";
+
+const wire = (x: Supporter): WireSupporter => ({
+  id: x.id,
+  name: x.name,
+  source: x.source,
+  kinds: x.kinds,
+  amount_sats: x.amount_sats === null ? null : Number(x.amount_sats),
+  note: x.note,
+  status: x.status,
+  preimage: x.preimage,
+  payment_hash: x.payment_hash,
+  when: (x.paid_at ?? x.created_at).toISOString(),
+});
 
 export async function generateMetadata({
   params,
@@ -42,6 +58,13 @@ export default async function VenturePage({
     return { id: r.id, body: r.body, sigs: [...sigs] };
   });
   const s = view.now;
+  const viewer = await getViewer();
+  const founder =
+    !!viewer && s.seats.some((x) => x.status === "seated" && viewer.addresses.includes(x.address));
+  const [supporters, unconfirmed] = await Promise.all([
+    supportersOf(v.id),
+    founder ? unconfirmedGifts(v.id) : Promise.resolve([]),
+  ]);
   return (
     <>
       <div className="wrap">
@@ -63,6 +86,26 @@ export default async function VenturePage({
         </p>
       </div>
       <VentureLive slug={v.slug} records={records} tip={view.tip} serverRoot={view.root} />
+      <div className="wrap" style={{ marginTop: 16 }}>
+        <Backing
+          slug={v.slug}
+          name={v.name}
+          lightning={v.lightning_address}
+          supporters={supporters.map(wire)}
+          cosign={
+            v.cosign_slug
+              ? {
+                  slug: v.cosign_slug,
+                  title: v.cosign_title ?? v.cosign_slug,
+                  goal: v.cosign_goal_sats === null ? null : Number(v.cosign_goal_sats),
+                  settled: v.cosign_settled_sats === null ? null : Number(v.cosign_settled_sats),
+                }
+              : null
+          }
+          founder={founder}
+          unconfirmed={unconfirmed.map(wire)}
+        />
+      </div>
     </>
   );
 }

@@ -233,5 +233,40 @@ console.log(
   `vote: ${fp?.status} passed=${String(fp?.passed)} yes=${String(fp?.tally.yes)} of ${String(fp?.tally.total)}`,
 );
 if (!fp?.passed) throw new Error("the vote did not pass");
+
+// Backing, when SMOKE_LIGHTNING names a Lightning address to ask for an invoice (nothing is paid)
+// and SMOKE_COSIGN a Cosign project link. The venture is left taking no gifts.
+const ln = process.env.SMOKE_LIGHTNING;
+if (ln) {
+  await call(ada, "PUT", `/api/ventures/${slug}/lightning`, { address: ln });
+  const gift = await call(null, "POST", `/api/ventures/${slug}/backings`, {
+    amount_sats: 2_100,
+    name: "Smoke Patron",
+    note: "smoke test",
+  });
+  if (!String(gift.invoice).startsWith("lnbc21u1")) throw new Error(`not a 2,100 sat invoice`);
+  const st = await call(null, "GET", `/api/backings/${String(gift.id)}`);
+  if (st.status !== "open") throw new Error(`a fresh gift is ${String(st.status)}, not open`);
+  await expectRefusal(call(null, "PUT", `/api/ventures/${slug}/lightning`, { address: ln }), /401/);
+  const cosign = process.env.SMOKE_COSIGN;
+  if (cosign) {
+    await expectRefusal(
+      call(ada, "POST", `/api/ventures/${slug}/cosign`, { url: cosign }),
+      /mention .*\/v\//,
+    );
+  }
+  await call(ada, "PUT", `/api/ventures/${slug}/lightning`, { address: "" });
+  console.log(`backing: invoice for 2,100 sats, open until paid; cosign import asks for the link`);
+}
 console.log(`OK ${ORIGIN}/v/${slug}`);
+
+async function expectRefusal(p: Promise<unknown>, why: RegExp) {
+  try {
+    await p;
+  } catch (e) {
+    if (why.test(String(e))) return;
+    throw e;
+  }
+  throw new Error(`expected a refusal matching ${String(why)}`);
+}
 void saved;

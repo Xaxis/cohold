@@ -19,6 +19,8 @@ const OPEN_API: RegExp[] = [
   /^\/api\/cron\//,
   /^\/api\/health$/,
   /^\/api\/records\/[0-9a-f]{64}$/,
+  /^\/api\/ventures\/[a-z0-9-]+\/backings$/,
+  /^\/api\/backings\/[0-9A-Za-z]{22}$/,
 ];
 
 // Live sessions seen recently, so most requests skip the database. Short enough that an ended
