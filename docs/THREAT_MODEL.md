@@ -1,0 +1,836 @@
+# Threat model
+
+As of 2026-12-01, for Phase 1 including the fixes listed here (first written against a74ae02).
+Patron backing has a short section of its own. Phase 2, raising from outside investors, is not
+built; section 7 covers what it adds. Keep this file in step with `protocol/`: any change to who
+must sign what, or to how time is counted, changes this model.
+
+Each threat says what it is, how the design stops or limits it (with the code that does it), and
+what remains. "What remains" is meant to be blunt. Several items are open weaknesses, each with a
+suggested fix. Items marked **reproduced** were checked by running `fold()` on hand-built records,
+the way `protocol/test/fold.test.ts` does. A fixed item says "Fixed:" and names the test that now
+proves it, or says there is none.
+
+## 1. Summary
+
+Cohold's promise: anyone with a venture's public records and Bitcoin block headers can rebuild its
+cap table, founder seats and votes, and check every signature and when it was made, without
+trusting Cohold.
+
+That promise rests on five things:
+
+1. BIP-322 signatures by Bitcoin keys, in OC Stamp v1 envelopes.
+2. OpenTimestamps proofs that each signature existed by a given block.
+3. Block headers. Each must carry real proof of work. The server, the browser verifier and the
+   CLI take a header only when mempool.space and blockstream.info both return it for that height;
+   the CLI's `--headers` swaps in one source of your choosing, ideally your own node.
+4. The fold in `protocol/src/fold.ts`, the same code on the server, in the browser and in the CLI.
+5. Having all the records. The fold is only as complete as the bundle it is given.
+
+The largest open risks, most severe first:
+
+1. **Withheld records (T5).** A record signed and anchored in private, then revealed later, rewrites
+   history in any verifier that is given it. One voter can undo a recorded result and every
+   register entry after it. The plan is publication witnesses (`docs/DECISIONS.md` D16).
+2. **The web build holds the keys (T13).** A malicious build can sign anything a passkey can sign,
+   and one passkey read reveals that key for good.
+3. **No recovery (T10, T14).** A lost key, or a lost domain, means shares can never move on the
+   register again. With two founders the default registrar needs both, so one lost founder key
+   also stops issues and key changes until owners vote.
+4. **Only Cohold publishes (T12).** It can hide a record nothing yet depends on, refuse a record,
+   or not anchor a signature, and nothing copies records anywhere else.
+5. **Wrong keys in a formation (T18).** A stolen session or a forwarded invitation link can put
+   the wrong key under a founder's name in a draft, and co-founders cannot tell.
+6. **A lone founder is the registrar (T9).** In a one-founder venture, or under a charter that
+   chooses threshold 1, one stolen founder key can move that founder's shares and seat for good.
+
+Fixed since a74ae02: short vote windows (T3), late consent ballots (T4), one founder key as the
+registrar and the rekey dodge (T8, T9), unchecked headers in the server, browser and CLI (T16),
+lost anchor submissions (T17),
+most record spam (T20), invitations reopening drafts (T18), updates from former founders and two
+lint gaps (T2, T8).
+
+## 2. Assets
+
+| Asset | Why it matters |
+|---|---|
+| A1. The register's truth | Who holds what, who sits in which seat, which charter version is in force, how each vote came out. The state root summarizes it (`protocol/src/root.ts`). |
+| A2. Time | Anchor heights decide which entry comes first, whether a ballot was on time, when shares vest and when terms end. |
+| A3. Signing keys | Passkey-derived keys, device keys and wallet keys. Whoever holds one can vote, propose and accept shares for its owner. |
+| A4. Availability of records and proofs | A venture that cannot be fetched cannot be verified. Proofs that are lost cannot be recreated with the same time. |
+| A5. Accounts and sessions | They decide who can draft, invite and attach keys, not what is true. |
+| A6. Privacy | Emails, legal identities, which keys belong to whom, how each person voted. |
+| A7. Agreement with the legal register | The company's legal stock ledger and the signed register must say the same thing, or the register misleads. |
+| A8. The service | Sign-in, signing and verification while people need them, for example before a vote closes. |
+
+Phase 2 adds investors' sats. Cohold never holds them (section 7).
+
+## 3. Actors
+
+| Actor | Can | Cannot | Trusted for |
+|---|---|---|---|
+| Founders | Sign the formation. Act as registrar by default. Propose, vote their shares, post updates, resign, issue shares where the charter lets founders issue. | Change the charter alone unless it says so. Take vested shares. Stop a vote from opening or being counted. | The charter they draft and the entity documents behind it. |
+| Owners (holders) | Propose, vote by shares, record results, accept shares, ask to move to a new key. | Issue shares or change keys without the registrar. | Their own keys. |
+| Registrar | Record issues and key changes (`registrar` in the charter). | Issue without authority. Block a proposal, ballot or resolution. | Recording ownership changes that the rules allow, promptly. |
+| Cohold operator | Store records, collect signatures, submit anchors, decide which records are published, serve the app code, hold emails and sessions. | Forge a signature or an anchor. Change a record without changing its id. Make an honest CLI accept a wrong tally. | Availability, completeness of the bundle, timely anchoring, serving honest code. |
+| A malicious or compromised web build | Anything the app's JavaScript can do while a person approves a passkey prompt (T13). | Use a passkey from another site. | Nothing. This is the threat. |
+| Explorers (mempool.space, blockstream.info) | Answer the chain tip and the header at a height, or refuse to. | Change Bitcoin. Forge a header without mining it. | Tips, though the server takes the lower of two. For headers, only which block sits at a height, and by default both must agree; the CLI trusts its one source for that (T16). |
+| OpenTimestamps calendars | Commit digests to Bitcoin, or fail to. | Backdate a commitment. | Committing on time (T17). |
+| Outside attackers | Sign up, spam, phish, guess sign-in codes, try XSS and CSRF. | Sign as someone else without their key. | Nothing. |
+| Infrastructure (Vercel, Supabase, the mail provider, the orangecheck sign-in service) | The same as the operator, for the part each runs. | Same as the operator. | Same as the operator. |
+
+## 4. Trust boundaries
+
+```
+ signer's browser               Cohold (Vercel + Postgres)               public
+ +---------------------+       +---------------------------+  digests  +------------------+
+ | passkey PRF -> HKDF |stamps | records, stamps, proofs   |---------->| OTS calendars    |
+ | key in memory only  |------>| published / withdrawn     |           |  -> Bitcoin      |
+ | signs an OC Stamp   |       | people, sessions, drafts  |           +------------------+
+ +---------------------+       +-------------+-------------+                    |
+                                             | /v/<slug>/bundle.json            | headers, tip
+                                             v                                  v
+                               +---------------------------+           +------------------+
+                               | verifier: CLI or browser  |<----------| explorer, or     |
+                               | signatures, proofs, fold  |           | your own node    |
+                               +---------------------------+           +------------------+
+```
+
+Not every "verified" on screen means the same thing:
+
+| | Venture page root | `/verify` in the browser | `node verify/cli.ts` |
+|---|---|---|---|
+| Fold code from | Cohold's build | Cohold's build | Your checkout |
+| Records from | Cohold | Cohold | Cohold, or a saved file |
+| Signatures checked | No: the server lists who signed | Yes | Yes |
+| Anchors checked | No: the server supplies heights | Yes: headers both explorers agree on, with proof of work | Yes: one `--headers` source (mempool.space by default), with proof of work |
+| Tip from | Cohold's server | mempool.space | The header source, or `--at` |
+
+The venture page's "matches Cohold's" (`web/app/v/[slug]/VentureLive.tsx`) proves that the
+browser's fold agrees with the server's fold on the server's data. It does not check the data. Only
+the CLI, run from a checkout you trust against headers you trust, is independent of Cohold.
+
+## 5. Threats
+
+### Time and order
+
+#### T1. Pre-anchored alternative texts
+
+**Threat.** An OC Stamp's id is the SHA-256 of a short message naming the record's hash, the
+signer's address and a time. It does not cover the signature. If Cohold anchored stamp ids, a key
+holder could anchor the ids of several alternatives early (a yes ballot and a no ballot, or two
+competing register entries) without signing any of them. After a deadline they would sign the one
+that suits them, and the early anchor would make the late signature look on time.
+
+**Defense.** Cohold anchors a digest of the signature itself:
+`sha256("cohold-sig:v1\n" + stampId + "\n" + canonicalSignature)` (`signatureDigest` in
+`protocol/src/records.ts`). The signature is first put in canonical form (`canonicalSignature`,
+called in `checkSignature` in `protocol/src/bundle.ts`), so one signature has one digest. An anchor
+therefore proves that the signature existed by that block. Verifiers look proofs up by this digest
+(`verifyBundle`), never by record or stamp id. The `signed_at` time inside a stamp is the signer's
+own claim, and the fold never reads it.
+
+**What remains.** This stops signing late. It does not stop signing early, twice: a signer can sign
+and anchor both alternatives before the deadline and publish only one. See T4 and T5.
+
+#### T2. Backdating and declared heights
+
+**Threat.** Every record carries a `height`: the tip its signers say they saw. Nobody can backdate
+an anchor, but anyone can write any height.
+
+**Defense.**
+
+- A declared height above the record's anchor is refused ("claims a height after the block that
+  anchors it", in `fold` for the formation and in the register walk).
+- A register entry's height must be at least that of the entry before it.
+- An entry takes effect at the latest of: the block where its last required signature is anchored
+  (`completion`), the previous entry's effective height, and its own declared height. So a low
+  height never makes a record take effect early.
+- Vesting, terms and deadlines are heights written in signed records, never clock times.
+- The app writes the server's tip into every record it builds (`freezeDraft` in
+  `web/server/drafts.ts`, `Propose.tsx`, `resolutionFor` in `web/lib/resolve.ts`).
+- `createRecord` in `web/server/register/store.ts` refuses a record whose height is more than 12
+  blocks below the tip or more than 1 above it, formations included. Ballots carry no height.
+- A proposal's vote window counts from when it took effect, not from its declared height (T3).
+
+**What remains.**
+
+- Fixed: lint now warns when a grant's vesting starts more than about a week before its record
+  (`vesting_backdated`, `lintGrants` in `protocol/src/lint.ts`) and says how many shares are vested
+  on day one. The signing page shows it for formations, issues and issue proposals. Test: "vesting
+  that starts long before the grant is pointed out with what it hands over"
+  (`protocol/test/bundle.test.ts`). It warns; it does not refuse.
+- The height check is Cohold's, not the protocol's. The fold still accepts any declared height down
+  to the previous entry's, so a record that reaches a verifier some other way can be backdated that
+  far. Since T3 is fixed, that no longer shortens a vote.
+- An explorer that reports too high a tip makes new records permanently invalid (T16). The server
+  now takes the lower of two explorers' tips, so both must lie, unless one is not answering.
+
+#### T3. Short vote windows from a backdated proposal
+
+**Threat.** The charter promises a vote stays open at least `voting.min_period_blocks` (default
+1,008, about a week). The fold checks `closes >= height + min_period_blocks` against the proposal's
+declared height, and refuses only a proposal that takes effect at or after `closes` (`validate`,
+case `proposal`). On those checks alone, a proposer could declare an old height, sign late, and land
+a few blocks before `closes`. Everyone else would then have those few blocks to sign a ballot and
+get it anchored, which usually takes an hour or more. The proposer knows the proposal's id in
+advance and can anchor their own ballot in time. Under the default charter, this let a 60% holder
+amend the charter (which needs more than 75% of votes cast): the 40% holder's "no" was anchored
+after the close and did not count.
+
+**Defense.** The fold gives every vote the full period from the block it took effect (below), and
+`createRecord` refuses a proposal whose height is far from the tip (T2).
+
+**What remains.**
+
+- Fixed: a proposal's effective close is `max(closes, effective height + min_period_blocks)`, set
+  where `enact` opens the proposal in `protocol/src/fold.ts`. Ballots, deadline resolutions and
+  consent resolutions all count against that close. The reproduction is now the test "a vote stays
+  open the full minimum period from its anchor, whatever height it claims".
+- The period counts from the anchor, not from when others could see the proposal. A proposal
+  anchored in private and revealed later (T5) arrives with part of its period already gone.
+- The period is as long as the charter says. Lint warns below 144 blocks.
+
+#### T4. Ballot equivocation and timing
+
+**Threat.** A voter signs more than one ballot, votes late, or changes their mind.
+
+**Defense** (`ballotsFor` and `onTime` in `protocol/src/fold.ts`):
+
+- One ballot counts per voter: the earliest anchored. If two are anchored in the same block, the
+  one with the lower record id counts. A ballot from an address with no weight at the snapshot is
+  ignored, except a founder's when the rule is "every founder".
+- A ballot counts only if its anchor is at or before the proposal's effective close (T3).
+  Unanchored ballots count only in the provisional view.
+- A deadline resolution must list exactly the counting ballots and the recounted tally, or it is
+  refused. Anyone may sign it; nobody can shade it.
+- A consent resolution may list only counting ballots anchored at or before the close.
+- The vote page warns that anchoring takes an hour or two (`Vote.tsx`).
+
+**What remains.**
+
+- Fixed: a consent resolution that lists a ballot anchored after the effective close is refused
+  ("ballot X was anchored after the vote closed", case `resolution` in `validate`). Before, holders
+  of a majority of all votes could sign fresh ballots after the close and record a consent result.
+  The reproduction is now the test "a consent result cannot count a ballot anchored after the
+  close". A result can still be recorded any time after the close, from the ballots that were on
+  time, and its action takes effect then.
+- Changing your mind is still a coin flip. Calendars batch submissions, so two ballots signed
+  minutes apart usually land in the same block, and the lower record id wins, not the first
+  signed. Fixed: the vote page now says so and advises voting once, and the fold's note on the
+  losing ballot names the rule. Neither has a test.
+- Anchoring time is outside the voter's control (T17). A voter who signs near the close may miss it.
+- A consent resolution may list ballots not yet anchored. The confirmed view refuses it until they
+  are anchored, and for good if one anchors after the close. Its validity can still change as
+  anchors arrive.
+- Before the close, ballots can exist that nobody else has seen (T5).
+
+#### T5. Withheld records revealed later
+
+**Threat.** The fold is a function of whatever records it is handed, and "earliest anchor wins"
+assumes everyone sees every record. A signer can sign a record, anchor it privately at any
+OpenTimestamps calendar, keep it, and reveal it later with its early proof.
+
+- **Ballot rollback.** After a deadline resolution is recorded, a voter reveals a second ballot
+  anchored before their published one, or a ballot from someone who seemed not to vote. The
+  resolution no longer lists the counting ballots, so it is refused, and every register entry built
+  on it falls away. **Reproduced:** one voter turned a resolved vote back into an unresolved one and
+  removed the proposal opened after it.
+- **Register fork.** Any owner can sign a proposal on the current head, anchor it, and keep it.
+  Revealed later, its earlier anchor wins that slot in the register and orphans everything built on
+  the other entry.
+
+**Defense today.** cohold.space never sees the early proof. `createRecord` refuses register entries
+that do not extend the current head (HTTP 409) and ballots for a vote that has closed, and Cohold
+stores only proofs from its own calendar submission (`submitAnchor`), so a late record gets a late
+anchor there.
+
+**What remains.** Open. That defense makes Cohold the judge of which records exist and when:
+exactly the trust the design sets out to remove. A verifier given the hidden record and its own
+proof computes a different state, and by the protocol's rules it is right.
+
+**Plan** (`docs/DECISIONS.md` D16, a protocol change, not built). Publication witnesses. A witness
+signs and anchors a checkpoint every few blocks: the hash of every record id it holds for the
+venture, chained to its previous checkpoint. A record's effective height becomes the later of its
+own anchor and the first checkpoint that includes it, so a record withheld and revealed late takes
+effect late. A witness can refuse to include a record, but cannot forge, backdate or reorder one,
+and it gives each submitter a signed receipt so a refusal is provable. D16 says why rules that look
+only at anchors, such as a fixed ballot set or a challenge window, cannot close this. Who the
+default witness is stays open (`docs/OPEN_QUESTIONS.md` item 11).
+
+#### T6. Snapshot manipulation
+
+**Threat.** Moving votes into place just before a vote opens, or after.
+
+**Defense.**
+
+- Weights are fixed when the proposal takes effect, from the register as it stood (`weightsAt`,
+  called in `enact` for a proposal). Shares issued or moved later do not vote on it (test "votes
+  bought after the proposal do not count").
+- Issuing shares needs the `issue` rule (by default a holder vote: more than 50% of votes cast, 50%
+  quorum), plus the registrar and each recipient (`requirementFor`, `validate`).
+- Splitting shares over many keys gains nothing: votes follow shares, not heads.
+- Super-voting without a sunset is a "danger" lint finding (`supervote_forever`).
+
+**What remains.**
+
+- The proposer picks the snapshot by choosing when to sign. If the charter lets founders issue
+  without a vote (`decisions.issue.by = "founders"`, lint `founders_issue` is only "info"), founders
+  can issue to themselves just before a vote they fear. Preemptive rights are written in the charter
+  but not enforced by the fold.
+- With `unvested_votes: true` (the default), unvested founder shares vote, including in a vote to
+  remove that founder.
+- A holder who moves to a new key after the snapshot still votes that proposal with the old key, so
+  a thief holding the old key can too (T9).
+- A proposal anchored in private and revealed later (T5) takes its snapshot from its early anchor,
+  which nobody saw coming.
+
+### Power
+
+#### T7. Registrar censorship
+
+**Threat.** The registrar refuses to sign.
+
+**Defense.** The registrar gates only `issue` and `rekey` (`requirementFor` in fold.ts, `needsFor`
+in `protocol/src/needs.ts`). A proposal needs one owner or seated founder, a ballot only its voter,
+a resolution anyone, a resignation only the founder, a milestone only its named counterparty. So a
+registrar cannot stop a vote, a removal, or an amendment that replaces the registrar.
+
+**What remains.**
+
+- Fixed: the default registrar is a majority of seated founders, as `docs/OPEN_QUESTIONS.md` item 9
+  recommends (`threshold: "majority"` in `defaultCharter`, `protocol/src/defaults.ts`, resolved by
+  `registrarK` in fold.ts). Before, it was any one founder.
+- A registrar can refuse to record an issue that owners approved, and refuse key changes, including
+  a holder's move away from a stolen key. With two founders and the default registrar, either one
+  can refuse alone. The remedy is removing that founder or an amendment naming a new registrar,
+  each a full voting period.
+- With the default registrar, removing every founder leaves no registrar until an amendment names
+  keys.
+
+#### T8. Founders blocking their own removal
+
+**Threat.** Founders keep their seats against the owners' will.
+
+**Defense.**
+
+- Defaults (`defaultCharter` in `protocol/src/defaults.ts`): removal without cause needs more than
+  66.66% of votes cast with a 50% quorum; for cause, more than 50% with 33.34%. Neither needs founder
+  consent. Terms lapse by themselves after about two years unless owners renew them (`advance`).
+- Removal is a resolution, so the registrar is not needed.
+- Lint marks these as danger: founders deciding removal (`founders_judge_themselves`), removal with
+  or without cause needing every founder's consent (`removal_needs_consent`), founders renewing
+  themselves (`self_renewal`), founders amending alone (`amend_by_founders`), and founders holding
+  enough votes to block removal against the real cap table (`entrenched`). A formation or an
+  amendment proposal with danger findings cannot be signed until the signer ticks that they read
+  them (`SignPanel.tsx`, `web/app/r/[id]/page.tsx`).
+- A removal or renewal follows the founder's seat across key changes: the fold keeps a `moved` map
+  (old address to new) and `current()` follows it at validation, at resolution and at enactment.
+- Losing a seat never takes vested shares.
+
+**What remains.**
+
+- Fixed: the rekey dodge. A founder facing removal could move to a new key before the result was
+  recorded; the resolution was then refused ("that founder no longer holds a seat"), and owners had
+  to start over, a full voting period each time. Removals and renewals now follow the seat through
+  `moved` and `current()`, and with two or more founders the founder cannot sign the rekey alone
+  (T9). The reproduction is now the test "a founder cannot dodge a removal vote by moving to a new
+  key".
+- Fixed: a removed or resigned founder can no longer post updates. An update counts only if a
+  signer was seated at the update's anchor height, using seat spans in fold.ts that follow rekeys
+  and close when a seat ends (`keptUpdates`, since 450d48d). The reproduction is now the test
+  "an update counts if its signer held a seat when Bitcoin dated it, across key changes".
+- Fixed: `removal_needs_consent` checks `founder_remove_cause` too (test "removal for cause that
+  needs the founder's own consent is dangerous too"), and the signing page lints the new charter in
+  an amendment like a formation's.
+- Lint warns; it never blocks. A charter that entrenches founders is valid if everyone signs it.
+- A founder who votes can roll back a removal result with a withheld ballot (T5).
+
+#### T9. Key compromise and rekey
+
+**Threat.** Someone steals a signing key.
+
+With a holder's key, a thief can vote (if they vote first, their ballot counts), open proposals,
+record results, confirm milestones the holder is counterparty to, and ask to rekey, which needs the
+registrar.
+
+With a founder's key, a thief can also post updates while the seat lasts, sign issues the founders
+authorize, and resign the seat, which under the default `on_leave: cancel_unvested` cancels the
+founder's unvested shares at once and for good. Where that founder alone makes up the registrar,
+the thief can also move the founder's shares and seat to the thief's own key, signing as old key,
+new key and registrar. The founder cannot move them back: that needs the thief's key.
+
+**Defense.**
+
+- A rekey needs the old key, the new key and the registrar (`requirementFor`, case `rekey`). The
+  default registrar is a majority of seated founders (`registrarK`), so with two founders both must
+  sign a rekey or an issue, and a thief with one founder key needs another founder. For a holder
+  who is not a founder, a thief also needs the registrar.
+- Once a founder moves away from a stolen key, updates the old key signs no longer count: an update
+  counts only if a signer held the seat when Bitcoin dated it (seat spans in fold.ts, T8).
+- Every signature is public and dated, so misuse is visible to every verifier.
+- The honest app never stores passkey keys and never sends any key anywhere (T13 to T15).
+
+**What remains.**
+
+- Fixed: the default registrar was any one founder, so one founder key could rekey alone. It is now
+  a majority of seated founders (`threshold: "majority"`, `registrarK` in fold.ts, set in
+  `protocol/src/defaults.ts`). The test "rekey moves holdings and the seat, and needs the registrar"
+  now shows one of two founders' keys is refused.
+- In a one-founder venture that founder is the whole registrar, and a charter can still choose
+  threshold 1. Lint does not flag either.
+- The address being moved still counts toward the registrar for its own rekey: with three founders,
+  a stolen key and one other founder are enough.
+- No way to revoke a key's weight on proposals already open.
+- No recovery record when the owner no longer has the old key (T10).
+- A passkey key cannot be rotated in place: the same passkey always gives the same key, so a leaked
+  key stays leaked until the holder rekeys.
+
+#### T10. Lost keys
+
+**Threat.** A holder loses their only key: a passkey deleted or not synced, a browser's storage
+cleared, a wallet lost.
+
+**Defense.** Synced passkeys survive the loss of one device. Device keys can be exported as hex on
+the key page. A person can add several keys.
+
+**What remains.** A rekey needs the old key's signature, and no other record moves shares. A holder
+who loses their only key can never move their shares on the register again. A founder who loses
+theirs cannot act as registrar, resign or post updates. If the registrar can no longer reach its
+threshold without them (a lone founder, or one of two under the default majority), issues and key
+changes stop until owners remove that founder or amend the registrar. Legal ownership is
+unchanged, so the legal and signed registers drift apart (T21). Fix: a recovery path, for example a
+rekey signed by the registrar under an owner vote, with a waiting period in which the old key can
+object.
+
+#### T11. Sybils, fake backers and impersonation
+
+**Threat.** Fake people inflate a venture's support or ownership, or someone poses as someone else.
+
+**Defense.**
+
+- Votes follow shares, so extra keys add no votes.
+- Nobody can be named in a venture without signing: a formation needs every founder and every
+  recipient (`needsFor`), an issue each recipient, a rekey the new key.
+- New accounts by key: 10 an hour per network, 300 an hour in total (`keySignIn` in
+  `web/server/auth/keys.ts`).
+- A venture's identity is its formation record id; slug and name are labels.
+
+**What remains.**
+
+- Founders can issue shares to keys they control and label them as other people. Names on records
+  are display names nobody checks. Legal identity is meant to live off chain, but today
+  `register_ref` is always empty (`formationFrom` in `web/lib/draft.ts`). The "owners" count on a
+  venture page counts addresses.
+- Anyone can form a venture with any name, including a real company's. Entity details in a
+  formation are the founders' claim.
+- Patron and imported supporter counts have their own limits (section 6).
+- Phase 2 needs eligibility checks and related-party disclosure, so that friends and sock puppets
+  cannot fake a raise minimum (`docs/research/SETTLEMENT.md` section 8).
+
+### Data
+
+#### T12. Data availability: Cohold disappears or hides records
+
+**Threat.** Records exist only where someone keeps them. Cohold could go dark, lose its database or
+quietly leave records out.
+
+**Defense.**
+
+- `/v/<slug>/bundle.json` serves every published record, stamp and proof, with
+  `Access-Control-Allow-Origin: *` and `Cache-Control: no-store` (`bundleOf` in
+  `web/server/register/store.ts`, headers in `web/next.config.ts`). The venture page links to it.
+- The CLI verifies a saved file as well as a URL, at any height (`--at`) and against your own node
+  (`--headers`).
+- A record's id is the hash of its bytes and each signature commits to those bytes, so any copy is
+  as good as the original.
+- Some omissions show: a resolution listing a hidden ballot is refused, and entries built on a
+  hidden entry are not applied.
+
+**What remains.**
+
+- Only Cohold publishes. Nothing copies records anywhere else (Nostr publication is planned, not
+  built: `docs/OPEN_QUESTIONS.md` item 7), and nobody is prompted to keep a copy.
+- Cohold can hide a record without a trace when nothing later depends on it: a ballot before the
+  result is recorded, the newest register entries, an update. A bundle carries no signed or
+  anchored statement of what it contains.
+- Cohold decides what is published (`published_at` and `withdrawn_at` in `cohold.records`), can
+  refuse a record (`createRecord`), and can decline to anchor a signature so a ballot misses its
+  close. Signers cannot submit a proof of their own today.
+- Records still collecting signatures are not in the bundle.
+- Pending proofs live only in Cohold's database and at the calendars. If both are lost, so is the
+  anchor.
+- Continuing a venture without Cohold needs another tool to collect signatures and publish. The
+  fold does not care who publishes, but no such tool exists.
+
+**Fix.** Nostr publication of every record and stamp; publication witnesses with signed receipts
+(T5, `docs/DECISIONS.md` D16); accepting a signer's own OpenTimestamps proof for their digest;
+prompting every member to keep their bundle.
+
+### Clients and keys
+
+#### T13. A malicious or compromised web build
+
+**Threat.** In practice the web app holds the keys. Whoever controls what cohold.space serves (an
+attacker with deploy access, a poisoned dependency, a hostile operator) controls the code that asks
+the passkey for its PRF output and derives the key.
+
+A bad build can:
+
+- Sign any record the person's key may sign while the person approves a passkey prompt for
+  something else: a ballot the other way, a proposal, a resignation, a milestone, a formation
+  naming the person, or a rekey to the attacker's key (for a founder, once enough founders approve
+  prompts to make up the registrar, by default a majority).
+- Read the derived key and send it away. The key is a pure function of the passkey and a fixed salt
+  (`keyFromPrf` in `web/lib/keys.ts`), so one read gives it away for good. Device keys sit in plain
+  text in `localStorage` (`cohold.device-keys`) and need no prompt at all.
+- Show one thing and sign another. The "exactly what your key signs" panel and its check that the
+  signed stamp id equals the one shown (`SignPanel.tsx`) come from the same build.
+- Lie in the browser verifier, which it also serves.
+
+**What limits it.**
+
+- The honest build derives the key for each signature inside `go()` in `SignPanel.tsx` and never
+  stores or sends it.
+- The passkey is bound to the host (T14), so a phishing site cannot derive the key.
+- A strict content security policy with a fresh nonce per request (`contentSecurityPolicy` in
+  `web/proxy.ts`): only scripts the app renders run, `connect-src` allows only the site and two
+  explorers, no framing. This stops injected scripts, not a bad build.
+- Every signature is public, so the CLI, run from a trusted checkout, shows what was signed. That
+  catches a bad build after the fact; it cannot undo a signature.
+- Each page names the commit it was built from (`<meta name="cohold-build">`, also in
+  `/api/health`), and `tools/site/deploy.sh` deploys only the committed tree.
+- Against a hostile server feeding an honest build, the exact-bytes panel works: the browser builds
+  the stamp from the very body it shows.
+
+**What remains.** No subresource integrity, no reproducible build, nothing that proves the served
+JavaScript came from the named commit. The operating system's passkey prompt says nothing about
+what is being signed. Wallet users sign an id they cannot read (T15).
+
+**Next steps.** A separate signing origin serving a small, pinned bundle (it can keep the rpId
+`cohold.space`, so keys do not change); subresource integrity and reproducible builds so anyone can
+compare the served code with a commit; a CLI command that prints a record's summary and stamp id
+for checking before signing; hardware wallet signing that shows at least the record's hash on the
+device; device keys out of `localStorage`.
+
+#### T14. Passkey loss and rpId binding
+
+**How the key is made.** `HKDF-SHA256(PRF output, salt "cohold/v1/signing-key", info "secp256k1")`,
+where the PRF input is `sha256("cohold/v1/prf")` (`web/lib/keys.ts`). The passkey is created with
+`rp.id = location.hostname` and later requested with the same rpId.
+
+**Threat.** WebAuthn binds a passkey to its rpId, and the key depends on the passkey. So:
+
+- A key made on one host cannot be derived on another. Keys made on `localhost:4710`, on a preview
+  URL or on the project's `*.vercel.app` production alias are different keys from those made on
+  `cohold.space`, and cannot be recovered there. (`www.cohold.space` redirects to the apex, which
+  avoids one split.)
+- If `cohold.space` is ever lost or renamed, no passkey key can be derived anywhere.
+- Synced passkeys (iCloud Keychain, Google Password Manager) give the same key on a person's other
+  devices. A passkey on a hardware security key, or one that does not sync, is lost with its device.
+  PRF support differs by platform (`docs/research/SETTLEMENT.md` section 7).
+- Any origin under `cohold.space` may use the rpId `cohold.space`. A subdomain that is taken over,
+  or pointed at a third-party host, could ask a person's passkey for its PRF output and derive their
+  key. The person would still see a passkey prompt.
+
+**Defense.** The rpId keeps other sites from deriving keys. A passkey without PRF is refused, and
+the page offers a device key instead.
+
+**What remains.**
+
+- There is no export or backup for passkey keys; the key page tells people there is nothing to
+  write down. With no recovery record (T10), losing the passkey or the domain loses the shares on
+  the register.
+- The app does not refuse to make keys on a host other than the one in `PUBLIC_ORIGIN`. It should,
+  or the `vercel.app` alias should redirect to `cohold.space`.
+- People should be pushed to add a second key: another passkey on another platform, or a wallet key.
+- Never point a `cohold.space` subdomain at a host Cohold does not control.
+
+#### T15. Device keys and wallet keys
+
+**Device keys.** Random, kept in plain text in `localStorage`, readable by any script that runs on
+the origin and by extensions with page access, and gone when site data is cleared. The key page can
+export them as hex.
+
+**Wallet keys.** The person signs the stamp id in their own wallet and pastes the BIP-322 signature;
+the private key never touches Cohold. But the wallet shows only 64 hex characters, so the person
+signs blind unless they recompute the id. A phishing page can show the stamp id of a real Cohold
+record, say a rekey to the attacker, and ask the person to "sign to verify". Wallet-key sign-in has
+the same relay risk: a fake site can pass along Cohold's "Sign in to cohold.space" statement.
+
+**What remains.** Ship an inspect tool (CLI or a static offline page) that prints a record's summary
+and stamp id from its bytes, and tell wallet users to sign only ids they computed themselves.
+
+### Outside sources
+
+#### T16. Explorer and header-source trust
+
+**Threat.** Anchor heights rest on block headers. Proofs are checked by `verifiedAnchor` in
+`@orangecheck/stamp-ots`, through `otsAnchorCheck` (`protocol/src/anchors.ts`) and in
+`upgradeAnchors` (`web/server/register/anchors.ts`). For each Bitcoin attestation it fetches the
+header at that height and compares its Merkle root with the proof's. On its own, that is the whole
+check. A lying or compromised explorer could return a made-up header with any Merkle root, so any
+proof would verify at any height it picks, or a real header from another height, which moves an
+anchor in time. Either would let someone backdate a ballot or a register entry.
+
+The tip also comes from explorers: the server's (`tipHeight` in `web/server/chain.ts`), the browser
+verifier's (mempool.space) and the CLI's (the header source, unless `--at` is given).
+
+**Defense** (`protocol/src/anchors.ts`).
+
+- `powProblem` and `provenHeaders` check each header's proof of work: its hash must meet the target
+  in its `bits`, and that target must be at least as hard as `MIN_DIFFICULTY` (10^13). A made-up
+  header needs real mining. `otsAnchorCheck` wraps whatever source it is given with this check.
+- `agreeingHeaders` asks two independent explorers (`DEFAULT_HEADER_APIS`: mempool.space and
+  blockstream.info) and takes a header only if both return the same bytes for that height. If
+  either has no block there yet, the answer is "not yet"; if they differ, the lookup fails. So one
+  liar cannot serve a real header from another height.
+- `checkedHeaderSource` combines both. The server's anchor cron, the browser verifier
+  (`web/app/verify/Verifier.tsx`) and the CLI (`verify/cli.ts`) use it with both explorers; the
+  CLI's `--headers` names one source to use instead. The CLI's tip is also the lower of the two.
+- `tipHeight` asks both explorers at once and takes the lower tip, cached a minute, each answer
+  above 900,000. `createRecord` refuses heights far from that tip (T2).
+- Proofs are kept, so a later check against honest headers exposes any lie.
+
+**What remains.**
+
+- Fixed: headers were trusted whole. The checks above are tested in `protocol/test/anchors.test.ts`
+  against real mainnet block 900,000, including "a wrapped source refuses a forged header and passes
+  a real one" and "two sources must return the same header for a height, or the lookup fails".
+- Both explorers colluding, and mining one header at no less than the floor difficulty for each
+  anchor they forge. Nothing checks that a header links to its parent or to a known chain.
+- Either explorer refusing to answer, or being down or rate-limited, leaves anchors unconfirmed in
+  the browser verifier and on the server until both answer. It never forges or moves one.
+- With `--headers`, the CLI asks that one source. It checks proof of work, but nothing checks which
+  height a header sits at, so point it only at a node you run.
+- Tips are still trusted. If one explorer is not answering, the server takes the other's tip alone,
+  and a tip too high makes new records invalid for good (T2). A tip too low no longer shortens a
+  vote (T3). The browser verifier takes mempool.space's tip alone.
+
+#### T17. OTS calendar trust
+
+**Threat.** Calendars aggregate digests and commit them to Bitcoin. A calendar can delay, drop or
+lose a commitment.
+
+**Defense.**
+
+- A calendar cannot backdate: the proof ends in a block header and verifiers walk it themselves.
+- Calendars see only signature digests, never record content.
+- Cohold submits each digest to the library's default calendars (two run by the OpenTimestamps
+  project, one by a third party) and needs one to accept within 8 seconds (`submitAnchor`). A cron
+  every 10 minutes resubmits failed submissions (below) and upgrades pending proofs
+  (`upgradeAnchors(40, 300)` in `web/app/api/cron/anchors/route.ts`, scheduled in
+  `web/vercel.json`).
+
+**What remains.**
+
+- Fixed: a failed submission used to be logged as retried, but nothing retried it, so the signature
+  silently never anchored. Now `submitMissing` in `web/server/register/anchors.ts` resubmits the
+  digest of every stamp that has no `cohold.anchors` row, oldest first, 20 per cron run. There is
+  no automated test for it. A retry waits for the next cron run, so a ballot signed near its close
+  can still miss it.
+- Proofs that stay pending too long are not resubmitted. One accepting calendar is enough; if it
+  never commits, the proof never completes.
+- How long anchoring takes depends on calendars and fees, typically one to a few hours, not on the
+  voter.
+- The cron takes 40 proofs a run, never-checked ones first, so a flood of new stamps delays
+  confirmation of older ones (T20).
+
+### Accounts
+
+#### T18. Session and sign-in attacks
+
+**Email codes** (`web/server/auth/codes.ts`, `flow.ts`, `limits.ts`, `browser.ts`). Six digits, ten
+minutes, one use, five wrong tries per code. Only an HMAC of email and code is stored. A code
+belongs to the browser that asked for it (the asker cookie): guesses from elsewhere cannot spend
+it, and requests from elsewhere cannot replace it. Browsers the person has not signed in on share a
+ceiling per address: 5 codes an hour and 10 a day, 10 wrong guesses an hour and 20 a day. Each
+network prefix gets 20 codes and 50 guesses an hour, and there are 300 codes an hour in total. A
+browser the person has signed in on before carries an HMAC'd device cookie and has its own budget,
+so strangers cannot lock them out. Brute force: 20 guesses a day at one in a million each is about
+one in 50,000 a day, or about 0.7% after a year of nonstop trying, and each attempt mails the
+victim a code.
+
+**Sessions** (`sessions.ts`). 32 random bytes in a `__Host-` cookie, `HttpOnly`, `Secure`,
+`SameSite=Lax`. Only the SHA-256 is stored. Idle expiry 14 days, hard expiry 60 days. The proxy
+remembers live sessions for 30 seconds; handlers check again.
+
+**orangecheck sign-in** (`oc.ts`). The token must be issued for this site's origin (audience) and
+carry a revocation handle. It works once: its `jti` is stored until it expires (`cohold.oc_tokens`)
+and a replay is refused. After use Cohold revokes it with the provider, so a copy is worthless.
+
+**Key sign-in** (`keys.ts`). A one-time statement naming the host and a nonce, valid ten minutes and
+deleted when used. Adding a key needs that key's signature over a statement naming the person.
+
+**CSRF and XSS.** Every JSON POST must carry an `Origin` equal to the site and must not be
+`Sec-Fetch-Site: cross-site` (`readBody` in `flow.ts`); the proxy checks server actions the same way.
+Pages get a nonce CSP with `strict-dynamic`, `object-src 'none'`, `base-uri 'none'`,
+`frame-ancestors 'none'`, plus `X-Frame-Options: DENY` and `nosniff` (`proxy.ts`,
+`next.config.ts`).
+
+**What remains.**
+
+- A stolen session, or a stolen mailbox, can attach the thief's key to the account (`addKey` needs
+  only the session and a signature from the new key), then accept an invitation with it or set the
+  owner's founder row in a draft to it (`saveDraft`). The formation would name the thief's key under
+  the victim's name, and co-founders cannot tell. Decision D11 is right that a stolen session cannot
+  sign; it can still put the wrong key into what others sign. Fix: require a fresh passkey or
+  existing-key check before adding a key, and let co-founders confirm each other's keys by another
+  channel.
+- Fixed: accepting an invitation used to reset the draft to editing even when founders were
+  signing it or it had formed, leaving the old formation record collecting. `acceptInvite` in
+  `web/server/drafts.ts` now refuses (409) unless the draft is still being edited, and saves only
+  while it is. There is no automated test for it.
+- Invitation links are bearer tokens. Whoever opens one first, while the draft is being edited,
+  takes that founder row; the invited email is not checked against the person accepting.
+- Spending the global ceiling of 300 codes an hour from many networks blocks email sign-in for new
+  browsers for up to an hour (T20).
+- `/api/auth/challenge` needs no session and writes a row on every call, with no rate limit.
+
+### Privacy, availability and law
+
+#### T19. Privacy
+
+**Public, for good** (in every bundle and every copy of one): the venture's name; the entity's legal
+name, jurisdiction, registration and document hashes; founders' names and roles; holders' display
+names, addresses, share counts, classes and vesting; every ballot with its voter and choice;
+proposal and update text; each signature's address and its `signed_at` time to the second; anchor
+heights.
+
+**Held by Cohold, not public:** emails, orangecheck ids, which keys belong to which person, session
+IP prefixes and browser names, invitations, drafts, and the audit log, which keeps the full email on
+sign-in events.
+
+**Design choices.**
+
+- Names on records are display names the holder chose, never legal names (`Issuance.name`).
+- Legal identity belongs in a private register kept by the company, with only a salted SHA-256
+  commitment on the record (`register_ref`). That register does not exist yet, and `register_ref`
+  is always empty today.
+- Passkey keys are fresh Taproot addresses that never hold coins, so they link to nobody's funds. A
+  wallet key might, and then a person's holdings link to their coins.
+- One address used in several ventures links them (`venturesOf` in `web/server/ventures.ts` does
+  exactly that for the home page).
+
+**What remains.** Published records cannot be erased, since anyone may hold a copy; the app should
+say plainly what becomes public before anyone signs. Ballots are open: Delaware does not require
+secret ballots for private companies (S48, `docs/research/LANDSCAPE.md` section F), but a public
+record shows more than a stockholder-list inspection would. Audit log and session data have no
+stated retention. See `docs/LEGAL_OPEN_QUESTIONS.md`.
+
+#### T20. Denial of service and spam
+
+- **Record spam.** `needsFor` lets a ballot be published by its voter alone and a resolution by
+  anyone. Before the fix, anyone who signed up could publish unlimited zero-weight ballots and
+  invalid resolutions into any venture's public register, for good. Fixed, in `createRecord`
+  (`web/server/register/store.ts`):
+  - Rate limits: 60 new records per person an hour, 600 per venture an hour (`take` from
+    `web/server/auth/limits.ts`).
+  - `rehearse`: a ballot is refused if its vote is unknown or closed, or if the voter had no votes
+    at the snapshot (a founder voting on a founders-only decision is allowed). Any other record is
+    folded as if fully signed on top of the current register, and refused with 422 if the fold
+    would raise an issue for it.
+
+  What remains: records still collecting signatures are not public until complete, but they sit in
+  the database. The check runs when a record is stored, not when its last signature arrives, so a
+  record valid then can still be published and refused. A holder can publish many ballots on one
+  vote; one counts, all stay in the bundle. There is no automated test for these checks.
+- **Anchor queue.** 40 proofs per cron run, never-checked first: a flood delays real confirmations.
+  Failed submissions are retried 20 a run, oldest first (T17).
+- **Fold cost.** Each venture page view folds the register twice on the server with no cache, and
+  parts of the fold are quadratic in the number of records.
+- **Sign-in ceilings.** 300 codes and 300 new key accounts an hour, site-wide, can be used up.
+- **Outside services.** If both explorers fail with nothing cached, `tipHeight` throws and venture
+  pages and new records fail. The server and the browser verifier now ask both explorers for every
+  header (T16). When either is down or rate-limited, the server confirms no new anchors, and in the
+  browser signatures read as unanchored, so the confirmed state differs from the server's.
+- **What helps.** Request bodies are capped (16 KB, 80 KB for records and drafts, in `signedIn` in
+  `web/server/api.ts`); every field is parsed with bounds (`parseBody`); record creation is
+  rate-limited and rehearsed (above); each instance opens at most 5 database connections.
+
+#### T21. The signed register and the legal register
+
+**Threat.** The signed register says one thing, the company's legal records say another, and a court
+follows the legal records.
+
+**How they drift apart.**
+
+- The entity's own documents (certificate, bylaws, stock restriction agreements) differ from the
+  charter. A formation can list document hashes (`Entity.documents`), and those documents should
+  cite the charter's record id, but nothing checks either side.
+- Transfers happen off the register. Phase 1 has no transfer record, so sales, gifts, estates and
+  court orders leave it stale.
+- A holder loses their key (T10): still the owner in law, frozen on the register.
+- The fold cancels unvested shares the moment a seat ends. In practice companies usually hold a
+  repurchase right under a separate agreement.
+- Many charter terms are words the fold does not enforce: transfer lockup, right of first refusal,
+  approved holders only, drag-along and tag-along, preemptive rights, report deadlines, conflict
+  disclosure, liquidation rank, treasury limits. Spend, sale and dissolve votes record a decision;
+  nothing moves. Fixed: `explain()` marks every sentence in the protections, treasury, transfers
+  and exits sections `machine: false`, and `CharterText` shows each as "Kept by the company: Cohold
+  does not enforce this one yet." The landing page no longer claims every rule is enforced. There
+  is no automated test for it. Liquidation rank, written into the share class sentence, is still
+  marked as enforced.
+- Holder names and addresses, stockholder lists and post-issuance notices are not produced
+  (DGCL 219, 224, 151(f): S48, S49).
+
+**Defense.** Every affected holder signs the records that touch them. The formation can name the
+entity and hash its documents. Free-text clauses are kept apart from machine rules in the charter.
+
+**What remains.** Cohold does not yet say whether its register is the company's legal stock ledger,
+and it should say so where people sign. Which record governs when they disagree is for counsel
+(`docs/LEGAL_OPEN_QUESTIONS.md`, Q1 and Q13).
+
+## 6. Patron backing
+
+Patrons give sats over Lightning; gifts buy no shares and no say. The patron's wallet pays the
+founders' own Lightning provider. Cohold only asks that provider for an invoice and, where it can,
+whether it was paid (`web/server/backing.ts`, `web/server/lightning.ts`). Supporters of an OC Cosign
+project can be imported. None of it touches the signed register.
+
+- **Claiming someone else's supporters.** An import needs the Cosign project to link back to the
+  venture.
+
+- **The server fetches a host that users name.** The provider's host comes from founders, so every
+  request goes through one guarded fetch (`web/server/lightning.ts`): https only, no redirects, a
+  short timeout, a size cap, and private and local addresses refused at connect time.
+- **False claims.** "Paid" means the provider returned a preimage that hashes to the invoice's
+  payment hash, which anyone can recheck. "Received" is a founder's word, and Cosign imports are
+  Cosign's word. Pages must keep saying which is which.
+- **Redirected gifts.** Whoever sets the venture's Lightning address decides where gifts go. Who set
+  it and when is stored (`lightning_set_by`, `lightning_set_at`).
+- **Looking like investing.** Gifts next to a cap table can read as an offering. That is a legal
+  question (`docs/LEGAL_OPEN_QUESTIONS.md`, Q8).
+
+## 7. Phase 2: what raising adds
+
+The design is in `docs/research/SETTLEMENT.md`. Its risk table (section 8) is the starting point.
+Points that touch this model:
+
+- **Funds at stake, never held by Cohold.** Each backer's lock needs the backer's key on every path.
+  The venture's settlement key alone can only complete the all-or-nothing payment. The cancellation
+  agent can only send sats back to the backer.
+- **The browser wallet is the largest risk** (T13). A malicious build cannot move a lock before the
+  refund height without the venture's or the agent's key, but it can race the refund after it.
+  SETTLEMENT.md asks for a separate wallet origin, strict CSP, subresource integrity and
+  reproducible builds before launch.
+- **Cohold says "committed"** only after checking each backer's signed-input bundle against the
+  raise terms. A hostile server could say it falsely, so backers' wallets and the agent must check
+  for themselves.
+- **Withheld records would touch money.** Raise terms, locks, the close record and issuances would
+  join the register. Fix T5 first (`docs/DECISIONS.md` D16).
+- **Sybils self-funding a minimum.** Eligibility checks, related-party disclosure and a public close
+  record (SETTLEMENT.md section 8).
+- **Who writes the register.** The research recommends one party with exclusive control of ledger
+  entries, later a registered transfer agent's key (`docs/research/LANDSCAPE.md` items 3 and 4,
+  S62 to S65). The `keys` registrar is the hook for it, and T7 to T9 then apply to that agent.
+- **A private register** encrypted with OC Lock adds a key the company must not lose, and decides who
+  can read holder identities.
+- **Nostr publication** improves availability (T12) and adds metadata that relays can see.
+
+## 8. Keeping this current
+
+Update this file when record types change, when who must sign what changes, when time rules change,
+and when key handling, sign-in or an outside source changes. When a weakness above is fixed, turn
+its reproduction into a test in `protocol/test/`, describe the mechanism under "Defense", and mark
+the item "Fixed:" in "What remains" with the test's name.

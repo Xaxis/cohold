@@ -139,3 +139,33 @@ No token, no other chain. Code is MIT.
 
 Why: the brief's principles. A token would be a second asset to explain, regulate and secure, and
 the point is that ownership is legal equity, not a coin.
+
+## D16. A record counts from when it was published, not only from when it was anchored
+
+An OpenTimestamps anchor proves a record existed by some block. It never proves anyone else could
+see it then. So a signer can sign a ballot or a register entry, anchor it privately, keep it, and
+reveal it after others have built on what they could see (THREAT_MODEL T5). "Earliest anchor wins"
+then lets the hidden record reopen a resolved vote or take a slot in the register. No rule that
+looks only at anchors can stop this: a challenge window, a fixed ballot set or a competing
+resolution can each be beaten by the same trick applied one level up.
+
+Decision: the next protocol version adds a publication witness. A witness signs and anchors a
+checkpoint every few blocks: the hash of every record id it holds for the venture, chained to its
+previous checkpoint. A record's effective height becomes the later of its own anchor and the first
+checkpoint that includes it. A record withheld and revealed late takes effect late, so a ballot
+revealed after the close does not count and an entry revealed after its slot was taken loses it.
+
+The witness can refuse to include a record (censorship), but it cannot forge, backdate or reorder
+anything: it holds no keys that sign records, and two conflicting checkpoint chains are proof of
+misbehavior anyone can show. To make refusal provable too, the witness hands a signed receipt to
+whoever submits a record, promising inclusion by a stated height.
+
+Until then (protocol v1), cohold.space is the witness in practice: it accepts only register entries
+that extend the head it shows, and it stores only the anchors it submitted itself when a signature
+arrived, so a record revealed late gets a late anchor there. A verifier given records from anywhere
+else can still compute a different state, and by v1's rules it is right. The verifier and the
+threat model say so.
+
+Why: it is the smallest change that makes "the fold sees what everyone saw" true, without trusting
+the witness with anything but availability. Who the default witness is stays open
+(OPEN_QUESTIONS 11).
