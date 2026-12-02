@@ -578,7 +578,8 @@ describe("the threat model's cases", () => {
       H0 + 21,
     );
     const y1 = asSigned(ballot(id, prop.id, ADA, "yes"), [ADA], H0 + 30);
-    const y2 = asSigned(ballot(id, prop.id, BEN, "yes"), [BEN], H0 + 30);
+    // Ben's snapshot votes follow him: after the rekey, his new key casts them.
+    const y2 = asSigned(ballot(id, prop.id, CY, "yes"), [CY], H0 + 30);
     const t = { yes: 10_000_000, no: 0, abstain: 0, total: 10_000_000, passed: true };
     const res = asSigned(
       resolution(id, rekey.id, H0 + 40, prop.id, [y1.id, y2.id], t, "consent"),

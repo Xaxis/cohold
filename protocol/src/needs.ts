@@ -3,7 +3,7 @@
  * The fold enforces the same rules; this is for asking the right people, and for showing who is
  * still missing.
  */
-import { registrarK, type VentureState } from "./fold.ts";
+import { registrarGroupFor, type VentureState } from "./fold.ts";
 import type { Address, RecordBody } from "./types.ts";
 
 export interface Needs {
@@ -28,17 +28,15 @@ export function needsFor(s: VentureState | null, body: RecordBody): Needs {
   if (!s) throw new Error("a register record needs the venture's state");
   const seated = s.seats.filter((x) => x.status === "seated").map((x) => x.address);
   const reg = s.charter.registrar;
-  const registrar: Needs["groups"][number] =
-    reg.by === "founders"
-      ? {
-          of: seated,
-          k: registrarK(reg.threshold, seated.length),
-          label:
-            reg.threshold === "majority"
-              ? "the registrar (a majority of seated founders)"
-              : `the registrar (${String(reg.threshold)} seated founder${reg.threshold === 1 ? "" : "s"})`,
-        }
-      : { of: reg.addresses, k: reg.threshold, label: "the registrar" };
+  // For a rekey of a seated founder, the registrar is counted among the other seated founders.
+  const registrarFor = (rekeyFrom?: string): Needs["groups"][number] => {
+    const g = registrarGroupFor(reg, seated, rekeyFrom);
+    if (reg.by === "keys") return { ...g, label: "the registrar" };
+    const of = g.of.length < seated.length ? "the other seated founders" : "the seated founders";
+    const k = reg.threshold === "majority" ? "a majority" : String(g.k);
+    return { ...g, label: `the registrar (${k} of ${of})` };
+  };
+  const registrar = registrarFor();
   switch (body.type) {
     case "issue": {
       const founders = body.authority === "founders" ? seated : [];
@@ -64,7 +62,7 @@ export function needsFor(s: VentureState | null, body: RecordBody): Needs {
       return { all: [m.resolver.address], groups: [] };
     }
     case "rekey":
-      return { all: [body.from, body.to], groups: [registrar] };
+      return { all: [body.from, body.to], groups: [registrarFor(body.from)] };
     case "resign":
       return { all: [body.address], groups: [] };
     case "ballot":

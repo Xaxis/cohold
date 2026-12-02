@@ -250,14 +250,46 @@ function rehearse(view: VentureView | undefined, id: string, body: RecordBody, n
     if (!p) throw new RecordError(404, "no such vote in this venture");
     if (p.status !== "open" || view.tip > p.closes)
       throw new RecordError(409, "this vote has closed");
-    const founderVote = p.rule.by === "founders" && p.founders.includes(body.voter);
-    if (!(p.weights[body.voter] ?? 0) && !founderVote)
-      throw new RecordError(403, "that key had no votes when this vote opened");
+    const problem = ballotProblem(view, body.venture, body.proposal, body.voter);
+    if (problem) throw new RecordError(403, `that key cannot vote here: ${problem}`);
     return;
   }
   const s = fold([...view.records.map(toSigned), rec], { at: view.tip, provisional: true });
   const problem = s.issues.find((i) => i.record === id);
   if (problem) throw new RecordError(422, `this would not count: ${problem.reason}`);
+}
+
+/**
+ * A trial ballot from `voter` on this vote, as the fold would see it: its weight, and a note when
+ * it would not count. The fold decides who speaks for which snapshot holder (founder consent, key
+ * changes after the snapshot), so the server asks it rather than restating the rule.
+ */
+export function trialBallot(view: VentureView, venture: string, proposal: string, voter: string) {
+  const body: RecordBody = {
+    cohold: 1,
+    type: "ballot",
+    venture,
+    proposal,
+    voter,
+    choice: "abstain",
+  };
+  const id = recordId(body);
+  const trial: SignedRecord = { id, body, signatures: new Map([[voter, null]]) };
+  const s = fold([...view.records.map(toSigned), trial], { at: view.tip, provisional: true });
+  return s.proposals.find((x) => x.id === proposal)?.ballots.find((x) => x.id === id);
+}
+
+/** Why a ballot from `voter` would not count on this vote, in the fold's words, or null. */
+export function ballotProblem(
+  view: VentureView,
+  venture: string,
+  proposal: string,
+  voter: string,
+): string | null {
+  const b = trialBallot(view, venture, proposal, voter);
+  if (!b) return "no such vote";
+  const refused = ["no votes at the snapshot", "this key had moved to a new key"];
+  return b.note && refused.some((r) => b.note?.startsWith(r)) ? b.note : null;
 }
 
 /** Stands in for "anyone" when rehearsing a resolution: never a real key, never stored. */

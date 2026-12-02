@@ -86,11 +86,7 @@ export function explain(c: Charter): Sentence[] {
     if (k.sunset) {
       t += `. That ends ${blocksToWords(k.sunset.after_blocks)} (${num(k.sunset.after_blocks)} blocks) after formation, when each share carries ${k.sunset.then_votes_per_share === 1 ? "one vote" : `${String(k.sunset.then_votes_per_share)} votes`}`;
     }
-    t +=
-      c.classes.length > 1
-        ? `. In a sale or dissolution they are paid ${k.liquidation_rank === 0 ? "first" : `in rank ${String(k.liquidation_rank + 1)}`}.`
-        : ".";
-    add("classes", `classes[${String(i)}]`, t);
+    add("classes", `classes[${String(i)}]`, `${t}.`);
   }
 
   const f = c.founders;
@@ -247,9 +243,19 @@ export function explain(c: Charter): Sentence[] {
   );
   add(
     "exits",
-    "decisions.dissolve",
+    "exits.dissolve",
     `To dissolve, ${ruleText(c.decisions.dissolve)}. Then debts are paid, then share classes by rank, then the rest pro rata.`,
   );
+  // Who is paid first is the company's to honour when money is paid out; the fold never pays.
+  if (c.classes.length > 1) {
+    for (const [i, k] of c.classes.entries()) {
+      add(
+        "exits",
+        `classes[${String(i)}].liquidation_rank`,
+        `In a sale or dissolution, ${k.name} shares are paid ${k.liquidation_rank === 0 ? "first" : `in rank ${String(k.liquidation_rank + 1)}`}.`,
+      );
+    }
+  }
 
   add(
     "decisions",

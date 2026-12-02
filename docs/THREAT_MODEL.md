@@ -379,9 +379,13 @@ new key and registrar. The founder cannot move them back: that needs the thief's
   now shows one of two founders' keys is refused.
 - In a one-founder venture that founder is the whole registrar, and a charter can still choose
   threshold 1. Lint does not flag either.
-- The address being moved still counts toward the registrar for its own rekey: with three founders,
-  a stolen key and one other founder are enough.
-- No way to revoke a key's weight on proposals already open.
+- Fixed: the key being moved no longer counts toward the registrar for its own rekey. The other
+  seated founders must supply a majority among themselves (`registrarGroupFor` in fold.ts); a lone
+  founder still signs for themself. Test: "a founder's own key does not count toward the
+  registrar for their own rekey" (`protocol/test/regressions.test.ts`).
+- Fixed: a rekey now reaches votes already open. The new key casts the weight the old key held at
+  the snapshot, and a ballot from the old key anchored after the rekey takes effect does not count
+  (`keyAt` in fold.ts; regressions #10). So moving away from a stolen key also takes its votes.
 - No recovery record when the owner no longer has the old key (T10).
 - A passkey key cannot be rotated in place: the same passkey always gives the same key, so a leaked
   key stays leaked until the holder rekeys.

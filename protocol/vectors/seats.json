@@ -1004,6 +1004,15 @@
       "from": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
       "to": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
     },
+    "e4b585a82f017176abd71e9b06b3b89b5b6cb2590cf566bfce762f84d6568deb": {
+      "cohold": 1,
+      "type": "rekey",
+      "venture": "dbb715a426c5addebb5ab8e0c9d3f7b244e785c4f8a8d436f830b7f6b18b927e",
+      "prev": "dbb715a426c5addebb5ab8e0c9d3f7b244e785c4f8a8d436f830b7f6b18b927e",
+      "height": 900014,
+      "from": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+      "to": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+    },
     "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a": {
       "cohold": 1,
       "type": "formation",
@@ -1180,6 +1189,32 @@
       "from": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
       "to": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
     },
+    "e818e428a205129a9a1895c5318017813235b31907342faacf3f0a009dd7df5f": {
+      "cohold": 1,
+      "type": "rekey",
+      "venture": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+      "prev": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+      "height": 900012,
+      "from": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+      "to": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+    },
+    "97d42213913c4a108aaff861d28da5bf705ba9349104a90842f9671be2ce8bc7": {
+      "cohold": 1,
+      "type": "resign",
+      "venture": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+      "prev": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+      "height": 900010,
+      "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+    },
+    "3591367d721b97c09f054fa3763fbf405672fe91a41757a3d0920dbc39d56ab2": {
+      "cohold": 1,
+      "type": "rekey",
+      "venture": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+      "prev": "97d42213913c4a108aaff861d28da5bf705ba9349104a90842f9671be2ce8bc7",
+      "height": 900012,
+      "from": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "to": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+    },
     "590ccbd0f21def0d6db5442657dc6e3d6e4f3ece342d86e485c30f3dbefc2e5a": {
       "cohold": 1,
       "type": "resign",
@@ -1317,8 +1352,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1465,8 +1500,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1669,8 +1704,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1873,8 +1908,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2021,8 +2056,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2189,8 +2224,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -2279,8 +2314,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -2425,8 +2460,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2602,8 +2637,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2613,17 +2648,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the renewal window has not opened yet",
-                "signers": [
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
-                ]
-              },
-              {
-                "id": "f03a341c2e76f84a5903479e151ad8405d7f01e3c316f0b6b79763b8ddbeed66",
-                "type": "proposal",
-                "effective": 1000121,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
                 ]
@@ -2749,8 +2773,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2760,17 +2784,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the next term is term 2",
-                "signers": [
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
-                ]
-              },
-              {
-                "id": "007f935f7a3f3af59fd007d0c38670ba9b09fabf98a5045d3da9518c9ff85e4b",
-                "type": "proposal",
-                "effective": 1002121,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
                 ]
@@ -2932,8 +2945,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3086,8 +3099,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3296,8 +3309,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3489,8 +3502,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3501,9 +3514,9 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -3621,8 +3634,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3795,8 +3808,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3807,9 +3820,9 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4029,8 +4042,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4041,9 +4054,9 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4177,7 +4190,7 @@
       ]
     },
     {
-      "name": "a majority registrar needs 2 of 3 seated founders",
+      "name": "a rekey needs a majority of the other seated founders",
       "records": [
         {
           "id": "dbb715a426c5addebb5ab8e0c9d3f7b244e785c4f8a8d436f830b7f6b18b927e",
@@ -4225,6 +4238,27 @@
               900013
             ]
           ]
+        },
+        {
+          "id": "e4b585a82f017176abd71e9b06b3b89b5b6cb2590cf566bfce762f84d6568deb",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900015
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900015
+            ],
+            [
+              "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+              900015
+            ],
+            [
+              "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+              900015
+            ]
+          ]
         }
       ],
       "folds": [
@@ -4232,9 +4266,9 @@
           "at": 900020,
           "provisional": false,
           "error": null,
-          "root": "46acb1843c9c54564888ea4f31193715f305abb57383e25d04d9e62e8edce25d",
+          "root": "473bed82cbccc7ccd7d533fa1eb391ceabeee943fe79cf54a7150ccb7444e402",
           "state": {
-            "head": "8ac27479701ddbb29c928723a2cc6b4596483610fc404a3ef997bdb1ca3ca1a4",
+            "head": "e4b585a82f017176abd71e9b06b3b89b5b6cb2590cf566bfce762f84d6568deb",
             "entries": [
               {
                 "id": "dbb715a426c5addebb5ab8e0c9d3f7b244e785c4f8a8d436f830b7f6b18b927e",
@@ -4244,9 +4278,9 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4264,20 +4298,39 @@
               {
                 "id": "8ac27479701ddbb29c928723a2cc6b4596483610fc404a3ef997bdb1ca3ca1a4",
                 "type": "rekey",
-                "effective": 900013,
+                "effective": null,
+                "provisional": false,
+                "status": "rejected",
+                "reason": "no qualifying signature",
+                "signers": [
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "e4b585a82f017176abd71e9b06b3b89b5b6cb2590cf566bfce762f84d6568deb",
+                "type": "rekey",
+                "effective": 900015,
                 "provisional": false,
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
                   "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
-                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
             "issues": [
               {
                 "record": "156ba612f4cf835b7a10291d34df6e1e19d2cde4d89dbd596878cd7a72b387be",
+                "type": "rekey",
+                "reason": "no qualifying signature"
+              },
+              {
+                "record": "8ac27479701ddbb29c928723a2cc6b4596483610fc404a3ef997bdb1ca3ca1a4",
                 "type": "rekey",
                 "reason": "no qualifying signature"
               }
@@ -4382,7 +4435,7 @@
       ]
     },
     {
-      "name": "a registrar threshold of 1 needs any one seated founder",
+      "name": "a registrar threshold of 1 needs any one other seated founder for a rekey",
       "records": [
         {
           "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
@@ -4409,6 +4462,23 @@
               900011
             ]
           ]
+        },
+        {
+          "id": "e818e428a205129a9a1895c5318017813235b31907342faacf3f0a009dd7df5f",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900013
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900013
+            ],
+            [
+              "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+              900013
+            ]
+          ]
         }
       ],
       "folds": [
@@ -4416,9 +4486,9 @@
           "at": 900020,
           "provisional": false,
           "error": null,
-          "root": "7345a2de20ad506740c34ed3874a4d1fdc9a7157937f82309879bbf497ba63c3",
+          "root": "8649fe5386b3014b1de87227997b2aec8c4affee568097302cb2c1297551fc39",
           "state": {
-            "head": "e408686a9106d13464b1f82eaca6e0225865f01038d1bb70348ab8e37b18a565",
+            "head": "e818e428a205129a9a1895c5318017813235b31907342faacf3f0a009dd7df5f",
             "entries": [
               {
                 "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
@@ -4428,24 +4498,43 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
                 "id": "e408686a9106d13464b1f82eaca6e0225865f01038d1bb70348ab8e37b18a565",
                 "type": "rekey",
-                "effective": 900011,
+                "effective": null,
+                "provisional": false,
+                "status": "rejected",
+                "reason": "no qualifying signature",
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                ]
+              },
+              {
+                "id": "e818e428a205129a9a1895c5318017813235b31907342faacf3f0a009dd7df5f",
+                "type": "rekey",
+                "effective": 900013,
                 "provisional": false,
                 "status": "applied",
                 "reason": null,
                 "signers": [
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
-            "issues": [],
+            "issues": [
+              {
+                "record": "e408686a9106d13464b1f82eaca6e0225865f01038d1bb70348ab8e37b18a565",
+                "type": "rekey",
+                "reason": "no qualifying signature"
+              }
+            ],
             "holders": [
               {
                 "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
@@ -4503,6 +4592,155 @@
               },
               {
                 "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [],
+            "updates": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lone seated founder signs for their own rekey",
+      "records": [
+        {
+          "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "97d42213913c4a108aaff861d28da5bf705ba9349104a90842f9671be2ce8bc7",
+          "signatures": [
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900011
+            ]
+          ]
+        },
+        {
+          "id": "3591367d721b97c09f054fa3763fbf405672fe91a41757a3d0920dbc39d56ab2",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900013
+            ],
+            [
+              "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+              900013
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900020,
+          "provisional": false,
+          "error": null,
+          "root": "dac434a16eb9f0cbcb596dc7885be1c79badcabb39cf5cc2c9f5bbd0730ced3e",
+          "state": {
+            "head": "3591367d721b97c09f054fa3763fbf405672fe91a41757a3d0920dbc39d56ab2",
+            "entries": [
+              {
+                "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a",
+                "type": "formation",
+                "effective": 900001,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "97d42213913c4a108aaff861d28da5bf705ba9349104a90842f9671be2ce8bc7",
+                "type": "resign",
+                "effective": 900011,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                ]
+              },
+              {
+                "id": "3591367d721b97c09f054fa3763fbf405672fe91a41757a3d0920dbc39d56ab2",
+                "type": "rekey",
+                "effective": 900013,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a:0",
+                "holder": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "c550a17119bb2e297a35f43b893c757f2baefa40dd6a720a43e46bf0c096b98a:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": 900011,
+                "stop_reason": "resigned",
+                "accelerate_bp": 0,
+                "cancel_at_stop": true,
+                "now": {
+                  "outstanding": 0,
+                  "vested": 0,
+                  "unvested": 0,
+                  "cancelled": 4000000,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "resigned",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": 900011
+              },
+              {
+                "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
                 "status": "seated",
                 "term": 1,
                 "term_start": 900000,
@@ -4626,8 +4864,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4649,8 +4887,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -4760,8 +4998,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4783,8 +5021,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],

@@ -43,6 +43,7 @@ const FILES = [
   "parse",
   "records",
   "refusals",
+  "rules",
   "seats",
   "stamps",
   "venture",
@@ -414,7 +415,7 @@ describe("venture.json", async () => {
   }
 });
 
-for (const file of ["refusals", "seats"]) {
+for (const file of ["refusals", "seats", "rules"]) {
   describe(`${file}.json`, () => {
     const v = load<{
       bodies: Record<string, RecordBody>;
@@ -451,8 +452,36 @@ for (const file of ["refusals", "seats"]) {
           const s = fold(records, opts);
           assert.equal(stateRootOf(s), f.root, `root at ${String(f.at)}`);
           subset(s, f.state);
+          // The order records arrive in never matters: reversed, and eight seeded shuffles.
+          const reversed = fold([...records].reverse(), opts);
+          assert.equal(stateRootOf(reversed), f.root, `reversed, root at ${String(f.at)}`);
+          for (let seed = 1; seed <= 8; seed++) {
+            const shuffled = shuffle(records, seed);
+            assert.equal(
+              stateRootOf(fold(shuffled, opts)),
+              f.root,
+              `shuffle ${String(seed)}, root at ${String(f.at)}`,
+            );
+          }
         }
       });
     }
   });
+}
+
+/** A deterministic Fisher-Yates shuffle (mulberry32), so a failure names a seed that repeats it. */
+function shuffle<T>(xs: readonly T[], seed: number): T[] {
+  let t = seed >>> 0;
+  const rand = () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+  const out = [...xs];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j] as T, out[i] as T];
+  }
+  return out;
 }

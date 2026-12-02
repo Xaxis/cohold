@@ -38,22 +38,23 @@ the reference code (`cd protocol && node --test test/*.test.ts`). After a delibe
 change, regenerate the vectors and review the diff: every changed root is a changed outcome.
 
 **canonical.json (48).** Canonical JSON text cases: input text, the canonical text (or the
-error and its path), and whether the input was already canonical. A `js_only` list covers values
-only a JavaScript caller can pass, such as `undefined`, `NaN`, a `Date`, a sparse array and an
-object without a prototype.
+error and its path), and whether the input was already canonical, including a lone surrogate in a
+key (refused). A `js_only` list covers values only a JavaScript caller can pass, such as
+`undefined`, `NaN`, a `Date`, a sparse array (refused) and an object without a prototype.
 
 **records.json (19).** One record of every type and every action, each with its body, the exact
 record text (canonical JSON plus LF), its SHA-256 and its id. The first is the formation; the
 others belong to its venture.
 
-**parse.json (89).** Refusals by the record parser. Each case names a base record in
+**parse.json (91).** Refusals by the record parser. Each case names a base record in
 records.json, a path to change or drop, and the error path and message expected. An `addresses`
 list checks which Bitcoin addresses a record may name, and why the rest are refused.
 
-**stamps.json (12).** Real signatures. Private keys for the test signers (never use them for
+**stamps.json (14).** Real signatures. Private keys for the test signers (never use them for
 anything else), a record signed by two founders with each envelope, signed message, signature
 digest and canonical signature, a P2WPKH signer, three spellings of one signature that share a
-digest, and six refusals with their exact reasons.
+digest, and eight refusals with their exact reasons, among them a wrong content length and a
+testnet signer.
 
 **vesting.json (52).** Thirteen lots, from plain schedules to milestones, deadlines, stops with
 and without cancellation, and acceleration. For each, `vestedAt` and `nextVestingHeight` at
@@ -79,7 +80,14 @@ why: late ballots, wrong tallies, unsigned or mismatched issues, forks, heights,
 the effective close, consent resolutions, milestones and formations. Each fold gives the error or
 the state root and state.
 
-**seats.json (21).** Sixteen scenarios of founder seats over time: removal with and without
+**seats.json (22).** Seventeen scenarios of founder seats over time: removal with and without
 cause, `keep_vesting`, lapse, renewal inside and before the window, late renewal, appointment,
-rekey, resignation, removal and renewal across a key change, the registrar threshold, and which
-updates count.
+rekey, resignation, removal and renewal across a key change, the registrar threshold (a founder's
+own key never counts toward their own rekey), and which updates count.
+
+**rules.json (19).** Sixteen scenarios of the rules a second implementation is most likely to get
+wrong: the register is the same whatever order the records arrive in, copies of a record merge,
+an entry without its signatures has no effect, a provisional projection never moves when records
+took effect, ballots follow their anchors and their holders across key changes, a founder with
+no votes still gives consent, and actions are checked again when a resolution enacts them. The
+vector test also folds every scenario's records in reverse order and expects the same root.

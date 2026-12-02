@@ -4,14 +4,16 @@ Status: protocol version 1. The reference implementation is `protocol/src/fold.t
 `vesting.ts`, `needs.ts` and `root.ts`. Where this text and the code disagree, the code is the
 reference; known gaps are listed under "Open issues" at the end. Record formats are in
 [RECORDS.md](RECORDS.md), charter fields in [CHARTER.md](CHARTER.md). Vectors:
-`protocol/vectors/refusals.json`, `seats.json`, `vesting.json`, `count.json` and `venture.json`.
+`protocol/vectors/refusals.json`, `seats.json`, `rules.json`, `vesting.json`, `count.json` and
+`venture.json`.
 
 MUST and MUST NOT mark rules the reference code enforces.
 
 ## 1. In one page
 
 - A venture's state is a **fold**: a pure function of the verified records and a block height
-  `at`. Same records, same `at`, same options: same state, on any machine.
+  `at`. Same records, same `at`, same options: same state, on any machine, whatever order the
+  records arrive in.
 - Cohold's clock is Bitcoin. A signature counts from the first block that anchors it
   ([RECORDS.md](RECORDS.md) section 9). A record is **complete** when every signature it needs is
   in. Its completion height is the anchor of the last signature it needed.
@@ -19,12 +21,15 @@ MUST and MUST NOT mark rules the reference code enforces.
   height**: the later of its completion and the previous entry's effective height (and never
   before its own declared height).
 - If two entries name the same `prev`, the one that completed first wins; a tie goes to the
-  lower record id. The loser is **orphaned**.
+  lower record id. The loser is **orphaned**. Each candidate is judged on its own; only the
+  chosen one changes the state.
 - Ballots and updates sit outside the chain. A ballot counts if its signature is anchored at or
-  before the vote's close. Votes are weighed by a snapshot taken when the proposal took effect.
+  before the vote's close. Votes are weighed by a snapshot taken when the proposal took effect,
+  and follow each holder to a new key.
 - A **confirmed** fold counts only anchored signatures. A **provisional** fold also counts
-  signatures still waiting for an anchor, as if anchored at `at`, so people can see what is about
-  to happen.
+  signatures still waiting for an anchor, dated by the height their record declares, so people
+  can see what is about to happen. Folding further ahead only runs the clocks (vesting, term
+  ends, vote closes); it never moves when a record took effect.
 - The **state root** is the SHA-256 of a canonical summary of the state. Two verifiers agree on a
   venture exactly when their roots match.
 
@@ -38,19 +43,24 @@ The fold takes a list of verified records and options:
 | `body` | The parsed body. |
 | `signatures` | Map from signing address to that address's anchor height, or `null` if it has a valid signature but no anchor yet. Built by `verifyBundle` ([RECORDS.md](RECORDS.md) section 10). |
 | `at` | The height to fold at. Nothing anchored after `at` takes effect. |
-| `provisional` | `false`: unanchored signatures do not count. `true`: they count as if anchored at `at`. |
+| `provisional` | `false`: unanchored signatures do not count. `true`: they count, dated by the height their record declares. |
 
-Inside the fold, a signature's **time** is its anchor height; an unanchored signature's time is
-`at` in a provisional fold and infinity in a confirmed one; a missing signature's time is
-infinity.
+Inside the fold, a signature's **time** is its anchor height. An unanchored signature's time is
+infinity in a confirmed fold; in a provisional one it is the `height` its record declares (a
+ballot declares none: see section 10.2). A missing signature's time is infinity. `at` never
+enters a time, so a provisional fold at a later height agrees with one at the tip on every
+effective height.
 
-**Indexing.** Records are taken in input order. A second record with an id already seen is
-skipped (its signatures are not merged). A record whose `venture` is not this venture's id is set
-aside with the issue "belongs to another venture". Ballots are grouped by proposal, updates
-collected, and register entries grouped by `prev`.
+**Merging.** Copies of one record (the same id, so the same body) are merged into one before
+anything else: the union of their signatures, with each address's earliest anchor (an anchored
+copy beats an unanchored one). Records are then taken in id order, and every list of signers is
+in address order, so the input order changes nothing. A record whose `venture` is not this
+venture's id is set aside with the issue "belongs to another venture". Ballots are grouped by
+proposal, updates collected, and register entries grouped by `prev`.
 
-The input MUST contain exactly one formation record, counting duplicates, or the fold fails with
-"expected exactly one formation record, found N".
+After merging, the input MUST contain exactly one formation record, or the fold fails with
+"expected exactly one formation record, found N". Repeating the formation is harmless; two
+different formations are an error.
 
 ## 3. Who must sign
 
@@ -70,18 +80,26 @@ the state at the entry's base height (section 5).
 | `ballot` | Not checked by requirement: a ballot counts only if signed by its `voter` (section 10). | |
 | `update` | Not checked by requirement: see section 13. | |
 
-**The registrar group.** For `{ "by": "keys" }`: `k` = `threshold` of the named addresses. For
-`{ "by": "founders" }`: of the currently seated founders, with `n = max(1, seated count)`, `k` is
-`floor(n / 2) + 1` when `threshold` is `"majority"`, otherwise `min(threshold, n)`
-(`registrarK`). With no seated founders the group is empty and cannot be met.
+**The registrar group** (`registrarGroupFor`). For `{ "by": "keys" }`: `k` = `threshold` of the
+named addresses. For `{ "by": "founders" }`: of the currently seated founders, with
+`n = max(1, seated count)`, `k` is `floor(n / 2) + 1` when `threshold` is `"majority"`, otherwise
+`min(threshold, n)` (`registrarK`). With no seated founders the group is empty and cannot be met
+(see section 8.7).
+
+For a `rekey` whose `from` is a seated founder, the group is the **other** seated founders, with
+`k = registrarK(threshold, seated count - 1)`: nobody's own key vouches for their own key change.
+A lone seated founder is the exception: with nobody else seated, the group is that founder and
+`k` is 1, so they still sign for themself. A rekey of an address that holds only lots uses the
+ordinary group.
 
 A `milestone` record for a milestone that is not in the named lot is refused with "no such lot
 or milestone"; one for a milestone resolved by vote with "this milestone is resolved by a vote,
 not a signature".
 
 `needsFor(state, body)` in `needs.ts` computes the same requirement for an app that wants to
-ask the right people, with labels such as "the registrar (a majority of seated founders)" or
-"an owner or founder". It also covers ballots (the voter) and updates (any one seated founder).
+ask the right people, with labels such as "the registrar (a majority of the seated founders)",
+"the registrar (2 of the other seated founders)" for a founder's rekey, or "an owner or
+founder". It also covers ballots (the voter) and updates (any one seated founder).
 For proposals it uses holders with votes at the state's height, which can differ from the fold's
 base height. `missing` and `canSign` say who is still needed.
 
@@ -100,8 +118,10 @@ A record is complete under a requirement at height `C`:
 
 A record MUST NOT be anchored before the height it declares: if `C` is finite and below the
 record's `height`, the record is refused with "it claims a height after the block that anchors
-it". An entry is **provisional** when it has an unanchored signature from an address in `all`,
-or any unanchored signature when it has groups.
+it". An applied entry is **provisional** when a signature that completed it is unanchored: an
+`all` address's, or one of the `k` signatures that met a group (each group's signers sorted by
+time, an anchored signature before an unanchored one at the same time). Extra signatures it did
+not need never make it provisional.
 
 ## 5. The register chain
 
@@ -126,26 +146,34 @@ These failures are `FoldError`s: there is no venture to show.
 
 Start with `head` = the venture id, its effective height and its declared height. Repeat:
 
-1. Take every register entry with `prev` = `head`. If there are none, stop.
-2. For each candidate, in input order:
+Each candidate is judged against its own **view**: the state with the terms that end by a given
+height lapsed (section 8.2), computed on a copy. Nothing a candidate's view lapses touches the
+state unless that candidate is chosen, so the choice is a function of the records alone, and an
+entry that is never chosen has no effect at all.
+
+1. Take every register entry with `prev` = `head`, in id order. If there are none, stop.
+2. For each candidate:
    1. Its `height` MUST NOT be below the head's declared height ("its height is lower than the
       entry before it").
-   2. Its **base** is `max(head effective height, its height)`. If the base is at or below `at`,
-      lapse every term that ends at or before the base (section 8.2).
-   3. Compute its requirement at `min(base, at)` and its completion (section 4). Not complete:
-      refuse with "not yet signed by A, B" when an `all` address is missing, else "no qualifying
-      signature". Anchored below its own height: refuse (section 4).
+   2. Its **base** is `max(head effective height, its height)`.
+   3. Compute its requirement against the view at `min(base, at)`, and its completion
+      (section 4). Not complete: refuse with "not yet signed by A, B" when an `all` address is
+      missing, else "no qualifying signature". Anchored below its own height: refuse
+      (section 4).
 3. Sort the complete candidates by completion, then by record id (ascending, as strings).
 4. Take them in that order. For each, its **effective height** is `max(completion, base)`. Skip it
-   if that is infinite or after `at`. Otherwise lapse terms up to it, then validate it
-   (section 6). The first that passes is **chosen**. One that fails is refused with the reason.
-5. If none is chosen, each complete candidate gets an entry: `pending` ("waiting for a Bitcoin
-   anchor") if its effective height is infinite, else `later`. Stop.
-6. Enact the chosen entry (section 7) and record it as `applied`. Every other complete candidate
-   is `orphaned`: "another entry took this place in the register first".
+   if that is infinite or after `at`. Otherwise validate it (section 6) against the view at its
+   effective height. The first that passes is **chosen**. One that fails is refused with the
+   reason.
+5. If none is chosen, each complete candidate not refused gets an entry: `pending` ("waiting for
+   a Bitcoin anchor") if its effective height is infinite, else `later`. Stop.
+6. The chosen entry's view becomes the state: the terms ending by its effective height lapse.
+   Enact it (section 7) and record it as `applied`. Every other complete candidate not refused is
+   `orphaned`: "another entry took this place in the register first".
 7. The chosen entry becomes `head`, with its effective and declared heights. Repeat.
 
-After the walk, lapse every term that ends at or before `at`.
+A record appears in `entries` exactly once: refused, orphaned, later, pending or applied. After
+the walk, lapse every term that ends at or before `at`.
 
 **Entry statuses**
 
@@ -191,16 +219,19 @@ For a list of issuances at height `h` under a charter:
 - An action MUST match its decision: `amend` with `amend`, `issue` with `issue`,
   `remove_founder` with `founder_remove` or `founder_remove_cause`, `appoint_founder` with
   `founder_appoint`, `renew_founder` with `founder_renew`, `milestone` with `milestone`, `spend`
-  with `spend` ("a X action cannot be decided as Y").
+  with `spend` ("a X action cannot be decided as Y", with "an" before a vowel: "an issue
+  action cannot be decided as general").
 - The decisions `amend`, `issue`, `founder_remove`, `founder_remove_cause`, `founder_appoint`,
-  `founder_renew` and `milestone` MUST carry an action ("a X proposal needs an action").
+  `founder_renew` and `milestone` MUST carry an action ("a X proposal needs an action", again
+  "an amend proposal needs an action").
   `general`, `spend`, `sale` and `dissolve` may carry none.
 - `closes` MUST be at least `height + voting.min_period_blocks` ("the vote must stay open at
   least N blocks").
 - `e` MUST be before `closes` ("the proposal took effect after its own vote closed").
 - `amend`: the new charter's version MUST be the current version plus 1 ("the amended charter
-  must be version N"); a class with shares outstanding MUST NOT be removed; no class may
-  authorize fewer shares than it has outstanding.
+  must be version N"); a class with shares outstanding MUST NOT be removed ("class "c" still has
+  shares outstanding, so it cannot be removed"); no class may authorize fewer shares than it has
+  outstanding ("class "c" would authorize fewer shares than are outstanding").
 - `issue`: the issuance checks pass at `e`.
 - `remove_founder`: the address, followed through key changes (section 8.6), MUST hold a seated
   seat ("that address holds no seat").
@@ -212,8 +243,9 @@ For a list of issuances at height `h` under a charter:
   term plus 1 ("the next term is term N"). The proposal's `height` MUST be at least the term's end
   minus `renewal_window_blocks` ("the renewal window has not opened yet").
 - `milestone`: the lot and milestone MUST exist ("no such lot or milestone"), be resolved by vote
-  ("this milestone is resolved by its counterparty's signature"), and not be resolved yet ("that
-  milestone is already resolved").
+  ("this milestone is resolved by its counterparty's signature"), not be resolved yet ("that
+  milestone is already resolved"), and `e` MUST NOT be after its deadline ("the milestone's
+  deadline has passed").
 - `spend`: no checks.
 
 ### 6.4 resolution
@@ -224,17 +256,23 @@ For a list of issuances at height `h` under a charter:
   resolution must come after the vote closes". `ballots` MUST be exactly the ballots that count
   (section 10): "it leaves out N valid ballot(s), e.g. ID" or "it counts N ballot(s) that do not
   count, e.g. ID".
-- `consent`: each listed ballot MUST be its voter's counting ballot ("ballot ID is not its voter's
-  counting ballot") and MUST be anchored at or before the effective close ("ballot ID was
-  anchored after the vote closed"). The list may leave ballots out. The recount MUST pass ("a
-  consent resolution is only valid once the yes votes carry it").
+- `consent`: each listed ballot MUST be the counting ballot of the holder (or holders) it speaks
+  for ("ballot ID is not its voter's counting ballot"), MUST be anchored at or before the
+  effective close ("ballot ID was anchored after the vote closed"), and MUST be anchored at or
+  before `e` ("ballot ID was anchored after this resolution"): a resolution can only rely on
+  ballots that existed when it took effect. The list may leave ballots out. The recount MUST
+  pass ("a consent resolution is only valid once the yes votes carry it").
 - The recount (section 11) of the listed ballots, with this basis, MUST equal `tally` in every
   field, `passed` included: "its tally does not match the ballots (recounted: ...)".
-- If it passed and the proposal has an action, the action must still be possible at `e`: an
-  `issue` passes the issuance checks; an `amend` is still the next version ("the charter changed
-  since the proposal; this amendment is stale"); a `remove_founder` names a founder still seated,
-  and a `renew_founder` one who still has a seat, both followed through key changes ("that
-  founder no longer holds a seat").
+- If it passed and the proposal has an action, every check on that action in section 6.3 runs
+  again against the state at `e`, and MUST still pass. The differences from the first check:
+  an `amend` that is no longer the next version is "the charter changed since the proposal; this
+  amendment is stale"; a `remove_founder` or `renew_founder` whose founder has no seat now is
+  "that founder no longer holds a seat"; the renewal window is not checked again; and a late
+  renewal (section 8.4) must fit the class caps. So a second renewal of the same term is refused
+  ("the next term is term N"), a second appointment never overwrites a seat ("that address
+  already holds a seat"), and a second milestone vote cannot overwrite the first ("that milestone
+  is already resolved").
 
 A resolution that records a failed vote is valid: the tally says `passed: false` and nothing is
 enacted.
@@ -244,7 +282,8 @@ enacted.
 - `milestone`: not already resolved ("that milestone is already resolved"); `e` MUST NOT be after
   the milestone's deadline ("the milestone's deadline has passed").
 - `rekey`: `from` MUST hold a lot or a seat ("the old address holds nothing here"); `to` MUST NOT
-  hold a seated seat ("the new address already holds a seat").
+  hold a seated seat ("the new address already holds a seat") nor any seat that has ended ("the
+  new address held a seat before"), so a seat's record is never overwritten.
 - `resign`: `address` MUST hold a seated seat ("that address holds no seat").
 
 ## 7. Enactment
@@ -255,7 +294,7 @@ enacted.
 | `proposal` | Opens a vote: snapshot weights at `e` (section 10.1), the seated founders, `opened` = `e`, the effective close, and the decision's rule from the current charter. |
 | `resolution` | Marks the proposal resolved with this resolution, `passed` from the tally. If it passed and has an action, enacts the action (below) and marks it `enacted`. |
 | `milestone` | Records the milestone as resolved at `e`. |
-| `rekey` | Records the move. Every lot held by `from` moves to `to`. A seat at `from` moves to `to` with its term and history; if seated, its seat span closes at `from` and opens at `to` (section 13). |
+| `rekey` | Appends the move to the venture's key changes, in register order. Every lot held by `from` moves to `to`. A seat at `from` moves to `to` with its term and history; if seated, its seat span closes at `from` and opens at `to` (section 13). |
 | `resign` | Ends the seat as `resigned` (section 8.3). |
 
 **Actions**
@@ -265,7 +304,7 @@ enacted.
 | `amend` | The new charter replaces the old, from `e`. Running terms keep their end. |
 | `issue` | Nothing yet: a separate `issue` record with this resolution as authority creates the lots. |
 | `remove_founder` | Ends the seat (followed through key changes) as `removed`; with decision `founder_remove_cause`, the lots' stop reason is `removed_for_cause` and there is no acceleration. |
-| `appoint_founder` | A new seat at the address: term 1 from `e`, ending `term_blocks` later. |
+| `appoint_founder` | A new seat at the address: term 1 from `e`, ending `term_blocks` later. If the address held a seat that has ended, that seat is seated again instead: the next term number, from `e`, with the new name and role, and its history kept ("seated again"). |
 | `renew_founder` | Renews the seat (section 8.4). |
 | `milestone` | Records the milestone as resolved at `e`. |
 | `spend` | Nothing: a passed spend is an authorization on the record. |
@@ -307,7 +346,10 @@ When it passes:
 
 - If the seat lapsed exactly at the end of its term (a **late renewal**), it is reinstated: status
   `seated`, its seat span reopened, and every lot stopped at that boundary for `lapsed` resumes
-  (stop cleared, nothing cancelled).
+  (stop cleared, nothing cancelled). The shares the lapse cancelled count as outstanding again,
+  so the resolution is refused unless every class they belong to still has room under its
+  `authorized`: "restoring the founder's cancelled shares, class "c" would have N shares
+  outstanding, more than the M authorized".
 - The new term starts at the old term's end and lasts `term_blocks`; the term number becomes the
   action's `term`.
 - Lapses are then processed again up to `e`.
@@ -324,10 +366,27 @@ removed votes like any other holder (unless the rule has founder consent; see th
 
 ### 8.6 Key changes
 
-A `rekey` records that `from` moved to `to`. Removal and renewal actions name a founder by
-address; the fold follows that address through every recorded move to find the seat, when the
-proposal is checked, when it is resolved, and when it is enacted. So a founder cannot escape a
-removal vote by moving to a new key. `seats.json` has both cases.
+A `rekey` records that `from` moved to `to`. The venture keeps its key changes as a list in
+register order. Removal and renewal actions name a founder by address; the fold finds the seat
+when the proposal is checked, when it is resolved, and when it is enacted:
+
+1. If the address holds a seat (of any status), that is the seat.
+2. Otherwise start at the address and take the key changes once, in register order: whenever a
+   change's `from` is the current address, move to its `to`. The seat is at the address reached.
+
+One pass, so a key that moves away and back (B to C to B) resolves to the seat's real address
+and nothing can loop. A founder cannot escape a removal vote by moving to a new key, and any key
+they have held names them. `seats.json` and `rules.json` have the cases.
+
+### 8.7 No seated founders
+
+With a founders registrar and every seat ended, no `issue` or `rekey` can complete: the registrar
+group is empty. The recovery path is a vote, and a vote needs no registrar: any holder with
+votes can propose `founder_appoint`, ballots are signed by their voters, and a resolution needs
+one signature from anyone (section 3). When the resolution is enacted the appointed founder is
+seated and is the registrar again. This works when `decisions.founder_appoint` is decided by
+`{ "by": "vote" }`, as in the default charter. A `{ "by": "founders" }` rule can never pass with
+nobody seated, so such a charter would first need an `amend` by vote to change it.
 
 ## 9. Vesting
 
@@ -380,13 +439,40 @@ issues, transfers and amendments do not change an open vote.
 
 ### 10.2 Ballots
 
-For each proposal, every ballot naming it is considered:
+Votes belong to **holders**: the addresses in the snapshot. A holder is **eligible** when they
+have weight above 0, or when they are a snapshot founder and the rule asks for founders: the
+rule is `{ "by": "founders" }` or has `founder_consent`. So a seated founder with no shares can
+still give or withhold consent; their ballot carries weight 0.
+
+A ballot's **time** is its voter's anchor height, if that is at or before `at`. A signature
+anchored after `at` is treated as not anchored yet: a fold at a past height does not see it.
+Before an anchor, a ballot's time is infinity in a confirmed fold and, in a provisional one, the
+proposal's effective height (a ballot declares no height; this is the earliest it could have
+been cast).
+
+Votes follow holders across key changes. For a holder `h` and a time `t`, the **key at `t`** is
+found by taking the key changes enacted after the proposal's snapshot, in register order, and
+moving from `from` to `to` whenever `from` is the current key and the change's effective height
+is at or before `t`. For each proposal, every ballot naming it is considered:
 
 - A ballot not signed by its `voter` does not count ("not signed by the voter").
-- A ballot from a voter with no weight in the snapshot does not count ("no votes at the
-  snapshot"), except from a snapshot founder when the rule is `{ "by": "founders" }`.
-- Each voter's **counting ballot** is the one with the earliest time; a tie goes to the lower
-  record id. A voter cannot change their vote by signing again later.
+- The ballot **speaks for** every eligible holder whose key at the ballot's time is the ballot's
+  `voter`. Its weight is the sum of their snapshot weights.
+- A ballot that speaks for nobody does not count: "this key had moved to a new key when the
+  ballot was anchored" when its voter is a snapshot holder whose key had moved by then, else
+  "no votes at the snapshot".
+- Each holder's **counting ballot** is, among the ballots that speak for them, an anchored one
+  before an unanchored one, then the earliest time, then the lower record id. A holder cannot
+  change their vote by signing again later. A ballot that is not the counting ballot for anyone
+  it speaks for is noted "this voter's earlier ballot counts", or, when both are anchored in the
+  same block, "anchored in the same block as this voter's other ballot, which counts (the lower
+  record id wins)".
+
+So after a rekey the new key casts the snapshot weight the old key held, and a ballot from the
+old key anchored after the rekey took effect does not count. A ballot the old key cast before the
+rekey is still the holder's ballot. The server-side check for a new ballot must apply the same
+rule; the simplest exact match is to fold with the ballot added and refuse it when it speaks for
+nobody.
 
 ### 10.3 The close
 
@@ -403,8 +489,9 @@ effective close.
 ## 11. Counting
 
 `count(rule, weights, total, founders, ballots, basis)` sums the weights of yes, no and abstain
-ballots. "All founders yes" means there is at least one snapshot founder and every one of them
-cast a counting yes. All comparisons are exact integer arithmetic.
+ballots, each counted once per holder it speaks for, under that holder's snapshot address. "All
+founders yes" means there is at least one snapshot founder and every one of them cast a counting
+yes, whatever their weight. All comparisons are exact integer arithmetic.
 
 | Rule | Basis | Passes when |
 |---|---|---|
@@ -421,7 +508,7 @@ rest vote. `count.json` has 20 cases at the boundaries.
 A **deadline** resolution is written after the close. It lists every ballot that counts, no more
 and no fewer, so anyone can recount it. A **consent** resolution may be written as soon as the
 yes votes already carry the vote against the whole snapshot; it lists the yes ballots it relies
-on (and may list others).
+on (and may list others), each anchored by the block the resolution takes effect.
 
 Either way the resolution is a register entry: it needs one signature from anyone, and it takes
 effect like any entry. Its tally is checked, never trusted.
@@ -429,10 +516,20 @@ effect like any entry. Its tally is checked, never trusted.
 ## 13. Updates
 
 An update counts when one of its signers held a seated seat at the update's **time**: its anchor
-height, or, in a provisional fold before it has an anchor, the height it declares. The fold
-tracks **seat spans**: when each address held a seated seat, ends inclusive. A span opens at
-formation or appointment, closes when the seat ends, moves to the new address at a rekey, and is
-reopened by a late renewal.
+height (if at or before `at`), or, in a provisional fold before it has an anchor, the height it
+declares. The fold tracks **seat spans**: when each address held a seated seat, ends inclusive,
+and how the span ended: the term ran out, an entry (resignation, removal) ended the seat, or a
+rekey moved the seat to a new address, which the span records. A span opens at formation or
+appointment, closes when the seat ends, moves to the new address at a rekey, and is reopened by
+a late renewal.
+
+An unanchored signature can only date an update into a span whose seat is still held: the span is
+open, or ended because its term ran out, or moved to a new address whose own span is still held,
+followed across any number of rekeys. A founder who resigned or was removed cannot backdate an
+update into the seat they gave up, even through an older key; a founder who posts and then moves
+to a new key keeps the update. Once the update is anchored, its anchor decides.
+A lapse is only a clock, so this rule gives the same answer at the tip and projected past the end
+of the term.
 
 The author is the signer with the earliest qualifying time. An update with a dated signature but
 no qualifying signer is listed under `issues`: "not signed by a founder seated at the time". An
@@ -477,73 +574,16 @@ provisional (what is signed). `venture.json` has both at one height.
 
 ## Open issues
 
-Each item below was reproduced against the code. Fixing any of them changes outcomes or roots,
-so it is a protocol change, and the vectors pin today's behaviour until then.
+Each item below was reproduced against the code and is left open on purpose. The issues found
+while writing this spec and fixed since have their rules in the sections above, with a
+regression test each in `protocol/test/regressions.test.ts`.
 
-1. **Fork choice depends on input order.** Each candidate on a head lapses terms up to its own
-   height before the choice is made, and that shared state feeds the next candidate's
-   requirement. Swapping two candidates can turn an applied `issue` into "no qualifying
-   signature", with a different root.
-2. **An unsigned entry can change the outcome.** A record with no valid signature but a high
-   declared height (at or below `at`) still lapses seats before it is refused, so a valid
-   `resign` behind it is refused with "that address holds no seat". `verifyBundle` passes
-   unsigned records to the fold, so whoever publishes or relays a bundle can do this.
-3. **One record, two entries.** A candidate refused at validation is also listed `later` (when
-   nothing is chosen) or `orphaned` (when another entry is), with a second issue.
-4. **A past fold counts future ballots.** A proposal's running tally at `at` counts ballots
-   anchored after `at`, as long as they are at or before the close. The code's comment says
-   "ballots anchored so far".
-5. **Records revealed late rewrite history.** A ballot or register entry can be anchored in
+1. **Records revealed late rewrite history.** A ballot or register entry can be anchored in
    private and published later. A withheld on-time ballot makes a deadline resolution's list
    incomplete after the fact, which refuses it and everything after it; a withheld earlier ballot
    changes which of a voter's ballots counts; a withheld entry that completed earlier displaces
-   the entry that took its place. To be written up as a decision.
-6. **Some actions are not re-checked when resolved.** Only `issue`, `amend`, `remove_founder` and
-   (seat exists) `renew_founder` are. Two renewals for term 2 both apply, giving term 2 three
-   terms long; a second appointment overwrites a seat; a second `milestone` vote resolved after
-   the deadline overwrites an in-time one and forfeits the shares.
-7. **A late renewal can exceed `authorized`.** Resuming lots cancelled at the lapse does not
-   check the class's cap. Once those shares have been reissued, a class can end up with
-   12,000,000 outstanding against 10,000,000 authorized.
-8. **Founder consent can be impossible.** A seated founder with no votes in the snapshot has
-   their ballot dropped ("no votes at the snapshot"), so a `founder_consent` rule can never pass.
-   Only `{ "by": "founders" }` rules make that exception.
-9. **A threshold of 10,000 can never pass.** "More than all" is never true, even unanimously.
-   The parser accepts it and the charter text reads "more than all of the votes cast".
-10. **Key changes do not reach open votes.** A proposal's snapshot keeps the old address: after a
-    rekey the old key's ballot counts and the new key's is dropped ("no votes at the snapshot").
-    A rekey to an address whose seat has ended also overwrites that seat's record.
-11. **Following key changes can cycle.** If a key moves away and back (B to C to B), the lookup
-    loops until its 1,000-step cap and answers by parity: a removal naming B works, one naming C
-    is refused with "that address holds no seat".
-12. **No seated founders, no registrar.** With a founders registrar and every seat ended, no
-    `issue` or `rekey` can complete until a vote appoints a founder.
-13. **Backdated updates count while unanchored.** In a provisional fold an unanchored update is
-    dated by the height it declares, so a founder who has left can claim a height from their
-    term and be shown as an author until the anchor arrives.
-14. **`provisional` on confirmed entries.** An applied entry is flagged provisional in a confirmed
-    fold when any signature on it is unanchored, even one it did not need.
-15. **Duplicates.** A repeated formation record makes the fold fail outright, so a publisher can
-    make a bundle unfoldable. Repeated records with the same id are not merged: only the first
-    copy's signatures count.
-16. **`verifyBundle` can throw.** A body with a lone surrogate in a text field parses, then
-    canonical JSON throws instead of the bundle reporting a problem.
-17. **Canonical JSON edge cases.** A lone surrogate is refused in a string value but accepted in
-    an object key. A sparse array encodes as `[1,,3]`, which is not JSON.
-18. **Signature checks are loose in two places.** `content.length` is not compared with the real
-    byte length. A stamp from a testnet address verifies, and can meet the "anyone" requirement
-    of a resolution.
-19. **Charter text claims more than the fold enforces.** Every sentence except clauses is marked
-    `machine: true`, including protections, treasury, transfers, exits and liquidation rank,
-    which no record lets the fold check. "Votes cast" excludes abstentions from the threshold,
-    which readers may not expect.
-20. **One path, two sentences.** `decisions.dissolve` renders in "Who decides what" and in
-    "Exits". A redline pairs sentences by path, so a change to the dissolve rule shows once, in
-    "Exits".
-21. **The proof-of-work floor is low, and headers are checked alone.** A forged header needs
-    difficulty 10^13, about a tenth of a current block's work, not the "several real blocks"
-    the code comment says. Nothing ties a header to its neighbours or to the best chain.
-22. **Small things.** Two checks in the parser cannot be reached: lowercase bech32 (the decoder
-    already refuses other cases) and "a schedule of zero length has no cliff" (the cliff check
-    before it already refuses). Two messages read "a amend proposal" and
-    "a issue action".
+   the entry that took its place. The planned answer is publication witnesses:
+   `docs/DECISIONS.md` D16 and the threat model.
+2. **No seated founders, no registrar.** With a founders registrar and every seat ended, no
+   `issue` or `rekey` can complete until a vote appoints a founder. That vote needs no registrar;
+   section 8.7 describes the recovery path and the one charter that cannot use it.

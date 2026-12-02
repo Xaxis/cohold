@@ -40,10 +40,12 @@ import type {
   DecisionRule,
   FormationBody,
   Height,
+  IssueBody,
   ProposalBody,
   RecordBody,
   RecordId,
   RekeyBody,
+  ResignBody,
   ResolutionBody,
   Tally,
   UpdateBody,
@@ -176,7 +178,7 @@ function canonicalCases() {
       '{"\\uff21":1,"\\ud83d\\ude00":2,"\\u20ac":3,"\\u00e9":4,"a":5,"":6,"B":7}',
     ],
     ["__proto__ is an ordinary key", '{"__proto__":1}'],
-    ["a lone surrogate in a key is accepted and escaped", '{"\\ud800":1}'],
+    ["a lone surrogate in a key is refused", '{"\\ud800":1}'],
     ["nested values", '{"z":{"y":[{"b":2,"a":1}]},"a":[[]]}'],
   ];
   const cases = text.map(([name, input]) => {
@@ -497,6 +499,7 @@ function parseCases() {
     ["empty name", "formation", ["name"], "", "body.name"],
     ["name too long", "formation", ["name"], "x".repeat(81), "body.name"],
     ["name not NFC", "formation", ["name"], "Cafe\u0301", "body.name"],
+    ["name with a lone surrogate", "formation", ["name"], "Acme \ud800", "body.name"],
     ["height above the maximum", "formation", ["height"], 10_000_001, "body.height"],
     ["height with a fraction", "formation", ["height"], 900_000.5, "body.height"],
     ["height as a string", "formation", ["height"], "900000", "body.height"],
@@ -605,6 +608,13 @@ function parseCases() {
       "formation",
       ["charter", "decisions", "general"],
       vote(0, 0),
+      "body.charter.decisions.general.threshold_bp",
+    ],
+    [
+      "a vote that needs every vote and more",
+      "formation",
+      ["charter", "decisions", "general"],
+      vote(10_000, 0),
       "body.charter.decisions.general.threshold_bp",
     ],
     [
@@ -952,7 +962,31 @@ async function stamps() {
   });
 
   const env = first.envelope;
-  const tampered = { ...body, name: "Acme Labs!" };
+  // Same length, different bytes: only the hash can catch it.
+  const tampered = { ...body, name: "Acme Labz" };
+  // A stamp whose signed message states a length one byte too long, but the right hash.
+  const long = recordText(body).length + 1;
+  const longId = bytesToHex(
+    sha256(
+      new TextEncoder().encode(
+        stampMessage(body, ADA.address, SIGNED_AT).message.replace(
+          /content_length: \d+/,
+          `content_length: ${String(long)}`,
+        ),
+      ),
+    ),
+  );
+  const testnetPriv = (7).toString(16).padStart(64, "0");
+  const testnet = addressFromPrivateKey(testnetPriv, "p2tr", "testnet");
+  const testnetEnv = await signRecord(
+    body,
+    {
+      address: testnet,
+      signMessage: async (m) =>
+        signMessage(testnet, m, testnetPriv, { auxRand: new Uint8Array(32) }),
+    },
+    SIGNED_AT,
+  );
   const refusals = [
     { name: "the body changed after signing", body: tampered, envelope: env },
     {
@@ -978,6 +1012,17 @@ async function stamps() {
       },
     },
     { name: "an unknown envelope version", body, envelope: { ...env, v: 2 } },
+    {
+      name: "the stated content length is not the record's",
+      body,
+      envelope: {
+        ...env,
+        id: longId,
+        content: { ...env.content, length: long },
+        sig: { ...env.sig, value: await ADA.signMessage(longId) },
+      },
+    },
+    { name: "a testnet signer", body, envelope: testnetEnv },
     {
       name: "signed_at not in the one allowed form",
       body,
@@ -1757,7 +1802,7 @@ async function venture() {
     ["the one-year cliff", H0 + BLOCKS_PER_YEAR, false],
     ["Ben has resigned", H0 + 70_002, false],
     ["confirmed: the last proposal waits for its anchor", H0 + 80_010, false],
-    ["provisional: the last proposal counts as anchored now", H0 + 80_010, true],
+    ["provisional: the last proposal counts from the height it declares", H0 + 80_010, true],
     ["the first founder term ends: Ada's seat lapses", H0 + TERM, false],
     ["every schedule has run", H0 + 211_240, false],
   ];
@@ -2653,7 +2698,8 @@ function seats() {
     });
   }
   {
-    // Three founders and the default registrar, a majority: 2 of 3 must sign a rekey.
+    // Three founders and the default registrar, a majority. For a rekey it is counted among the
+    // other seated founders, so both of the other two must sign; the founder's own key never counts.
     const f = asSigned(
       formation(
         [ADA, BEN, CY],
@@ -2664,21 +2710,43 @@ function seats() {
     );
     const alone = asSigned(rekeyOf(f.id, f.id, H0 + 10, CY, DEE), [CY, DEE], H0 + 11);
     const two = asSigned(rekeyOf(f.id, f.id, H0 + 12, CY, DEE), [ADA, CY, DEE], H0 + 13);
+    const others = asSigned(rekeyOf(f.id, f.id, H0 + 14, CY, DEE), [ADA, BEN, CY, DEE], H0 + 15);
     list.push({
-      name: "a majority registrar needs 2 of 3 seated founders",
-      records: [f, alone, two],
+      name: "a rekey needs a majority of the other seated founders",
+      records: [f, alone, two, others],
       folds: [[H0 + 20, false]],
-      want: /(?=.*no qualifying signature)(?=.*"type":"rekey","effective":900013,"provisional":false,"status":"applied")/,
+      want: /(?=(.*no qualifying signature){2})(?=.*"type":"rekey","effective":900015,"provisional":false,"status":"applied")/,
     });
     const one = defaultCharter();
     one.registrar = { by: "founders", threshold: 1 };
     const k = twoFounders(one);
-    const rk = asSigned(rekeyOf(k.id, k.id, H0 + 10, BEN, CY), [BEN, CY], H0 + 11);
+    const own = asSigned(rekeyOf(k.id, k.id, H0 + 10, BEN, CY), [BEN, CY], H0 + 11);
+    const rk = asSigned(rekeyOf(k.id, k.id, H0 + 12, BEN, CY), [ADA, BEN, CY], H0 + 13);
     list.push({
-      name: "a registrar threshold of 1 needs any one seated founder",
-      records: [k.rec, rk],
+      name: "a registrar threshold of 1 needs any one other seated founder for a rekey",
+      records: [k.rec, own, rk],
       folds: [[H0 + 20, false]],
-      want: /"type":"rekey","effective":900011,"provisional":false,"status":"applied"/,
+      want: /(?=.*no qualifying signature)(?=.*"type":"rekey","effective":900013,"provisional":false,"status":"applied")/,
+    });
+    // With nobody else seated, a lone founder signs for their own key change.
+    const rs = asSigned(
+      {
+        cohold: 1,
+        type: "resign",
+        venture: k.id,
+        prev: k.id,
+        height: H0 + 10,
+        address: BEN.address,
+      },
+      [BEN],
+      H0 + 11,
+    );
+    const lone = asSigned(rekeyOf(k.id, rs.id, H0 + 12, ADA, DEE), [ADA, DEE], H0 + 13);
+    list.push({
+      name: "a lone seated founder signs for their own rekey",
+      records: [k.rec, rs, lone],
+      folds: [[H0 + 20, false]],
+      want: /"type":"rekey","effective":900013,"provisional":false,"status":"applied"/,
     });
   }
   {
@@ -2717,6 +2785,432 @@ function seats() {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// rules.json
+// ---------------------------------------------------------------------------------------------
+
+function resignOf(venture: RecordId, prev: RecordId, height: Height, k: Key): ResignBody {
+  return { cohold: 1, type: "resign", venture, prev, height, address: k.address };
+}
+
+function rules() {
+  const { rec, id } = twoFounders();
+  const end = H0 + TERM;
+  const list: Scenario[] = [];
+  const one = (name: string, records: SignedRecord[], at: Height, want: RegExp) =>
+    list.push({ name, records, folds: [[at, false]], want });
+  const yesAll = (v: RecordId, p: RecordId, h: Height, keys: Key[] = [ADA, BEN]) =>
+    keys.map((k) => asSigned(ballotOf(v, p, k, "yes"), [k], h));
+
+  {
+    // The register does not depend on the order records arrive in.
+    const c = defaultCharter();
+    c.decisions.issue = { by: "founders" };
+    const f = twoFounders(c);
+    const late = asSigned(prop(f.id, f.id, end + 10, {}), [ADA], end + 11);
+    const iss = asSigned(
+      {
+        cohold: 1,
+        type: "issue",
+        venture: f.id,
+        prev: f.id,
+        height: end - 100,
+        authority: "founders",
+        issuances: [issuance(CY, 1000)],
+      } satisfies IssueBody,
+      [ADA, BEN, CY],
+      end - 99,
+    );
+    one(
+      "candidates are judged in completion order, whatever order the records arrive in",
+      [f.rec, late, iss],
+      end + 20,
+      /(?=.*"type":"issue","effective":\d+,"provisional":false,"status":"applied")(?=.*another entry took this place in the register first)/,
+    );
+    const unsigned = asSigned(prop(id, id, end + 10, {}), [], null);
+    const rs = asSigned(resignOf(id, id, end - 100, BEN), [BEN], end - 99);
+    one(
+      "an entry without the signatures it needs has no effect, lapses included",
+      [rec, unsigned, rs],
+      end + 20,
+      /(?=.*no qualifying signature)(?=.*"type":"resign","effective":\d+,"provisional":false,"status":"applied")/,
+    );
+    const cy = asSigned(resignOf(id, id, H0 + 10, CY), [CY], H0 + 11);
+    const p = asSigned(prop(id, id, H0 + 10, {}), [ADA], H0 + 20);
+    one(
+      "an entry refused when checked is listed once",
+      [rec, cy, p],
+      H0 + 30,
+      /^(?!(.*that address holds no seat){3})(?=.*that address holds no seat)/,
+    );
+  }
+  {
+    // Copies of one record merge: the union of their signatures, the earliest anchor for each.
+    const { body } = twoFounders();
+    const rk = rekeyOf(id, id, H0 + 10, BEN, CY);
+    one(
+      "copies of one record merge their signatures",
+      [
+        asSigned(body, [ADA], H0 + 5),
+        asSigned(body, [BEN], H0 + 1),
+        asSigned(body, [ADA], H0 + 3),
+        asSigned(rk, [BEN, CY], H0 + 11),
+        asSigned(rk, [ADA], H0 + 12),
+      ],
+      H0 + 20,
+      /(?=.*"type":"formation","effective":900003,"provisional":false,"status":"applied")(?=.*"type":"rekey","effective":900012,"provisional":false,"status":"applied")/,
+    );
+  }
+  {
+    // Unanchored records take effect at the heights they declare; a projection only runs clocks.
+    const { body } = twoFounders();
+    const f = asSigned(body, [ADA, BEN], null);
+    const p = asSigned(prop(f.id, f.id, H0 + 10, {}), [ADA], null);
+    const y = [ADA, BEN].map((k) => asSigned(ballotOf(f.id, p.id, k, "yes"), [k], null));
+    const r = asSigned(
+      res(
+        f.id,
+        p.id,
+        H0 + 20,
+        p.id,
+        y.map((x) => x.id),
+        T(10_000_000, 0, 0, true),
+        "consent",
+      ),
+      [ADA],
+      null,
+    );
+    list.push({
+      name: "a provisional projection never moves when records took effect",
+      records: [f, p, ...y, r],
+      folds: [
+        [H0 + 30, true],
+        [H0 + 30 + BLOCKS_PER_YEAR, true],
+        [end + BLOCKS_PER_YEAR, true],
+      ],
+      want: /^(?!.*took effect after its own vote closed)(?=.*"type":"resolution","effective":900020,"provisional":true,"status":"applied")/,
+    });
+  }
+  {
+    // Ballots count from their anchor, as known at the fold's height.
+    const p = asSigned(prop(id, id, H0 + 10, {}), [ADA], H0 + 10);
+    const yes = asSigned(ballotOf(id, p.id, ADA, "yes"), [ADA], H0 + 600);
+    list.push({
+      name: "a fold at a past height does not count ballots anchored after it",
+      records: [rec, p, yes],
+      folds: [
+        [H0 + 500, false],
+        [H0 + 700, false],
+      ],
+      want: /waiting for its Bitcoin anchor/,
+    });
+    const later = asSigned(ballotOf(id, p.id, ADA, "yes"), [ADA], H0 + 40);
+    const r = asSigned(
+      res(id, p.id, H0 + 21, p.id, [later.id], T(6_000_000, 0, 0, true), "consent"),
+      [ADA],
+      H0 + 22,
+    );
+    one(
+      "a consent resolution counts only ballots anchored by the block it takes effect",
+      [rec, p, later, r],
+      H0 + 100,
+      /was anchored after this resolution/,
+    );
+  }
+  {
+    // Actions are checked again when a resolution enacts them.
+    const renew = {
+      decision: "founder_renew" as const,
+      action: { type: "renew_founder" as const, address: ADA.address, term: 2 },
+    };
+    const p1 = asSigned(prop(id, id, end - 3000, renew), [BEN], end - 2999);
+    const p2 = asSigned(
+      prop(id, p1.id, end - 2995, { ...renew, title: "Again" }),
+      [BEN],
+      end - 2994,
+    );
+    const b1 = yesAll(id, p1.id, end - 2990);
+    const b2 = yesAll(id, p2.id, end - 2990);
+    const all = T(10_000_000, 0, 0, true);
+    const r1 = asSigned(
+      res(
+        id,
+        p2.id,
+        end - 2980,
+        p1.id,
+        b1.map((x) => x.id),
+        all,
+        "consent",
+      ),
+      [BEN],
+      end - 2979,
+    );
+    const r2 = asSigned(
+      res(
+        id,
+        r1.id,
+        end - 2970,
+        p2.id,
+        b2.map((x) => x.id),
+        all,
+        "consent",
+      ),
+      [BEN],
+      end - 2969,
+    );
+    one(
+      "a second renewal of the same term is refused",
+      [rec, p1, p2, ...b1, ...b2, r1, r2],
+      end + 10,
+      /the next term is term 3/,
+    );
+  }
+  {
+    const appoint = {
+      decision: "founder_appoint" as const,
+      action: {
+        type: "appoint_founder" as const,
+        founder: { address: CY.address, name: "Cy", role: "CTO" },
+      },
+    };
+    const p1 = asSigned(prop(id, id, H0 + 10, appoint), [ADA], H0 + 10);
+    const p2 = asSigned(prop(id, p1.id, H0 + 11, { ...appoint, title: "Again" }), [ADA], H0 + 11);
+    const b1 = yesAll(id, p1.id, H0 + 20);
+    const b2 = yesAll(id, p2.id, H0 + 20);
+    const all = T(10_000_000, 0, 0, true);
+    const r1 = asSigned(
+      res(
+        id,
+        p2.id,
+        H0 + 30,
+        p1.id,
+        b1.map((x) => x.id),
+        all,
+        "consent",
+      ),
+      [ADA],
+      H0 + 31,
+    );
+    const r2 = asSigned(
+      res(
+        id,
+        r1.id,
+        H0 + 40,
+        p2.id,
+        b2.map((x) => x.id),
+        all,
+        "consent",
+      ),
+      [ADA],
+      H0 + 41,
+    );
+    one(
+      "a second appointment never overwrites a seat",
+      [rec, p1, p2, ...b1, ...b2, r1, r2],
+      H0 + 50,
+      /that address already holds a seat/,
+    );
+    const rs = asSigned(resignOf(id, id, H0 + 10, BEN), [BEN], H0 + 11);
+    const back = asSigned(
+      prop(id, rs.id, H0 + 20, {
+        decision: "founder_appoint",
+        action: {
+          type: "appoint_founder",
+          founder: { address: BEN.address, name: "Ben", role: "Advisor" },
+        },
+      }),
+      [ADA],
+      H0 + 20,
+    );
+    const y = asSigned(ballotOf(id, back.id, ADA, "yes"), [ADA], H0 + 25);
+    const r = asSigned(
+      res(
+        id,
+        back.id,
+        H0 + 30,
+        back.id,
+        [y.id],
+        { ...T(6_000_000, 0, 0, true), total: 6_000_000 },
+        "consent",
+      ),
+      [ADA],
+      H0 + 31,
+    );
+    one(
+      "appointing a former founder seats them again on the same seat",
+      [rec, rs, back, y, r],
+      H0 + 40,
+      new RegExp(
+        `"address":"${BEN.address}","status":"seated","term":2,"term_start":${String(H0 + 31)}`,
+      ),
+    );
+  }
+  {
+    const v = {
+      ...defaultVesting(H0),
+      milestones: [
+        {
+          id: "launch",
+          title: "Launch",
+          shares: 1_000_000,
+          resolver: { by: "vote" as const },
+          deadline: H0 + 3000,
+        },
+      ],
+    };
+    const f = asSigned(
+      formation(
+        [ADA, BEN],
+        [issuance(ADA, 6_000_000, defaultVesting(H0)), issuance(BEN, 4_000_000, v)],
+      ),
+      [ADA, BEN],
+      H0 + 1,
+    );
+    const act = {
+      decision: "milestone" as const,
+      action: { type: "milestone" as const, lot: `${f.id}:1`, milestone: "launch" },
+    };
+    const p1 = asSigned(prop(f.id, f.id, H0 + 10, act), [ADA], H0 + 10);
+    const p2 = asSigned(
+      prop(f.id, p1.id, H0 + 11, { ...act, title: "Again", closes: H0 + 4000 }),
+      [ADA],
+      H0 + 11,
+    );
+    const a1 = asSigned(ballotOf(f.id, p1.id, ADA, "yes"), [ADA], H0 + 20);
+    const a2 = asSigned(ballotOf(f.id, p2.id, ADA, "yes"), [ADA], H0 + 20);
+    const six = T(6_000_000, 0, 0, true);
+    const r1 = asSigned(res(f.id, p2.id, H0 + 30, p1.id, [a1.id], six, "consent"), [ADA], H0 + 31);
+    const r2 = asSigned(
+      res(f.id, r1.id, H0 + 3500, p2.id, [a2.id], six, "consent"),
+      [ADA],
+      H0 + 3501,
+    );
+    one(
+      "a milestone resolved twice cannot forfeit shares that already vested",
+      [f, p1, p2, a1, a2, r1, r2],
+      H0 + 4000,
+      /that milestone is already resolved/,
+    );
+  }
+  {
+    // A late renewal restores the founder's cancelled shares only if the class still has room.
+    const c = defaultCharter();
+    (c.classes[0] as Charter["classes"][number]).authorized = 10_000_000;
+    c.decisions.issue = { by: "founders" };
+    const f = twoFounders(c);
+    const renew = (k: Key) => ({
+      decision: "founder_renew" as const,
+      title: `Renew ${k.name}`,
+      action: { type: "renew_founder" as const, address: k.address, term: 2 },
+    });
+    const p = asSigned(
+      prop(f.id, f.id, end - 1100, { ...renew(ADA), closes: end }),
+      [BEN],
+      end - 1099,
+    );
+    const y = yesAll(f.id, p.id, end - 900);
+    const r = asSigned(
+      res(
+        f.id,
+        p.id,
+        end + 3,
+        p.id,
+        y.map((x) => x.id),
+        T(10_000_000, 0, 0, true),
+      ),
+      [BEN],
+      end + 5,
+    );
+    const iss = asSigned(
+      {
+        cohold: 1,
+        type: "issue",
+        venture: f.id,
+        prev: r.id,
+        height: end + 10,
+        authority: "founders",
+        issuances: [issuance(CY, 2_000_000)],
+      } satisfies IssueBody,
+      [ADA, CY],
+      end + 11,
+    );
+    const p2 = asSigned(prop(f.id, iss.id, end + 20, renew(BEN)), [ADA], end + 21);
+    const z = asSigned(ballotOf(f.id, p2.id, ADA, "yes"), [ADA], end + 30);
+    const r2 = asSigned(
+      res(f.id, p2.id, end + 31, p2.id, [z.id], T(6_000_000, 0, 0, true), "consent"),
+      [ADA],
+      end + 32,
+    );
+    one(
+      "a late renewal cannot restore shares past the authorized count",
+      [f.rec, p, ...y, r, iss, p2, z, r2],
+      end + 100,
+      /restoring the founder's cancelled shares/,
+    );
+  }
+  {
+    // Founder consent: a seated founder with no votes still says yes or no.
+    const c = defaultCharter();
+    c.decisions.sale = { by: "vote", threshold_bp: 5000, quorum_bp: 0, founder_consent: true };
+    const f = asSigned(formation([ADA, BEN], [issuance(ADA, 6_000_000)], c), [ADA, BEN], H0 + 1);
+    const sale = asSigned(prop(f.id, f.id, H0 + 10, { decision: "sale" }), [ADA], H0 + 10);
+    one(
+      "a seated founder with no votes can still give consent",
+      [f, sale, ...yesAll(f.id, sale.id, H0 + 20)],
+      H0 + 2000,
+      new RegExp(
+        `"voter":"${BEN.address}","choice":"yes","weight":0,"anchored":${String(H0 + 20)},"counted":true`,
+      ),
+    );
+  }
+  {
+    // Votes follow the holder across key changes.
+    const p = asSigned(prop(id, id, H0 + 10, {}), [ADA], H0 + 10);
+    const rk = asSigned(rekeyOf(id, p.id, H0 + 20, BEN, CY), [ADA, BEN, CY], H0 + 21);
+    const fromNew = asSigned(ballotOf(id, p.id, CY, "yes"), [CY], H0 + 30);
+    const fromOld = asSigned(ballotOf(id, p.id, BEN, "no"), [BEN], H0 + 31);
+    one(
+      "after a rekey the new key casts the old key's snapshot weight",
+      [rec, p, rk, fromNew, fromOld],
+      H0 + 2000,
+      new RegExp(
+        `(?=.*this key had moved to a new key when the ballot was anchored)(?=.*"voter":"${CY.address}","choice":"yes","weight":4000000,"anchored":${String(H0 + 30)},"counted":true)`,
+      ),
+    );
+    const rs = asSigned(resignOf(id, id, H0 + 10, BEN), [BEN], H0 + 11);
+    const onto = asSigned(rekeyOf(id, rs.id, H0 + 20, ADA, BEN), [ADA, BEN], H0 + 21);
+    one(
+      "a rekey onto an address whose seat has ended is refused",
+      [rec, rs, onto],
+      H0 + 30,
+      /the new address held a seat before/,
+    );
+    const j1 = asSigned(rekeyOf(id, id, H0 + 10, BEN, CY), [ADA, BEN, CY], H0 + 11);
+    const j2 = asSigned(rekeyOf(id, j1.id, H0 + 12, CY, DEE), [ADA, CY, DEE], H0 + 13);
+    const j3 = asSigned(rekeyOf(id, j2.id, H0 + 14, DEE, BEN), [ADA, DEE, BEN], H0 + 15);
+    const rm = asSigned(
+      prop(id, j3.id, H0 + 20, {
+        decision: "founder_remove",
+        title: "Remove Dee",
+        action: { type: "remove_founder", address: DEE.address },
+      }),
+      [ADA],
+      H0 + 20,
+    );
+    one(
+      "an action names a founder by any key they have held, in rekey order",
+      [rec, j1, j2, j3, rm],
+      H0 + 30,
+      /"type":"proposal","effective":900020,"provisional":false,"status":"applied"/,
+    );
+  }
+  runScenarios(
+    "rules",
+    `Rules a second implementation is most likely to get wrong: the register is the same whatever order records arrive in, copies of a record merge, a projection never moves when records took effect, ballots follow anchors and holders, and actions are checked again when enacted. ${SCENARIO_FORMAT}`,
+    list,
+  );
+}
+
 if (import.meta.main) {
   mkdirSync(OUT, { recursive: true });
   canonicalCases();
@@ -2729,4 +3223,5 @@ if (import.meta.main) {
   await venture();
   refusals();
   seats();
+  rules();
 }

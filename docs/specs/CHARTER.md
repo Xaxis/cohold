@@ -68,7 +68,7 @@ An object with exactly these 11 keys. Each value is a decision rule.
 | Rule | Fields | Passes when |
 |---|---|---|
 | `{ "by": "founders" }` | none | Every founder seated when the proposal entered the register votes yes. |
-| `{ "by": "vote", "threshold_bp", "quorum_bp", "founder_consent" }` | `threshold_bp` 1 to 10,000; `quorum_bp` 0 to 10,000; `founder_consent` boolean | Yes votes are more than the threshold, enough weight took part, and, with `founder_consent`, every seated founder voted yes. Exact rules in [REGISTER.md](REGISTER.md) section 9. |
+| `{ "by": "vote", "threshold_bp", "quorum_bp", "founder_consent" }` | `threshold_bp` 1 to 9,999; `quorum_bp` 0 to 10,000; `founder_consent` boolean | Yes votes are more than the threshold, enough weight took part, and, with `founder_consent`, every seated founder voted yes (a founder with no votes still gives or withholds consent). Exact rules in [REGISTER.md](REGISTER.md) sections 10 and 11. |
 
 | Decision | Plain name | Action it carries |
 |---|---|---|
@@ -137,7 +137,7 @@ always shown as not machine-checked.
 |---|---|---|
 | `version` | yes | Amendments are version + 1, checked when proposed and again when enacted. |
 | `registrar` | yes | Signatures required on `issue` and `rekey`. |
-| `classes[].id`, `authorized` | yes | Every issuance names a class; outstanding never exceeds authorized at the time of an issue (but see Open issues). An amendment cannot drop a class with shares outstanding or authorize fewer than are outstanding. |
+| `classes[].id`, `authorized` | yes | Every issuance names a class; outstanding never exceeds authorized at the time of an issue, nor when a late renewal restores a founder's cancelled shares. An amendment cannot drop a class with shares outstanding or authorize fewer than are outstanding. |
 | `classes[].votes_per_share`, `sunset` | yes | Voting weights and snapshots. |
 | `classes[].liquidation_rank` | no | Declared. |
 | `founders.*` | yes | Terms, lapses, renewal windows, what happens to unvested shares, acceleration. |
@@ -189,8 +189,10 @@ The default charter lints clean: no findings at all.
 
 `explain(charter)` turns the charter into a list of sentences. Each sentence is
 `{ path, section, text, machine }`: `path` names the rule it comes from, so a redline can show
-sentence-level changes and every sentence points at the field a verifier checks. `machine` is
-`false` only for free-text clauses.
+sentence-level changes and every sentence points at the field a verifier checks. No two
+sentences share a path. `machine` is `false` for free-text clauses and for every sentence in the
+sections the company keeps rather than the fold: owner protections, treasury, transfers and exits
+(the liquidation rank included).
 
 **Number words.** Whole numbers are written with thousands separators (`100,000,000`). Basis
 points use `pct`: 5,000 is "half", 6,666 and 6,667 are "two thirds", 7,500 is "three quarters",
@@ -201,7 +203,8 @@ decimal, then rounded months, then exact weeks, then rounded days, then rounded 
 each), then minutes (10 per block).
 
 **A decision rule** reads "every seated founder must agree" for `{ "by": "founders" }`. A vote
-rule reads "more than {threshold} of the votes cast must be yes", then ", at least {quorum} of all
+rule reads "more than {threshold} of the votes cast must be yes" (votes cast are yes and no;
+abstentions count only toward the quorum), then ", at least {quorum} of all
 votes must take part" when the quorum is above 0, then ", and every seated founder must vote yes"
 with founder consent.
 
@@ -210,7 +213,7 @@ with founder consent.
 | Section | Path | When | Says |
 |---|---|---|---|
 | The register | `registrar` | always | Who keeps the register and how many must sign: "a majority of the seated founders", "any one seated founder", "any {n} seated founders", or "{m} named keys, {n} of which". |
-| Share classes | `classes[i]` | each class | Name, authorized count, votes per share; the sunset if any; the liquidation rank ("first", or "in rank {rank + 1}") only when there is more than one class. |
+| Share classes | `classes[i]` | each class | Name, authorized count, votes per share; the sunset if any. |
 | Founders | `founders.term_blocks` | always | The term length. "It is not for life." |
 | Founders | `founders.renewal_window_blocks` | always | The window and the `founder_renew` rule. |
 | Founders | `decisions.founder_remove` | always | Removal without cause and its rule. |
@@ -233,7 +236,8 @@ with founder consent.
 | Transfers | `transfers.holders` | always | |
 | Exits | `exits.drag_along_bp` | always | |
 | Exits | `exits.tag_along` | always | |
-| Exits | `decisions.dissolve` | always | The `dissolve` rule and the order of payment. |
+| Exits | `exits.dissolve` | always | The `dissolve` rule and the order of payment. |
+| Exits | `classes[i].liquidation_rank` | each class, when there is more than one | "In a sale or dissolution, {name} shares are paid first" (rank 0) or "in rank {rank + 1}". |
 | Who decides what | `decisions.amend.note` | always | Every change is a vote shown as a redline. A fixed sentence. |
 | Other clauses | `clauses[i]` | each clause | "{title}: {text}", with `machine: false`. |
 
@@ -272,15 +276,15 @@ The default charter renders as:
 | `transfers.holders` | Only holders the company has approved (for eligibility and the law) may hold shares. |
 | `exits.drag_along_bp` | If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms. |
 | `exits.tag_along` | If anyone sells a controlling stake, every other owner may sell alongside on the same terms. |
-| `decisions.dissolve` | To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata. |
+| `exits.dissolve` | To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata. |
 | `decisions.amend.note` | Every change to this charter is a vote, shown as a redline before anyone signs. |
 
 **Redlines.** `redline(before, after)` pairs the two charters' sentences by `path` and marks each
 `added`, `removed`, `changed` (same path, different text) or `same`, with the section taken from
 the newer sentence when there is one. Because sentences are keyed by path, a change to
 `decisions.founder_renew` shows as a change to the `founders.renewal_window_blocks` sentence,
-which is where that rule is stated. `decisions.dissolve` is used by two sentences; a redline keeps
-only the later one (see Open issues).
+which is where that rule is stated. A change to the `dissolve` rule shows twice: under
+`decisions.dissolve` in "Who decides what" and under `exits.dissolve` in "Exits".
 
 ## 6. Lint
 

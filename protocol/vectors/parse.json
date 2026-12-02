@@ -102,6 +102,17 @@
       "error": "body.name: must be NFC-normalized text"
     },
     {
+      "name": "name with a lone surrogate",
+      "base": "formation",
+      "path": [
+        "name"
+      ],
+      "drop": false,
+      "value": "Acme \ud800",
+      "error_path": "body.name",
+      "error": "body.name: must be well-formed text"
+    },
+    {
       "name": "height above the maximum",
       "base": "formation",
       "path": [
@@ -403,6 +414,24 @@
       },
       "error_path": "body.charter.decisions.general.threshold_bp",
       "error": "body.charter.decisions.general.threshold_bp: a vote that needs no yes votes is not a vote"
+    },
+    {
+      "name": "a vote that needs every vote and more",
+      "base": "formation",
+      "path": [
+        "charter",
+        "decisions",
+        "general"
+      ],
+      "drop": false,
+      "value": {
+        "by": "vote",
+        "threshold_bp": 10000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "error_path": "body.charter.decisions.general.threshold_bp",
+      "error": "body.charter.decisions.general.threshold_bp: a vote that needs more than all the votes can never pass"
     },
     {
       "name": "a founders rule with vote fields",

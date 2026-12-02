@@ -39,7 +39,7 @@ node verify/cli.ts http://localhost:$PORT/v/demo-co | tail -8           # folds 
 ```
 
 Runtime, writing: the smoke run opens a vote, casts both ballots and records the result;
-`SMOKE_ACT=1` adds an update, a key change (co-signed by a majority of seated founders)
+`SMOKE_ACT=1` adds an update, a key change (co-signed by the other seated founders)
 and a resignation, and checks `/v/<slug>` and `/v/<slug>/act` answer 200 for the founder.
 
 Proves it when: the page's owners and the CLI's "Counting signatures still waiting"

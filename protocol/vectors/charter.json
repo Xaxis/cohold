@@ -312,7 +312,7 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
           "machine": false
         },
@@ -639,7 +639,7 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
           "machine": false
         },
@@ -979,7 +979,7 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
           "machine": false
         },
@@ -1306,7 +1306,7 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
           "machine": false
         },
@@ -1481,19 +1481,19 @@
         {
           "section": "classes",
           "path": "classes[0]",
-          "text": "Common shares: up to 50,000,000 may exist, each with one vote. In a sale or dissolution they are paid in rank 2.",
+          "text": "Common shares: up to 50,000,000 may exist, each with one vote.",
           "machine": true
         },
         {
           "section": "classes",
           "path": "classes[1]",
-          "text": "Founder shares: up to 10,000,000 may exist, each with 10 votes. That ends about 5 years (262,800 blocks) after formation, when each share carries one vote. In a sale or dissolution they are paid in rank 2.",
+          "text": "Founder shares: up to 10,000,000 may exist, each with 10 votes. That ends about 5 years (262,800 blocks) after formation, when each share carries one vote.",
           "machine": true
         },
         {
           "section": "classes",
           "path": "classes[2]",
-          "text": "Preferred shares: up to 20,000,000 may exist, each with no vote. In a sale or dissolution they are paid first.",
+          "text": "Preferred shares: up to 20,000,000 may exist, each with no vote.",
           "machine": true
         },
         {
@@ -1648,8 +1648,26 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[0].liquidation_rank",
+          "text": "In a sale or dissolution, Common shares are paid in rank 2.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[1].liquidation_rank",
+          "text": "In a sale or dissolution, Founder shares are paid in rank 2.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[2].liquidation_rank",
+          "text": "In a sale or dissolution, Preferred shares are paid first.",
           "machine": false
         },
         {
@@ -1810,19 +1828,19 @@
         {
           "section": "classes",
           "path": "classes[0]",
-          "text": "Common shares: up to 100,000,000 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
           "machine": true
         },
         {
           "section": "classes",
           "path": "classes[1]",
-          "text": "Class B shares: up to 1,000,000 may exist, each with 10 votes. In a sale or dissolution they are paid first.",
+          "text": "Class B shares: up to 1,000,000 may exist, each with 10 votes.",
           "machine": true
         },
         {
           "section": "classes",
           "path": "classes[2]",
-          "text": "Reserve shares: up to 0 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "text": "Reserve shares: up to 0 may exist, each with one vote.",
           "machine": true
         },
         {
@@ -1995,8 +2013,26 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[0].liquidation_rank",
+          "text": "In a sale or dissolution, Common shares are paid first.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[1].liquidation_rank",
+          "text": "In a sale or dissolution, Class B shares are paid first.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[2].liquidation_rank",
+          "text": "In a sale or dissolution, Reserve shares are paid first.",
           "machine": false
         },
         {
@@ -2244,13 +2280,13 @@
         {
           "section": "classes",
           "path": "classes[0]",
-          "text": "Common shares: up to 100,000,000 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
           "machine": true
         },
         {
           "section": "classes",
           "path": "classes[1]",
-          "text": "Founder shares: up to 5,000,000 may exist, each with 10 votes. That ends about 11 years (578,160 blocks) after formation, when each share carries one vote. In a sale or dissolution they are paid first.",
+          "text": "Founder shares: up to 5,000,000 may exist, each with 10 votes. That ends about 11 years (578,160 blocks) after formation, when each share carries one vote.",
           "machine": true
         },
         {
@@ -2423,8 +2459,20 @@
         },
         {
           "section": "exits",
-          "path": "decisions.dissolve",
+          "path": "exits.dissolve",
           "text": "To dissolve, more than three quarters of the votes cast must be yes. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[0].liquidation_rank",
+          "text": "In a sale or dissolution, Common shares are paid first.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "classes[1].liquidation_rank",
+          "text": "In a sale or dissolution, Founder shares are paid first.",
           "machine": false
         },
         {
@@ -2855,10 +2903,10 @@
         },
         {
           "path": "decisions.dissolve",
-          "section": "exits",
+          "section": "decisions",
           "kind": "same",
-          "before": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
-          "after": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata."
+          "before": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "after": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part."
         },
         {
           "path": "voting.min_period_blocks",
@@ -2957,6 +3005,13 @@
           "kind": "same",
           "before": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
           "after": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms."
+        },
+        {
+          "path": "exits.dissolve",
+          "section": "exits",
+          "kind": "same",
+          "before": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "after": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata."
         },
         {
           "path": "decisions.amend.note",

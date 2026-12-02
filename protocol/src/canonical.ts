@@ -2,8 +2,9 @@
  * Canonical JSON for record bodies: RFC 8785 restricted to the values Cohold records use.
  *
  * - null, booleans, strings, safe integers, arrays and plain objects only. A float, NaN, an
- *   unsafe integer, undefined or any other value is refused rather than silently changed, so two
- *   implementations either agree byte for byte or one of them refuses.
+ *   unsafe integer, undefined, an array with holes, a string or key with a lone surrogate, or any
+ *   other value is refused rather than silently changed, so two implementations either agree byte
+ *   for byte or one of them refuses.
  * - Object keys sorted by UTF-16 code units (RFC 8785 section 3.2.3), arrays keep their order.
  * - No insignificant whitespace and no trailing newline: the bytes are exactly the JSON text.
  *
@@ -39,7 +40,14 @@ function serialize(value: unknown, path: string): string {
       return Object.is(value, -0) ? "0" : String(value);
     case "object": {
       if (Array.isArray(value)) {
-        return `[${value.map((v, i) => serialize(v, `${path}[${String(i)}]`)).join(",")}]`;
+        const items: string[] = [];
+        // A hole is not a value: map would skip it and JSON.stringify would write null.
+        for (let i = 0; i < value.length; i++) {
+          if (!(i in value))
+            throw new CanonicalError(`${path}[${String(i)}]`, "arrays must not have holes");
+          items.push(serialize(value[i], `${path}[${String(i)}]`));
+        }
+        return `[${items.join(",")}]`;
       }
       const proto = Object.getPrototypeOf(value);
       if (proto !== Object.prototype && proto !== null) {
@@ -49,6 +57,7 @@ function serialize(value: unknown, path: string): string {
       const keys = Object.keys(obj).sort();
       const parts: string[] = [];
       for (const k of keys) {
+        if (!k.isWellFormed()) throw new CanonicalError(path, "key has a lone surrogate");
         const v = obj[k];
         if (v === undefined) throw new CanonicalError(`${path}.${k}`, "undefined is not JSON");
         parts.push(`${JSON.stringify(k)}:${serialize(v, `${path}.${k}`)}`);

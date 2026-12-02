@@ -58,6 +58,8 @@ function obj(v: unknown, path: string, keys: readonly string[]): Obj {
 
 function str(v: unknown, path: string, max: number, min = 0): string {
   if (typeof v !== "string") throw new ParseError(path, "expected a string");
+  // A lone surrogate has no UTF-8 form, so it could not be signed or hashed as written.
+  if (!v.isWellFormed()) throw new ParseError(path, "must be well-formed text");
   if (v.length < min)
     throw new ParseError(
       path,
@@ -105,11 +107,8 @@ export function address(v: unknown, path: string): string {
   if (typeof v !== "string") throw new ParseError(path, "expected a Bitcoin address");
   const d = decodeAddress(v);
   if (d?.network !== "mainnet") throw new ParseError(path, "not a mainnet Bitcoin address");
+  // Bech32 addresses must be lowercase: the decoder refuses any other case.
   if (d.type === "p2wsh") throw new ParseError(path, "P2WSH addresses cannot sign");
-  // Bech32 addresses are lowercase in their canonical form; a different case is a different string.
-  if ((d.type === "p2wpkh" || d.type === "p2tr") && v !== v.toLowerCase()) {
-    throw new ParseError(path, "write bech32 addresses in lowercase");
-  }
   return v;
 }
 
@@ -166,6 +165,12 @@ function decisionRule(v: unknown, path: string): DecisionRule {
   const threshold_bp = bp(o.threshold_bp, `${path}.threshold_bp`);
   if (threshold_bp === 0)
     throw new ParseError(`${path}.threshold_bp`, "a vote that needs no yes votes is not a vote");
+  // A vote passes when yes is more than the threshold's share, so 10,000 would need more than all.
+  if (threshold_bp === 10_000)
+    throw new ParseError(
+      `${path}.threshold_bp`,
+      "a vote that needs more than all the votes can never pass",
+    );
   return {
     by: "vote",
     threshold_bp,
@@ -396,9 +401,6 @@ function vesting(v: unknown, path: string, total: number): Vesting {
   const msShares = milestones.reduce((s, m) => s + m.shares, 0);
   if (msShares > total)
     throw new ParseError(`${path}.milestones`, "milestones hold more shares than the lot");
-  if (msShares < total && duration_blocks === 0 && cliff_blocks !== 0) {
-    throw new ParseError(`${path}.cliff_blocks`, "a schedule of zero length has no cliff");
-  }
   return {
     start: height(o.start, `${path}.start`),
     cliff_blocks,

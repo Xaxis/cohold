@@ -23,7 +23,7 @@ Run from the repository root.
 |---|---|---|---|
 | typecheck | `pnpm typecheck` | types in protocol, verify and web (runs `next typegen` first) | passes, about 60 s |
 | lint | `pnpm lint` | biome, plus `tools/check-text.ts`: no em or en dashes in app, protocol or docs text | passes, about 3 s |
-| test | `pnpm test` | protocol rules (`protocol/test/*.test.ts`: fold, votes, seats, anchors, vectors, properties) and web units (`web/test/*.test.ts`: Lightning invoices) | passes, about 20 s (117 protocol, 7 web) |
+| test | `pnpm test` | protocol rules (`protocol/test/*.test.ts`: fold, regressions, votes, seats, anchors, vectors folded in random orders, properties) and web units (`web/test/*.test.ts`: Lightning invoices) | passes, about 30 s (168 protocol, 7 web) |
 | build | `pnpm build` | the production Next build | passes; CPU heavy, run it through the machine's heavy-job wrapper if it has one |
 | verify | `pnpm verify <venture url>` | the independent verifier against a real venture | see [verify](features/verify.md) |
 

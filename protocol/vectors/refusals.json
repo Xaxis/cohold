@@ -1410,8 +1410,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1594,8 +1594,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1616,17 +1616,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "it counts 1 ballot(s) that do not count, e.g. d4e56964c2fcb24ec9029a00994a562f7b6c48dce97fa9eaf4b8d6f10b7c82b7",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "e5b42d8021a6964e1ed954680ea9651f2aa64a10454c93a375695e1c789f337c",
-                "type": "resolution",
-                "effective": 901020,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -1815,8 +1804,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -1837,17 +1826,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "it leaves out 1 valid ballot(s), e.g. 7d3071609d16a8c5201a080565aa54268dda0208dc330378f1f4028db00f1cdf",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "271aa5eafd3ff54f9a2dc72f31642412f0986fbdce218863fe9475784698f064",
-                "type": "resolution",
-                "effective": 901020,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -2036,8 +2014,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2058,17 +2036,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "its tally does not match the ballots (recounted: yes 6000000, no 4000000, abstain 0, of 10000000, passed)",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "cb174b6084b7d83aa6e0ca0d125778502f12b703838e6dd87081b8a2e5ac9dcf",
-                "type": "resolution",
-                "effective": 901020,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -2257,8 +2224,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2279,17 +2246,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "a deadline resolution must come after the vote closes",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "1d67b44c7ecc19bf8c4b85a9b112a0603e6d03335e1d38479e9884b0c62bc613",
-                "type": "resolution",
-                "effective": 900501,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -2459,8 +2415,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2471,22 +2427,9 @@
                 "status": "rejected",
                 "reason": "class \"common\" would have 10600000 shares outstanding, more than the 10500000 authorized",
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
-                ]
-              },
-              {
-                "id": "ff89b2f5c1665c71dd53829502ac82da54849a6a69adfb1e14056b42084a58d4",
-                "type": "issue",
-                "effective": 900006,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -2655,8 +2598,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2677,17 +2620,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "a consent resolution is only valid once the yes votes carry it",
-                "signers": [
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
-                ]
-              },
-              {
-                "id": "761d3608b128093021f5516d117d91c1d8b71b2e8a11d8345d563cdd45c6c469",
-                "type": "resolution",
-                "effective": 900022,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
                 ]
@@ -2876,8 +2808,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -2898,17 +2830,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "ballot d4e56964c2fcb24ec9029a00994a562f7b6c48dce97fa9eaf4b8d6f10b7c82b7 is not its voter's counting ballot",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "49fec3228d877bda38bdc4ecae3a16c7b6024cceb96a2c355730c9d84a65f4c2",
-                "type": "resolution",
-                "effective": 900042,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -3097,8 +3018,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3198,7 +3119,7 @@
                     "id": "d4e56964c2fcb24ec9029a00994a562f7b6c48dce97fa9eaf4b8d6f10b7c82b7",
                     "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
                     "choice": "yes",
-                    "weight": 4000000,
+                    "weight": 0,
                     "anchored": null,
                     "counted": false,
                     "note": "not signed by the voter"
@@ -3263,8 +3184,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3274,17 +3195,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "no such proposal in the register before this entry",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "68380ee9d6fbd8125859fae6f603df45099cfa36fce36c40a7e7c814b29ca533",
-                "type": "resolution",
-                "effective": 900021,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -3437,8 +3347,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3470,17 +3380,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "that proposal is already resolved",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "47f7c1893dbc69c81ed48b7945e95d62f34deaaddc15dec4d128257a334f3f37",
-                "type": "resolution",
-                "effective": 900024,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -3633,8 +3532,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3778,8 +3677,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -3942,8 +3841,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -4076,8 +3975,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4249,8 +4148,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4413,8 +4312,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4424,17 +4323,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the vote must stay open at least 1008 blocks",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "3a155dbce7eb9f6dfb466288633945cd5be32baefc516eb41e301d552040bc32",
-                "type": "proposal",
-                "effective": 900012,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -4560,8 +4448,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4571,17 +4459,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "a remove_founder action cannot be decided as general",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "95611f24b6ff2c465335e2b8eeba919cfcc2210d7a45ada8bdd72d1ccf598e71",
-                "type": "proposal",
-                "effective": 900012,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -4707,8 +4584,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4717,18 +4594,7 @@
                 "effective": null,
                 "provisional": false,
                 "status": "rejected",
-                "reason": "a amend proposal needs an action",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "44289cc575bc801632096cbfcf8a70515028537fb0d07f0addb63db7562ce5e5",
-                "type": "proposal",
-                "effective": 900012,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
+                "reason": "an amend proposal needs an action",
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -4738,7 +4604,7 @@
               {
                 "record": "44289cc575bc801632096cbfcf8a70515028537fb0d07f0addb63db7562ce5e5",
                 "type": "proposal",
-                "reason": "a amend proposal needs an action"
+                "reason": "an amend proposal needs an action"
               }
             ],
             "holders": [
@@ -4854,8 +4720,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -4865,17 +4731,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the amended charter must be version 2",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "4f28ae4bca92967597426998ec868c3e136c3a31ad62a7a7ab0e2ea831204b7d",
-                "type": "proposal",
-                "effective": 900012,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -5001,8 +4856,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5012,17 +4867,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the proposal took effect after its own vote closed",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "b50944e2944a2d3b50ee08a4b57855a9ecf9def550a9c29d880315d786f02e5f",
-                "type": "proposal",
-                "effective": 901018,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -5156,8 +5000,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5168,22 +5012,9 @@
                 "status": "rejected",
                 "reason": "this charter needs a holder vote to issue shares",
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
-                ]
-              },
-              {
-                "id": "b421ca7c43af73e6c29996564254e0b85434c9d67981878fa600fdd5220964fc",
-                "type": "issue",
-                "effective": 900006,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -5347,8 +5178,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5381,8 +5212,8 @@
                 "status": "rejected",
                 "reason": "not yet signed by bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -5586,8 +5417,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5620,22 +5451,9 @@
                 "status": "rejected",
                 "reason": "it does not issue exactly what the resolution authorized",
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
                   "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
-                ]
-              },
-              {
-                "id": "3d09edc356d4241939852c756a71e6424bb0fa418c8de03c2ed5731ef04466a0",
-                "type": "issue",
-                "effective": 900031,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -5795,8 +5613,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5806,17 +5624,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "that address holds no seat",
-                "signers": [
-                  "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
-                ]
-              },
-              {
-                "id": "caf8a240060017a41a2a297f53cb4ed476dac9c51b966641ddfcbd8b5dfe58f7",
-                "type": "resign",
-                "effective": 900011,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
                 ]
@@ -5942,8 +5749,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -5953,17 +5760,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "the milestone's deadline has passed",
-                "signers": [
-                  "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
-                ]
-              },
-              {
-                "id": "de5615085e0d35d9196db33a8b8ca240b034b04ac595bb55939c2089d60db306",
-                "type": "milestone",
-                "effective": 900151,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
                 ]
@@ -6089,8 +5885,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -6266,8 +6062,8 @@
                 "status": "later",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               }
             ],
@@ -6324,8 +6120,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -6413,7 +6209,7 @@
           "at": 900030,
           "provisional": true,
           "error": null,
-          "root": "74c2f26da2deec32e894f49e46424e59b44fbee094b34d533bc0e206e36f5b8e",
+          "root": "76f2e54dbb49d245092f94ea27d2c2e584b4bed9ece5b671822aa9458236c4bc",
           "state": {
             "head": "b50944e2944a2d3b50ee08a4b57855a9ecf9def550a9c29d880315d786f02e5f",
             "entries": [
@@ -6425,14 +6221,14 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
                 "id": "b50944e2944a2d3b50ee08a4b57855a9ecf9def550a9c29d880315d786f02e5f",
                 "type": "proposal",
-                "effective": 900030,
+                "effective": 900010,
                 "provisional": true,
                 "status": "applied",
                 "reason": null,
@@ -6510,8 +6306,8 @@
               {
                 "id": "b50944e2944a2d3b50ee08a4b57855a9ecf9def550a9c29d880315d786f02e5f",
                 "status": "open",
-                "opened": 900030,
-                "closes": 901038,
+                "opened": 900010,
+                "closes": 901018,
                 "passed": null,
                 "enacted": false,
                 "tally": {
@@ -6587,7 +6383,7 @@
           "at": 901200,
           "provisional": false,
           "error": null,
-          "root": "04aef2e04de088795bdc94691bf35626da15dda682fa3264f2feddcd899d52dd",
+          "root": "e7c58271e680ac6efaa85451965bc35df0b9184eb25498592adaef2fe62ca625",
           "state": {
             "head": "b50944e2944a2d3b50ee08a4b57855a9ecf9def550a9c29d880315d786f02e5f",
             "entries": [
@@ -6599,8 +6395,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -6621,17 +6417,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "a deadline resolution must come after the vote closes",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "b13994d32144da0106fdfd11c7f697fa8880b0f0f9f50dd5ee76c5232d8b6bce",
-                "type": "resolution",
-                "effective": 901101,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
@@ -6718,7 +6503,7 @@
                 "enacted": false,
                 "tally": {
                   "yes": 6000000,
-                  "no": 4000000,
+                  "no": 0,
                   "abstain": 0,
                   "total": 10000000,
                   "passed": true
@@ -6729,9 +6514,9 @@
                     "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
                     "choice": "no",
                     "weight": 4000000,
-                    "anchored": 901300,
-                    "counted": true,
-                    "note": null
+                    "anchored": null,
+                    "counted": false,
+                    "note": "waiting for its Bitcoin anchor"
                   },
                   {
                     "id": "d4996710c25dedd8bd1f91d5b939db70c588c6c249c707882eadaa9c87b61e60",
@@ -6820,8 +6605,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -7015,8 +6800,8 @@
                 "status": "applied",
                 "reason": null,
                 "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]
               },
               {
@@ -7037,17 +6822,6 @@
                 "provisional": false,
                 "status": "rejected",
                 "reason": "ballot d4996710c25dedd8bd1f91d5b939db70c588c6c249c707882eadaa9c87b61e60 was anchored after the vote closed",
-                "signers": [
-                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
-                ]
-              },
-              {
-                "id": "1c2fe6e782663d0e9880bea2aa0bb4259770af6540aae3be54c5d987367042ba",
-                "type": "resolution",
-                "effective": 901032,
-                "provisional": false,
-                "status": "later",
-                "reason": null,
                 "signers": [
                   "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
                 ]

@@ -5,7 +5,7 @@
  * signature digest. Checking anchors needs block headers, so it is a callback the caller supplies;
  * everything else here is pure.
  */
-import { canonicalSignature, verifySignature } from "@orangecheck/bip322";
+import { canonicalSignature, decodeAddress, verifySignature } from "@orangecheck/bip322";
 import { type StampEnvelope, stamp, verify as verifyStamp } from "@orangecheck/stamp-core";
 import { canonicalJson, sha256Hex } from "./canonical.ts";
 import type { SignedRecord } from "./fold.ts";
@@ -74,6 +74,11 @@ export async function checkSignature(
   const bytes = recordBytes(body);
   if (envelope?.content?.mime !== RECORD_MIME)
     return { ok: false, reason: "not stamped as a Cohold record" };
+  // The hash alone binds the content, but the signed message states the length too: it must be true.
+  if (envelope.content.length !== bytes.length)
+    return { ok: false, reason: "the stamp's content length does not match the record" };
+  if (decodeAddress(String(envelope.signer?.address))?.network !== "mainnet")
+    return { ok: false, reason: "the signer is not a mainnet Bitcoin address" };
   const res = await verifyStamp({
     envelope,
     content: bytes,
@@ -170,7 +175,14 @@ export async function verifyBundle(
       continue;
     }
     // A body that parses must also be exactly its own canonical form once re-serialized.
-    if (canonicalJson(body) !== canonicalJson(raw.body)) {
+    let same: boolean;
+    try {
+      same = canonicalJson(body) === canonicalJson(raw.body);
+    } catch (e) {
+      problems.push({ record: null, reason: `record ${String(i)}: ${String(e)}` });
+      continue;
+    }
+    if (!same) {
       problems.push({
         record: null,
         reason: `record ${String(i)}: body has fields the parser dropped`,
@@ -181,7 +193,10 @@ export async function verifyBundle(
     const sigs = new Map<Address, Height | null>();
     const list: BundleReport["signatures"][string] = [];
     for (const env of Array.isArray(raw.stamps) ? raw.stamps : []) {
-      const checked = await checkSignature(body, env);
+      const checked = await checkSignature(body, env).catch((e: unknown) => ({
+        ok: false as const,
+        reason: e instanceof Error ? e.message : String(e),
+      }));
       if (!checked.ok) {
         problems.push({ record: id, reason: `a signature failed: ${checked.reason}` });
         continue;
@@ -191,7 +206,10 @@ export async function verifyBundle(
       let anchorNote = "no anchor in the bundle";
       const a = anchors[s.digest];
       if (a && checkAnchor) {
-        const r = await checkAnchor(s.digest, a);
+        const r = await checkAnchor(s.digest, a).catch((e: unknown) => ({
+          height: null,
+          note: `the anchor could not be checked: ${e instanceof Error ? e.message : String(e)}`,
+        }));
         anchor = r.height;
         anchorNote = r.note;
       } else if (a) {

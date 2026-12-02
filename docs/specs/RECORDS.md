@@ -35,7 +35,7 @@ something the reference code enforces.
 | Basis points (bp) | An integer from 0 to 10,000. 5,000 is one half; 10,000 is all. |
 | Shares | An integer from 1 to 10^12 (`MAX_SHARES`). |
 | Hex id | Exactly 64 lowercase hex characters, `^[0-9a-f]{64}$`. Record ids, document hashes, `register_ref`. |
-| Text(a, b) | A string of at least `a` and at most `b` characters that is already in Unicode NFC. Length is counted in UTF-16 code units (JavaScript `length`), so a character outside the BMP counts 2. |
+| Text(a, b) | A string of at least `a` and at most `b` characters that is well-formed (no lone surrogate: "must be well-formed text") and already in Unicode NFC. Length is counted in UTF-16 code units (JavaScript `length`), so a character outside the BMP counts 2. |
 | Address | A Bitcoin address in the form section 5 accepts. Addresses are compared as exact strings. |
 
 Objects in a body MUST have exactly the listed fields: an unknown field is refused, and so is a
@@ -51,11 +51,14 @@ integers means two implementations either produce the same bytes or one of them 
 **Allowed values**
 
 - `null`, `true`, `false`.
-- Strings that are well-formed UTF-16: a lone surrogate in a string value MUST be refused.
+- Strings that are well-formed UTF-16: a lone surrogate MUST be refused, in a string value
+  ("string has a lone surrogate") and in an object key ("key has a lone surrogate"). It has no
+  UTF-8 form, so it could not be hashed as written.
 - Safe integers. A fraction (`1.5`), an unsafe integer (`9007199254740992`, `1e21`), and anything
   that is not finite MUST be refused. Note that `1.0` and `1e2` are integers once parsed, so their
   canonical forms are `1` and `100`; such input is accepted but is not canonical text.
-- Arrays.
+- Arrays without holes. A sparse array (JavaScript `[1, , 3]`) MUST be refused ("arrays must not
+  have holes"): skipping the hole or writing `null` would change the value.
 - Plain objects. In JavaScript terms, an object whose prototype is `Object.prototype` or `null`.
   A `Date`, `Map` or class instance MUST be refused, as MUST `undefined` (also as an object field
   value or array element), `bigint`, functions and symbols.
@@ -325,31 +328,36 @@ these hold, in this order:
 
 1. `content.mime` is `application/vnd.cohold.record+json`. Otherwise: "not stamped as a Cohold
    record".
-2. `v` is 1 (`E_UNSUPPORTED_VERSION`).
-3. The envelope is well formed: `kind` is `"stamp"`; `id` is 64 lowercase hex; `content.hash`
+2. `content.length` is the record's real byte length. Otherwise: "the stamp's content length does
+   not match the record". The hash already binds the content, but the message a signer approves
+   states the length too, so it must be true.
+3. `signer.address` is a mainnet address. Otherwise: "the signer is not a mainnet Bitcoin
+   address". A testnet or regtest key could otherwise meet a requirement anyone may meet (a
+   resolution).
+4. `v` is 1 (`E_UNSUPPORTED_VERSION`).
+5. The envelope is well formed: `kind` is `"stamp"`; `id` is 64 lowercase hex; `content.hash`
    starts with `sha256:`; `content.length` is a non-negative integer; `content.mime` is not
    empty; `signer.alg` is `"bip322"`; `signer.address` equals `sig.pubkey`; `signed_at` has one of
    the two forms and is a real instant; `sig.alg` is `"bip322"` and `sig.value` is a string
    (`E_MALFORMED`).
-4. The canonical message rebuilt from the envelope's own fields hashes to `id` (`E_BAD_ID`). So
+6. The canonical message rebuilt from the envelope's own fields hashes to `id` (`E_BAD_ID`). So
    relabelling the signer changes the id.
-5. `sig.value` is a valid BIP-322 signature of `id` by `signer.address` (`E_BAD_SIG`).
-6. If `ots.status` is `"confirmed"`, it carries a block height and hash (`E_BAD_ANCHOR`).
+7. `sig.value` is a valid BIP-322 signature of `id` by `signer.address` (`E_BAD_SIG`).
+8. If `ots.status` is `"confirmed"`, it carries a block height and hash (`E_BAD_ANCHOR`).
    Otherwise `ots` is ignored.
-7. `content.hash` equals `sha256:` + the SHA-256 of the record's bytes (`E_BAD_CONTENT`).
-8. `sig.value` has a canonical form (section 8).
+9. `content.hash` equals `sha256:` + the SHA-256 of the record's bytes (`E_BAD_CONTENT`).
+10. `sig.value` has a canonical form (section 8).
 
-A failed check reads `<code>: <message>`. `protocol/vectors/stamps.json` pins the reason for six
-refusals.
+A failed check from steps 4 to 9 reads `<code>: <message>`. `protocol/vectors/stamps.json` pins
+the reason for eight refusals.
 
-Not checked: that `content.length` equals the real byte length (see Open issues), `content.ref`,
-`stake`, and what `signed_at` says. `signed_at` is the signer's own claim and carries no weight:
+Not checked: `content.ref`, `stake`, and what `signed_at` says. `signed_at` is the signer's own claim and carries no weight:
 Cohold's clock is Bitcoin blocks.
 
 The address that signs is whatever the stamp names. A stamp from an address the record does not
 need is still valid but counts for nothing, except toward a requirement anyone may meet (a
-resolution; see [REGISTER.md](REGISTER.md)). The stamp check does not apply section 5: a stamp
-from a testnet address verifies, though no record can name one.
+resolution; see [REGISTER.md](REGISTER.md)). The stamp check refuses non-mainnet signers (step
+3) but does not otherwise apply section 5.
 
 ## 8. The signature digest
 
@@ -399,9 +407,10 @@ To find a signature's **anchor height**, a verifier:
   `bits >> 24`, mantissa `bits & 0x007fffff`; the target is `mantissa × 256^(exponent − 3)`, or
   for an exponent below 3, `mantissa / 256^(3 − exponent)` rounded down. A set sign bit
   (`0x00800000`) or a zero target is refused.
-- The target MUST NOT be easier than difficulty 10^13 (`MIN_DIFFICULTY`): it MUST be at most
-  `(0xffff << 208) / 10^13`. Mainnet has been well above that since 2021, so a header that claims
-  an easier target cannot be a recent mainnet block.
+- The target MUST NOT be easier than difficulty 5 × 10^13 (`MIN_DIFFICULTY`): it MUST be at most
+  `(0xffff << 208) / (5 × 10^13)`. Mainnet difficulty was about 1.27 × 10^14 at block 900,000, so
+  the floor leaves room for a 60% fall while making one forged header cost about 40% of a real
+  block's work.
 - Its double SHA-256, read as a little-endian 256-bit number, MUST NOT exceed the target.
 
 A header that fails any of these stops the check for that digest: the signature gets no anchor,
@@ -411,7 +420,11 @@ The height a publisher claims (`claimed_height` in a bundle, `ots.block_height` 
 NOT be trusted. A proof that does not parse, or that reaches no block yet, gives no anchor. A
 header source that fails or refuses to answer gives no anchor, with a note saying why. Because
 of the work check, a header source that lies has to mine a header to forge an anchor; it can
-still withhold one. A verifier can remove the header source from its trust entirely by reading
+still withhold one. By default (`checkedHeaderSource`) headers come from two independent
+explorers, mempool.space and blockstream.info, and both MUST return the same header
+(`agreeingHeaders`): if either has no block at that height the answer is "not yet", and if they
+differ the lookup fails rather than pick one. Headers are not checked against their neighbours or
+the best chain. A verifier can remove the header sources from its trust entirely by reading
 headers from its own node.
 
 ## 10. Bundles
@@ -447,24 +460,27 @@ A bundle is what a publisher serves for one venture.
 2. For each record, in order:
    1. Parse the body (section 6). If it fails, report "record N: ..." and skip the record.
    2. The parsed body MUST re-encode to the same canonical JSON as the body given. Otherwise,
-      report "body has fields the parser dropped" and skip it.
+      report "body has fields the parser dropped" (or the canonical JSON error) and skip it.
    3. Compute the id from the parsed body (section 4).
-   4. Check each stamp (section 7). A failed stamp is reported as a problem on that record and
-      ignored; the record is kept.
+   4. Check each stamp (section 7). A failed stamp, or one whose check throws, is reported as a
+      problem on that record and ignored; the record is kept.
    5. For each valid stamp, compute the digest (section 8). If `anchors` has a proof for it,
-      check it (section 9) for an anchor height; otherwise the signature is unanchored.
+      check it (section 9) for an anchor height; otherwise the signature is unanchored. An anchor
+      check that throws leaves the signature unanchored, with the error as its note.
    6. Keep, per signing address, the lowest anchor height found among its valid stamps, or
       unanchored if none has one.
 3. Hand the fold every record that parsed, as (id, parsed body, address to anchor height or
    null), in bundle order. Records with no valid signature are passed on too; the fold decides
    what they are worth.
 
+`verifyBundle` never throws on a bundle's content: whatever is wrong is a problem in its report.
 A verifier SHOULD report every problem and SHOULD treat any problem as a failed verification
-(the command-line verifier exits 1). Duplicate records are not merged; see Open issues.
+(the command-line verifier exits 1). The same record listed twice is passed on twice; the fold
+merges the copies ([REGISTER.md](REGISTER.md) section 2).
 
 After this, the verifier folds the records twice at the current tip: once confirmed (only
-anchored signatures count) and once provisional (signatures still waiting for an anchor count as
-if anchored now). See [REGISTER.md](REGISTER.md).
+anchored signatures count) and once provisional (signatures still waiting for an anchor count,
+dated by the height their record declares). See [REGISTER.md](REGISTER.md).
 
 `protocol/vectors/venture.json` is a full bundle with real stamps and real OpenTimestamps proofs.
 The proofs anchor to fixture block headers included in the file, so the vector can be checked

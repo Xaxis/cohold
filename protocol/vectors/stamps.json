@@ -347,7 +347,7 @@
       "body": {
         "cohold": 1,
         "type": "formation",
-        "name": "Acme Labs!",
+        "name": "Acme Labz",
         "nonce": "00112233445566778899aabbccddeeff",
         "height": 900000,
         "entity": null,
@@ -534,7 +534,7 @@
           "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
         }
       },
-      "reason": "E_BAD_CONTENT: content hash (sha256:1d24076b973c1c4af3159825242a112d92c7630f79e51620157f153231c5bc80) does not match envelope.content.hash (sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572)"
+      "reason": "E_BAD_CONTENT: content hash (sha256:5f98da518506d3dc56b29355f08f131f3f9b870f51dea2a6340f32c76be161ab) does not match envelope.content.hash (sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572)"
     },
     {
       "name": "not stamped as a Cohold record",
@@ -1311,6 +1311,394 @@
         }
       },
       "reason": "E_UNSUPPORTED_VERSION: envelope version 2 not supported by this implementation"
+    },
+    {
+      "name": "the stated content length is not the record's",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "1df76a8687920fc4aaf5d2b82e95d7ade738ab909daffe033ad63b2898711ca5",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2611,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUBZRbC8y/Q5yJOrOgASdD9XaKsQWXzBcGuYF/VIt1sQk0YAePFF6OgWzBmV7I8vweDHIhrTRt7mzR55M8e+odIr"
+        }
+      },
+      "reason": "the stamp's content length does not match the record"
+    },
+    {
+      "name": "a testnet signer",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "a8b8d87ed810e75a360709c29a5e96eb5769704b85f68deb3c42c8dac48ed0e0",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "tb1pr896td3mmjl5vc57mutumgfmeet8hyzy9w6zr6hg5vhrtppevlpskes7f5",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "tb1pr896td3mmjl5vc57mutumgfmeet8hyzy9w6zr6hg5vhrtppevlpskes7f5",
+          "value": "AUC8F0EQxYlWQoi4AmppHpOvyAMlzpYEIFt4VpK3sm0hyFsG+cb6CX7ZFvkzX+dqPLQjpL+5SFHrGpZGnB/AOKVG"
+        }
+      },
+      "reason": "the signer is not a mainnet Bitcoin address"
     },
     {
       "name": "signed_at not in the one allowed form",

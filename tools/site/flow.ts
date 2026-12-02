@@ -282,9 +282,14 @@ async function ventureMatches(f: Founder): Promise<{ root: string; block: string
     await see(page, row, `${name} among the owners`);
     check((await row.textContent())?.includes(shares), `${name} should hold ${shares} shares`);
   }
-  // Pressing } projects a year ahead, which only a hydrated page can do; n comes back.
+  // On the focused time travel slider, } projects a year ahead, which only a hydrated page can do;
+  // n comes back. The keys work only there (WCAG 2.2, SC 2.1.4), so pressing } elsewhere must not.
   const ahead = page.getByText(/^A projection .* ahead/);
   await hydrated(page.getByRole("button", { name: "Now" }));
+  await page.locator("h1").first().click();
+  await page.keyboard.press("}");
+  check(!(await ahead.isVisible()), "} outside the slider should do nothing");
+  await page.getByRole("slider", { name: "As of" }).focus();
   await page.keyboard.press("}");
   await see(page, ahead, "projection a year ahead (the page is not live)");
   await page.keyboard.press("n");

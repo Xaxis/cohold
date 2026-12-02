@@ -6,7 +6,7 @@ import { RecordSummary } from "@/components/RecordSummary";
 import { ScrollX } from "@/components/ScrollX";
 import { passingWords, resolutionFor } from "@/lib/resolve";
 import { getViewer } from "@/server/auth/viewer";
-import { ventureView } from "@/server/register/store";
+import { ballotProblem, trialBallot, ventureView } from "@/server/register/store";
 import { findVenture } from "@/server/ventures";
 import { Vote } from "./Vote";
 
@@ -31,9 +31,13 @@ export default async function ProposalPage({
     s.holders.find((h) => h.address === a)?.names[0] ??
     s.seats.find((x) => x.address === a)?.name ??
     short(a, 6);
-  const voters = (viewer?.addresses ?? [])
-    .filter((a) => (p.weights[a] ?? 0) > 0 || (p.rule.by === "founders" && p.founders.includes(a)))
-    .map((a) => ({ address: a, name: nameOf(a), weight: `${fmt(p.weights[a] ?? 0)} votes` }));
+  // The keys the viewer can vote with, as the fold decides: holders at the snapshot, founders
+  // whose consent the rule needs, and keys that holdings moved to after the snapshot.
+  const voters = (viewer?.addresses ?? []).flatMap((a) => {
+    if (ballotProblem(view, v.id, p.id, a)) return [];
+    const weight = trialBallot(view, v.id, p.id, a)?.weight ?? 0;
+    return [{ address: a, name: nameOf(a), weight: `${fmt(weight)} votes` }];
+  });
   // The count after the close comes from what Bitcoin has confirmed; before it, consent may carry it.
   const confirmedP = view.confirmed.proposals.find((x) => x.id === pid);
   const res =

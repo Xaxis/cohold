@@ -29,6 +29,7 @@ import type {
   RecordBody,
   RecordId,
   RegisterBody,
+  Registrar,
   Tally,
   UpdateBody,
   Vesting,
@@ -214,21 +215,54 @@ interface Work {
   lots: Map<string, LotState>;
   seats: Map<Address, SeatState>;
   proposals: Map<RecordId, ProposalState>;
-  /** When each address held a seated founder seat, ends inclusive: who could speak for the venture. */
-  spans: { address: Address; from: Height; to: Height | null }[];
-  /** Key changes, old address to new: a vote about a founder follows their seat to a new key. */
-  moved: Map<Address, Address>;
+  /**
+   * When each address held a seated founder seat, ends inclusive: who could speak for the venture.
+   * `ended` says whether the term ran out ("term") or an entry ended it ("entry").
+   */
+  /**
+   * Which address held a seat over which heights. `ended` says how the span closed: the term ran
+   * out, an entry ended the seat (resignation, removal), or the seat moved to the key in `next`.
+   */
+  spans: {
+    address: Address;
+    from: Height;
+    to: Height | null;
+    ended: "term" | "entry" | "moved" | null;
+    next?: Address;
+  }[];
+  /** Key changes in register order: votes and actions about a holder follow them to a new key. */
+  rekeys: { from: Address; to: Address; effective: Height; seq: number }[];
+  /** How many register entries have been enacted: orders rekeys against proposal snapshots. */
+  seq: number;
+  /** For each proposal, `seq` when it took its snapshot. */
+  snapshotSeq: Map<RecordId, number>;
   /** Effective height reached so far: lapses up to here have been processed. */
   height: Height;
 }
 
-function openSpan(w: Work, address: Address, from: Height) {
-  w.spans.push({ address, from, to: null });
+/** A copy of the working state that can be advanced without touching the original. */
+function cloneWork(w: Work): Work {
+  const { formation, ...rest } = w;
+  return { ...structuredClone(rest), formation };
 }
 
-function closeSpan(w: Work, address: Address, to: Height) {
+function openSpan(w: Work, address: Address, from: Height) {
+  w.spans.push({ address, from, to: null, ended: null });
+}
+
+function closeSpan(
+  w: Work,
+  address: Address,
+  to: Height,
+  ended: "term" | "entry" | "moved",
+  next?: Address,
+) {
   const s = w.spans.find((x) => x.address === address && x.to === null);
-  if (s) s.to = to;
+  if (s) {
+    s.to = to;
+    s.ended = ended;
+    if (next) s.next = next;
+  }
 }
 
 function votesPerShare(w: Work, classId: string, h: Height): number {
@@ -275,11 +309,36 @@ export function registrarK(threshold: number | "majority", seatedCount: number):
   return threshold === "majority" ? Math.floor(n / 2) + 1 : Math.min(threshold, n);
 }
 
-/** Where an address's seat and holdings are now, following every key change since. */
+/**
+ * The address a founder named by `a` holds their seat at now: `a` itself if it holds a seat,
+ * otherwise wherever the key changes, taken in register order, carried it. A single pass, so a key
+ * that moves away and back resolves correctly and nothing can loop.
+ */
 function current(w: Work, a: Address): Address {
+  if (w.seats.has(a)) return a;
   let x = a;
-  for (let i = 0; i < 1000 && w.moved.has(x); i++) x = w.moved.get(x) as Address;
+  for (const r of w.rekeys) if (r.from === x) x = r.to;
   return x;
+}
+
+/**
+ * The registrar group for a change. A founders registrar is `threshold` (or a majority) of the
+ * seated founders. For a rekey of a seated founder it is counted among the other seated founders,
+ * so nobody's own key vouches for their own key change; a lone seated founder still signs for
+ * themself. With no seated founders the group is empty and cannot be met.
+ */
+export function registrarGroupFor(
+  reg: Registrar,
+  seatedNow: readonly Address[],
+  rekeyFrom?: Address,
+): { of: Address[]; k: number } {
+  if (reg.by === "keys") return { of: [...reg.addresses], k: reg.threshold };
+  const others =
+    rekeyFrom !== undefined && seatedNow.includes(rekeyFrom)
+      ? seatedNow.filter((a) => a !== rekeyFrom)
+      : [...seatedNow];
+  if (others.length === 0 && seatedNow.length > 0) return { of: [...seatedNow], k: 1 };
+  return { of: others, k: registrarK(reg.threshold, others.length) };
 }
 
 function seated(w: Work): Address[] {
@@ -295,7 +354,7 @@ function endSeat(
 ) {
   s.status = why === "removed_for_cause" ? "removed" : why;
   s.ended_at = h;
-  closeSpan(w, s.address, h);
+  closeSpan(w, s.address, h, why === "lapsed" ? "term" : "entry");
   s.history.push({ height: h, event: why, record });
   const accel = why === "removed" ? w.charter.founders.accelerate_on_removal_without_cause_bp : 0;
   for (const l of w.lots.values()) {
@@ -357,6 +416,32 @@ function checkIssuances(w: Work, charter: Charter, issuances: Issuance[], h: Hei
     if (n > c.authorized) {
       reject(
         `class "${c.id}" would have ${String(n)} shares outstanding, more than the ${String(c.authorized)} authorized`,
+      );
+    }
+  }
+}
+
+/**
+ * A founder renewed after their term ran out gets back the unvested shares the lapse cancelled.
+ * That must still fit within each class's authorized count, which may have been used since.
+ */
+function checkRestore(w: Work, seat: SeatState, h: Height) {
+  const outstanding = outstandingByClass(w, h);
+  const grew = new Set<string>();
+  for (const l of w.lots.values()) {
+    if (l.holder !== seat.address || l.stop !== seat.term_end || l.stop_reason !== "lapsed")
+      continue;
+    const before = vestedAt(lotFacts(l), h).outstanding;
+    const after = vestedAt({ ...lotFacts(l), stop: null, cancel_at_stop: false }, h).outstanding;
+    if (after <= before) continue;
+    outstanding.set(l.class, (outstanding.get(l.class) ?? 0) + after - before);
+    grew.add(l.class);
+  }
+  for (const c of w.charter.classes) {
+    const n = outstanding.get(c.id) ?? 0;
+    if (grew.has(c.id) && n > c.authorized) {
+      reject(
+        `restoring the founder's cancelled shares, class "${c.id}" would have ${String(n)} shares outstanding, more than the ${String(c.authorized)} authorized`,
       );
     }
   }
@@ -443,43 +528,89 @@ const DECISION_FOR_ACTION: Record<Action["type"], readonly DecisionKey[]> = {
 // The fold
 // ---------------------------------------------------------------------------------------------
 
-export function fold(records: readonly SignedRecord[], opts: FoldOptions): VentureState {
+/**
+ * Copies of one record (same id, so the same body) become one, with the union of their signatures:
+ * the earliest anchor per address. The result is in id order, signers in address order, so nothing
+ * downstream depends on the order records arrived in.
+ */
+function mergeRecords(records: readonly SignedRecord[]): SignedRecord[] {
+  const byId = new Map<RecordId, { body: RecordBody; sigs: Map<Address, Height | null> }>();
+  for (const r of records) {
+    const m = byId.get(r.id) ?? { body: r.body, sigs: new Map<Address, Height | null>() };
+    for (const [a, h] of r.signatures) {
+      const prev = m.sigs.get(a);
+      if (prev === undefined || prev === null || (h !== null && h < prev)) m.sigs.set(a, h);
+    }
+    byId.set(r.id, m);
+  }
+  return [...byId]
+    .sort(([x], [y]) => (x < y ? -1 : 1))
+    .map(([id, m]) => ({
+      id,
+      body: m.body,
+      signatures: new Map([...m.sigs].sort(([x], [y]) => (x < y ? -1 : 1))),
+    }));
+}
+
+const article = (word: string) => (/^[aeiou]/.test(word) ? `an ${word}` : `a ${word}`);
+
+/** A ballot picked to speak for a holder: when it counts from, and whether that waits on an anchor. */
+interface Pick {
+  r: SignedRecord;
+  time: number;
+  pending: boolean;
+}
+
+export function fold(input: readonly SignedRecord[], opts: FoldOptions): VentureState {
   const { at, provisional } = opts;
-  const anchorOf = (h: Height | null | undefined): number =>
-    h === undefined ? INF : h === null ? (provisional ? at : INF) : h;
+  const records = mergeRecords(input);
+  const byId = new Map(records.map((r) => [r.id, r]));
+
+  /**
+   * When a signature counts. Anchored: its block. Not anchored yet: never in a confirmed fold; in a
+   * provisional one, the height its record declares, so looking further ahead never moves it.
+   */
+  const timeOf = (r: SignedRecord, h: Height | null | undefined): number =>
+    h === undefined
+      ? INF
+      : h === null
+        ? provisional && "height" in r.body
+          ? r.body.height
+          : INF
+        : h;
+
+  const signersIn = (r: SignedRecord, g: Requirement["groups"][number]) =>
+    [...r.signatures].filter(([a]) => g.of === "anyone" || g.of.includes(a));
 
   /** Height a record became complete under a requirement, or INF; undefined if a signer is missing. */
   function completion(r: SignedRecord, req: Requirement): number | undefined {
     let h = Number.NEGATIVE_INFINITY;
     for (const a of req.all) {
       if (!r.signatures.has(a)) return undefined;
-      h = Math.max(h, anchorOf(r.signatures.get(a)));
+      h = Math.max(h, timeOf(r, r.signatures.get(a)));
     }
     for (const g of req.groups) {
-      const anchors: number[] = [];
-      for (const [a, anchor] of r.signatures) {
-        if (g.of === "anyone" || g.of.includes(a)) anchors.push(anchorOf(anchor));
-      }
-      if (anchors.length < g.k) return undefined;
-      anchors.sort((x, y) => x - y);
+      const times = signersIn(r, g)
+        .map(([, x]) => timeOf(r, x))
+        .sort((x, y) => x - y);
+      if (times.length < g.k) return undefined;
       // The group is satisfied when its k-th signature is anchored.
-      h = Math.max(h, anchors[g.k - 1] as number);
+      h = Math.max(h, times[g.k - 1] as number);
     }
-    return h === Number.NEGATIVE_INFINITY ? anchorOf(null) : h;
+    return h === Number.NEGATIVE_INFINITY ? timeOf(r, null) : h;
   }
 
-  const isProvisional = (r: SignedRecord, req: Requirement): boolean =>
-    [...r.signatures].some(
-      ([a, anchor]) => anchor === null && (req.all.includes(a) || req.groups.length > 0),
+  /** Whether the signatures that completed `req` include one not anchored yet. */
+  function reliesOnUnanchored(r: SignedRecord, req: Requirement): boolean {
+    if (req.all.some((a) => r.signatures.get(a) === null)) return true;
+    return req.groups.some((g) =>
+      signersIn(r, g)
+        .map(([, x]) => ({ time: timeOf(r, x), pending: x === null }))
+        .sort((p, q) => p.time - q.time || Number(p.pending) - Number(q.pending))
+        .slice(0, g.k)
+        .some((x) => x.pending),
     );
-
-  /** The registrar's signatures, as a requirement group. */
-  const registrarGroup = (): Requirement["groups"][number] => {
-    const reg = w.charter.registrar;
-    return reg.by === "founders"
-      ? { of: seated(w), k: registrarK(reg.threshold, seated(w).length) }
-      : { of: reg.addresses, k: reg.threshold };
-  };
+  }
 
   // --- formation ---
   const formations = records.filter((r) => r.body.type === "formation");
@@ -509,7 +640,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     throw new FoldError("the formation record claims a height after the block that anchors it");
   }
 
-  const w: Work = {
+  let w: Work = {
     venture,
     formation,
     formed: formation.height,
@@ -519,7 +650,9 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     seats: new Map(),
     proposals: new Map(),
     spans: [],
-    moved: new Map(),
+    rekeys: [],
+    seq: 0,
+    snapshotSeq: new Map(),
     height: formation.height,
   };
 
@@ -572,21 +705,17 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     id: venture,
     type: "formation",
     effective: formEffective,
-    provisional: isProvisional(fr, formReq),
+    provisional: reliesOnUnanchored(fr, formReq),
     status: "applied",
     reason: null,
     signers: [...fr.signatures.keys()],
   });
 
-  // --- index the rest ---
+  // --- index the rest, in id order ---
   const byPrev = new Map<RecordId, SignedRecord[]>();
   const ballotsByProposal = new Map<RecordId, SignedRecord[]>();
   const updates: VentureState["updates"] = [];
-  const seen = new Set<RecordId>([venture]);
   for (const r of records) {
-    if (r === fr) continue;
-    if (seen.has(r.id)) continue;
-    seen.add(r.id);
     const b = r.body;
     if (b.type === "formation") continue;
     if (b.venture !== venture) {
@@ -599,12 +728,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
       ballotsByProposal.set(b.proposal, list);
     } else if (b.type === "update") {
       // Kept if a founder signed it; checked against seats below, after the register is built.
-      updates.push({
-        id: r.id,
-        body: b,
-        author: [...r.signatures.keys()][0] ?? "",
-        anchored: null,
-      });
+      updates.push({ id: r.id, body: b, author: "", anchored: null });
     } else {
       const list = byPrev.get(b.prev) ?? [];
       list.push(r);
@@ -612,23 +736,43 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     }
   }
 
-  // --- ballots for a proposal, one per voter ---
-  function ballotsFor(p: ProposalState): {
-    chosen: Map<Address, { r: SignedRecord; anchor: number }>;
-    all: BallotState[];
-  } {
-    const chosen = new Map<Address, { r: SignedRecord; anchor: number }>();
+  // --- ballots for a proposal: one per holder at the snapshot, following key changes ---
+  function ballotsFor(
+    w: Work,
+    p: ProposalState,
+  ): { chosen: Map<Address, Pick>; all: BallotState[]; picks: Map<RecordId, Pick> } {
+    // Key changes after the snapshot: the holder a snapshot address stood for votes with the key
+    // they hold when their ballot is anchored.
+    const since = w.snapshotSeq.get(p.id) ?? 0;
+    const moves = w.rekeys.filter((m) => m.seq > since);
+    const keyAt = (holder: Address, t: number) => {
+      let x = holder;
+      for (const m of moves) if (m.effective <= t && m.from === x) x = m.to;
+      return x;
+    };
+    // A founder's consent counts even with no votes: they give it as a founder, not as an owner.
+    const consent = p.rule.by === "founders" || p.rule.founder_consent;
+    const holders = [...new Set([...Object.keys(p.weights), ...p.founders])].sort();
+    const eligible = (h: Address) => (p.weights[h] ?? 0) > 0 || (consent && p.founders.includes(h));
+    const chosen = new Map<Address, Pick>();
+    const picks = new Map<RecordId, Pick>();
+    const speaksFor = new Map<RecordId, Address[]>();
     const all: BallotState[] = [];
     for (const r of ballotsByProposal.get(p.id) ?? []) {
       const b = r.body as BallotBody;
-      const weight = p.weights[b.voter] ?? 0;
       const signed = r.signatures.has(b.voter);
-      const anchored = signed ? (r.signatures.get(b.voter) ?? null) : null;
+      const sig = signed ? (r.signatures.get(b.voter) ?? null) : null;
+      // Anchored after this height: as far as a fold at `at` knows, not anchored at all.
+      const anchored = sig !== null && sig <= at ? sig : null;
+      const pending = anchored === null;
+      // A ballot declares no height: before its anchor, a provisional fold counts it from the
+      // block its proposal took effect, the earliest it could have been cast.
+      const time = anchored ?? (provisional && sig === null ? p.opened : INF);
       const st: BallotState = {
         id: r.id,
         voter: b.voter,
         choice: b.choice,
-        weight,
+        weight: 0,
         anchored,
         counted: false,
         note: null,
@@ -638,54 +782,74 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         st.note = "not signed by the voter";
         continue;
       }
-      if (weight === 0 && !(p.rule.by === "founders" && p.founders.includes(b.voter))) {
-        st.note = "no votes at the snapshot";
+      const forWhom = holders.filter((h) => eligible(h) && keyAt(h, time) === b.voter);
+      st.weight = forWhom.reduce((n, h) => n + (p.weights[h] ?? 0), 0);
+      if (forWhom.length === 0) {
+        st.note =
+          holders.includes(b.voter) && keyAt(b.voter, time) !== b.voter
+            ? "this key had moved to a new key when the ballot was anchored"
+            : "no votes at the snapshot";
         continue;
       }
-      const anchor = anchorOf(anchored);
-      const prev = chosen.get(b.voter);
-      if (!prev || anchor < prev.anchor || (anchor === prev.anchor && r.id < prev.r.id))
-        chosen.set(b.voter, { r, anchor });
-    }
-    for (const st of all) {
-      const c = chosen.get(st.voter);
-      if (c && c.r.id !== st.id && st.note === null)
-        st.note =
-          anchorOf(st.anchored) === c.anchor
-            ? "anchored in the same block as this voter's other ballot, which counts (the lower record id wins)"
-            : "this voter's earlier ballot counts";
-    }
-    return { chosen, all };
-  }
-
-  function onTime(p: ProposalState) {
-    const { chosen, all } = ballotsFor(p);
-    const counted: { voter: Address; choice: BallotBody["choice"]; id: RecordId }[] = [];
-    for (const [voter, c] of chosen) {
-      if (c.anchor <= p.closes)
-        counted.push({ voter, choice: (c.r.body as BallotBody).choice, id: c.r.id });
-    }
-    for (const st of all) {
-      const c = chosen.get(st.voter);
-      if (c?.r.id === st.id) {
-        if (c.anchor <= p.closes) st.counted = true;
-        else if (st.note === null)
-          st.note =
-            c.anchor === INF ? "waiting for its Bitcoin anchor" : "anchored after the vote closed";
+      const pick: Pick = { r, time, pending };
+      picks.set(r.id, pick);
+      speaksFor.set(r.id, forWhom);
+      for (const h of forWhom) {
+        const prev = chosen.get(h);
+        // An anchored ballot comes before one still waiting, then the earlier, then the lower id.
+        const better =
+          !prev ||
+          (prev.pending !== pending
+            ? !pending
+            : time !== prev.time
+              ? time < prev.time
+              : r.id < prev.r.id);
+        if (better) chosen.set(h, pick);
       }
     }
-    return { counted, all };
+    for (const st of all) {
+      const mine = speaksFor.get(st.id);
+      if (!mine || st.note !== null) continue;
+      if (mine.some((h) => chosen.get(h)?.r.id === st.id)) continue;
+      const own = picks.get(st.id) as Pick;
+      const other = chosen.get(mine[0] as Address) as Pick;
+      st.note =
+        !own.pending && !other.pending && own.time === other.time
+          ? "anchored in the same block as this voter's other ballot, which counts (the lower record id wins)"
+          : "this voter's earlier ballot counts";
+    }
+    return { chosen, all, picks };
+  }
+
+  function onTime(w: Work, p: ProposalState) {
+    const { chosen, all, picks } = ballotsFor(w, p);
+    const counted: { voter: Address; choice: BallotBody["choice"]; id: RecordId }[] = [];
+    for (const [holder, c] of [...chosen].sort(([x], [y]) => (x < y ? -1 : 1))) {
+      if (c.time <= p.closes)
+        counted.push({ voter: holder, choice: (c.r.body as BallotBody).choice, id: c.r.id });
+    }
+    const countedIds = new Set(counted.map((c) => c.id));
+    const chosenIds = new Set([...chosen.values()].map((c) => c.r.id));
+    for (const st of all) {
+      if (countedIds.has(st.id)) st.counted = true;
+      else if (chosenIds.has(st.id) && st.note === null)
+        st.note =
+          (picks.get(st.id) as Pick).time === INF
+            ? "waiting for its Bitcoin anchor"
+            : "anchored after the vote closed";
+    }
+    return { counted, all, chosen };
   }
 
   // --- validation of one register entry against the state at its head ---
-  function requirementFor(r: SignedRecord, b: RegisterBody, h: Height): Requirement {
+  function requirementFor(w: Work, r: SignedRecord, b: RegisterBody, h: Height): Requirement {
     switch (b.type) {
       case "issue": {
         // The registrar records every change of ownership; founders authorize unless a vote did.
         const founders = b.authority === "founders" ? seated(w) : [];
         return {
           all: [...new Set([...founders, ...recipients(b.issuances)])],
-          groups: [registrarGroup()],
+          groups: [registrarGroupFor(w.charter.registrar, seated(w))],
         };
       }
       case "proposal": {
@@ -703,7 +867,10 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         return { all: [m.resolver.address], groups: [] };
       }
       case "rekey":
-        return { all: [b.from, b.to], groups: [registrarGroup()] };
+        return {
+          all: [b.from, b.to],
+          groups: [registrarGroupFor(w.charter.registrar, seated(w), b.from)],
+        };
       case "resign":
         return { all: [b.address], groups: [] };
       default:
@@ -712,7 +879,73 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     }
   }
 
-  function validate(_r: SignedRecord, b: RegisterBody, e: Height): void {
+  /**
+   * Whether an action can be carried out at `e`: checked when its proposal enters the register,
+   * and again when a resolution enacts it, against the state then.
+   */
+  function checkAction(w: Work, a: Action, proposal: ProposalBody, e: Height, enacting: boolean) {
+    const c = w.charter;
+    switch (a.type) {
+      case "amend": {
+        if (a.charter.version !== c.version + 1)
+          reject(
+            enacting
+              ? "the charter changed since the proposal; this amendment is stale"
+              : `the amended charter must be version ${String(c.version + 1)}`,
+          );
+        for (const [id, n] of outstandingByClass(w, e)) {
+          const nc = a.charter.classes.find((x) => x.id === id);
+          if (n > 0 && !nc)
+            reject(`class "${id}" still has shares outstanding, so it cannot be removed`);
+          if (nc && nc.authorized < n)
+            reject(`class "${id}" would authorize fewer shares than are outstanding`);
+        }
+        return;
+      }
+      case "issue":
+        checkIssuances(w, c, a.issuances, e);
+        return;
+      case "remove_founder":
+        if (w.seats.get(current(w, a.address))?.status !== "seated")
+          reject(enacting ? "that founder no longer holds a seat" : "that address holds no seat");
+        return;
+      case "appoint_founder":
+        if (w.seats.get(a.founder.address)?.status === "seated")
+          reject("that address already holds a seat");
+        return;
+      case "renew_founder": {
+        const s = w.seats.get(current(w, a.address));
+        if (!s)
+          reject(
+            enacting ? "that founder no longer holds a seat" : "that address has never held a seat",
+          );
+        const seat = s as SeatState;
+        const lapsedThisTerm = seat.status === "lapsed" && seat.ended_at === seat.term_end;
+        if (seat.status !== "seated" && !lapsedThisTerm)
+          reject("only a seated founder, or one whose term just ran out, can be renewed");
+        if (a.term !== seat.term + 1) reject(`the next term is term ${String(seat.term + 1)}`);
+        if (!enacting && proposal.height < seat.term_end - c.founders.renewal_window_blocks)
+          reject("the renewal window has not opened yet");
+        if (enacting && lapsedThisTerm) checkRestore(w, seat, e);
+        return;
+      }
+      case "milestone": {
+        const lot = w.lots.get(a.lot);
+        const m = lot?.vesting?.milestones.find((x) => x.id === a.milestone);
+        if (!lot || !m) return reject("no such lot or milestone");
+        if (m.resolver.by !== "vote")
+          reject("this milestone is resolved by its counterparty's signature");
+        if (a.milestone in lot.resolved) reject("that milestone is already resolved");
+        if (m.deadline !== null && e > m.deadline) reject("the milestone's deadline has passed");
+        return;
+      }
+      case "spend":
+        // An authorization on the record; the money moves under the treasury rules.
+        return;
+    }
+  }
+
+  function validate(w: Work, _r: SignedRecord, b: RegisterBody, e: Height): void {
     const c = w.charter;
     switch (b.type) {
       case "issue": {
@@ -733,10 +966,9 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         return;
       }
       case "proposal": {
-        const rule = c.decisions[b.decision];
         if (b.action) {
           if (!DECISION_FOR_ACTION[b.action.type].includes(b.decision))
-            reject(`a ${b.action.type} action cannot be decided as ${b.decision}`);
+            reject(`${article(b.action.type)} action cannot be decided as ${b.decision}`);
         } else if (
           [
             "amend",
@@ -748,51 +980,13 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             "milestone",
           ].includes(b.decision)
         ) {
-          reject(`a ${b.decision} proposal needs an action`);
+          reject(`${article(b.decision)} proposal needs an action`);
         }
         if (b.closes < b.height + c.voting.min_period_blocks) {
           reject(`the vote must stay open at least ${String(c.voting.min_period_blocks)} blocks`);
         }
         if (e >= b.closes) reject("the proposal took effect after its own vote closed");
-        void rule;
-        const a = b.action;
-        if (a?.type === "amend") {
-          if (a.charter.version !== c.version + 1)
-            reject(`the amended charter must be version ${String(c.version + 1)}`);
-          const out = outstandingByClass(w, e);
-          for (const [id, n] of out) {
-            const nc = a.charter.classes.find((x) => x.id === id);
-            if (n > 0 && !nc)
-              reject(`class "${id}" still has shares outstanding, so it cannot be removed`);
-            if (nc && nc.authorized < n)
-              reject(`class "${id}" would authorize fewer shares than are outstanding`);
-          }
-        } else if (a?.type === "issue") {
-          checkIssuances(w, c, a.issuances, e);
-        } else if (a?.type === "remove_founder") {
-          if (w.seats.get(current(w, a.address))?.status !== "seated")
-            reject("that address holds no seat");
-        } else if (a?.type === "appoint_founder") {
-          if (w.seats.get(a.founder.address)?.status === "seated")
-            reject("that address already holds a seat");
-        } else if (a?.type === "renew_founder") {
-          const s = w.seats.get(current(w, a.address));
-          if (!s) reject("that address has never held a seat");
-          const seat = s as SeatState;
-          const lapsedThisTerm = seat.status === "lapsed" && seat.ended_at === seat.term_end;
-          if (seat.status !== "seated" && !lapsedThisTerm)
-            reject("only a seated founder, or one whose term just ran out, can be renewed");
-          if (a.term !== seat.term + 1) reject(`the next term is term ${String(seat.term + 1)}`);
-          if (b.height < seat.term_end - c.founders.renewal_window_blocks)
-            reject("the renewal window has not opened yet");
-        } else if (a?.type === "milestone") {
-          const lot = w.lots.get(a.lot);
-          const m = lot?.vesting?.milestones.find((x) => x.id === a.milestone);
-          if (!lot || !m) reject("no such lot or milestone");
-          if (m?.resolver.by !== "vote")
-            reject("this milestone is resolved by its counterparty's signature");
-          if (lot && a.milestone in lot.resolved) reject("that milestone is already resolved");
-        }
+        if (b.action) checkAction(w, b.action, b, e, false);
         return;
       }
       case "resolution": {
@@ -800,13 +994,12 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         if (!p) reject("no such proposal in the register before this entry");
         const prop = p as ProposalState;
         if (prop.status === "resolved") reject("that proposal is already resolved");
-        const { chosen } = ballotsFor(prop);
         const listed = new Set(b.ballots);
         let use: { voter: Address; choice: BallotBody["choice"] }[];
         if (b.basis === "deadline") {
           if (e <= prop.closes) reject("a deadline resolution must come after the vote closes");
-          const { counted } = onTime(prop);
-          const expect = counted.map((x) => x.id).sort();
+          const { counted } = onTime(w, prop);
+          const expect = [...new Set(counted.map((x) => x.id))].sort();
           const missing = expect.filter((id) => !listed.has(id));
           const extra = b.ballots.filter((id) => !expect.includes(id));
           if (missing.length)
@@ -819,14 +1012,16 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             );
           use = counted;
         } else {
+          const { chosen } = ballotsFor(w, prop);
           use = [];
           for (const id of b.ballots) {
-            const found = [...chosen.values()].find((c) => c.r.id === id);
-            if (!found) reject(`ballot ${id} is not its voter's counting ballot`);
-            if ((found as { anchor: number }).anchor > prop.closes)
-              reject(`ballot ${id} was anchored after the vote closed`);
-            const fb = (found as { r: SignedRecord }).r.body as BallotBody;
-            use.push({ voter: fb.voter, choice: fb.choice });
+            const holders = [...chosen].filter(([, c]) => c.r.id === id);
+            if (holders.length === 0) reject(`ballot ${id} is not its voter's counting ballot`);
+            const time = (holders[0] as [Address, Pick])[1].time;
+            if (time > prop.closes) reject(`ballot ${id} was anchored after the vote closed`);
+            if (time > e) reject(`ballot ${id} was anchored after this resolution`);
+            for (const [holder, c] of holders)
+              use.push({ voter: holder, choice: (c.r.body as BallotBody).choice });
           }
         }
         const t = count(prop.rule, prop.weights, prop.total, prop.founders, use, b.basis);
@@ -844,20 +1039,8 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             `its tally does not match the ballots (recounted: yes ${String(t.yes)}, no ${String(t.no)}, abstain ${String(t.abstain)}, of ${String(t.total)}, ${t.passed ? "passed" : "failed"})`,
           );
         }
-        if (t.passed && prop.body.action) {
-          // The action must still be possible now.
-          const a = prop.body.action;
-          if (a.type === "issue") checkIssuances(w, w.charter, a.issuances, e);
-          if (a.type === "amend" && a.charter.version !== w.charter.version + 1)
-            reject("the charter changed since the proposal; this amendment is stale");
-          if (
-            a.type === "remove_founder" &&
-            w.seats.get(current(w, a.address))?.status !== "seated"
-          )
-            reject("that founder no longer holds a seat");
-          if (a.type === "renew_founder" && !w.seats.has(current(w, a.address)))
-            reject("that founder no longer holds a seat");
-        }
+        // The action must still be possible now.
+        if (t.passed && prop.body.action) checkAction(w, prop.body.action, prop.body, e, true);
         return;
       }
       case "milestone": {
@@ -872,7 +1055,9 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         const holds = [...w.lots.values()].some((l) => l.holder === b.from);
         const seat = w.seats.get(b.from);
         if (!holds && !seat) reject("the old address holds nothing here");
-        if (w.seats.get(b.to)?.status === "seated") reject("the new address already holds a seat");
+        const there = w.seats.get(b.to);
+        if (there?.status === "seated") reject("the new address already holds a seat");
+        if (there) reject("the new address held a seat before");
         return;
       }
       case "resign": {
@@ -883,6 +1068,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
   }
 
   function enact(r: SignedRecord, b: RegisterBody, e: Height, signers: Address[]) {
+    w.seq += 1;
     switch (b.type) {
       case "issue":
         addLots(w, r.id, b.issuances, e);
@@ -896,6 +1082,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           [...weightsAt(w, e)].sort(([a], [z]) => (a < z ? -1 : 1)),
         );
         const total = Object.values(weights).reduce((s, x) => s + x, 0);
+        w.snapshotSeq.set(r.id, w.seq);
         w.proposals.set(r.id, {
           id: r.id,
           body: b,
@@ -938,10 +1125,23 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             r.id,
           );
         } else if (a.type === "appoint_founder") {
-          w.seats.set(
-            a.founder.address,
-            newSeat(a.founder, e, w.charter.founders.term_blocks, r.id),
-          );
+          const before = w.seats.get(a.founder.address);
+          if (before) {
+            // A former founder comes back: the same seat, a new term, its history kept.
+            before.name = a.founder.name;
+            before.role = a.founder.role;
+            before.status = "seated";
+            before.ended_at = null;
+            before.term += 1;
+            before.term_start = e;
+            before.term_end = e + w.charter.founders.term_blocks;
+            before.history.push({ height: e, event: "seated again", record: r.id });
+          } else {
+            w.seats.set(
+              a.founder.address,
+              newSeat(a.founder, e, w.charter.founders.term_blocks, r.id),
+            );
+          }
           openSpan(w, a.founder.address, e);
         } else if (a.type === "renew_founder") {
           const s = w.seats.get(current(w, a.address)) as SeatState;
@@ -951,8 +1151,10 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             s.status = "seated";
             s.ended_at = null;
             const ended = w.spans.find((x) => x.address === s.address && x.to === boundary);
-            if (ended) ended.to = null;
-            else openSpan(w, s.address, boundary);
+            if (ended) {
+              ended.to = null;
+              ended.ended = null;
+            } else openSpan(w, s.address, boundary);
             for (const l of w.lots.values()) {
               if (l.holder === s.address && l.stop === boundary && l.stop_reason === "lapsed") {
                 l.stop = null;
@@ -977,13 +1179,13 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         (w.lots.get(b.lot) as LotState).resolved[b.milestone] = e;
         return;
       case "rekey": {
-        w.moved.set(b.from, b.to);
+        w.rekeys.push({ from: b.from, to: b.to, effective: e, seq: w.seq });
         for (const l of w.lots.values()) if (l.holder === b.from) l.holder = b.to;
         const s = w.seats.get(b.from);
         if (s) {
           w.seats.delete(b.from);
           if (s.status === "seated") {
-            closeSpan(w, b.from, e);
+            closeSpan(w, b.from, e, "moved", b.to);
             openSpan(w, b.to, e);
           }
           s.address = b.to;
@@ -998,14 +1200,50 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     }
   }
 
+  /**
+   * The state as it would be at `h`, for checking an entry there without committing to it: `w`
+   * itself when no term ends by then, otherwise a copy with those lapses applied.
+   */
+  function viewAt(h: Height): Work {
+    if (h <= w.height) return w;
+    const lapses = [...w.seats.values()].some((s) => s.status === "seated" && s.term_end <= h);
+    if (!lapses) return w;
+    const v = cloneWork(w);
+    advance(v, h);
+    return v;
+  }
+
+  const listEntry = (
+    r: SignedRecord,
+    status: EntryStatus,
+    effective: Height | null,
+    reason: string | null,
+    flagged = false,
+  ) => {
+    entries.push({
+      id: r.id,
+      type: r.body.type,
+      effective,
+      provisional: flagged,
+      status,
+      reason,
+      signers: [...r.signatures.keys()],
+    });
+    if (status === "rejected" || status === "orphaned")
+      issues.push({ record: r.id, type: r.body.type, reason: reason as string });
+  };
+
   // --- walk the register ---
+  // Every candidate for the next place is judged against its own view of the state; the real state
+  // changes only once one is chosen, so the choice depends on the records alone, never their order,
+  // and a record that is never chosen has no effect at all.
   let head = venture;
   let headEffective = formEffective;
   let headDeclared = formation.height;
   for (;;) {
     const candidates = byPrev.get(head) ?? [];
     if (candidates.length === 0) break;
-    const valid: {
+    const complete: {
       r: SignedRecord;
       b: RegisterBody;
       done: number;
@@ -1017,8 +1255,8 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
       try {
         if (b.height < headDeclared) reject("its height is lower than the entry before it");
         const base = Math.max(headEffective, b.height);
-        if (base <= at) advance(w, base);
-        const req = requirementFor(r, b, Math.min(base, at));
+        const h = Math.min(base, at);
+        const req = requirementFor(viewAt(h), r, b, h);
         const done = completion(r, req);
         if (done === undefined) {
           const missing = req.all.filter((a) => !r.signatures.has(a));
@@ -1028,96 +1266,55 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         }
         if ((done as number) !== INF && (done as number) < b.height)
           reject("it claims a height after the block that anchors it");
-        valid.push({ r, b, done: done as number, base, req });
+        complete.push({ r, b, done: done as number, base, req });
       } catch (e) {
         if (!(e instanceof Reject)) throw e;
-        issues.push({ record: r.id, type: b.type, reason: e.message });
-        entries.push({
-          id: r.id,
-          type: b.type,
-          effective: null,
-          provisional: false,
-          status: "rejected",
-          reason: e.message,
-          signers: [...r.signatures.keys()],
-        });
+        listEntry(r, "rejected", null, e.message);
       }
     }
-    valid.sort((x, y) => x.done - y.done || (x.r.id < y.r.id ? -1 : 1));
-    let chosen: (typeof valid)[number] | undefined;
-    for (const v of valid) {
-      const e = Math.max(v.done, v.base);
+    complete.sort((x, y) => x.done - y.done || (x.r.id < y.r.id ? -1 : 1));
+    let chosen: { c: (typeof complete)[number]; view: Work; e: Height } | undefined;
+    const refused = new Set<RecordId>();
+    for (const c of complete) {
+      const e = Math.max(c.done, c.base);
       if (e === INF || e > at) continue;
-      advance(w, e);
+      const view = viewAt(e);
       try {
-        validate(v.r, v.b, e);
-        chosen = v;
+        validate(view, c.r, c.b, e);
+        chosen = { c, view, e };
         break;
       } catch (err) {
         if (!(err instanceof Reject)) throw err;
-        issues.push({ record: v.r.id, type: v.b.type, reason: err.message });
-        entries.push({
-          id: v.r.id,
-          type: v.b.type,
-          effective: null,
-          provisional: false,
-          status: "rejected",
-          reason: err.message,
-          signers: [...v.r.signatures.keys()],
-        });
+        refused.add(c.r.id);
+        listEntry(c.r, "rejected", null, err.message);
       }
     }
+    const rest = complete.filter((c) => c !== chosen?.c && !refused.has(c.r.id));
     if (!chosen) {
-      for (const v of valid) {
-        const e = Math.max(v.done, v.base);
-        entries.push({
-          id: v.r.id,
-          type: v.b.type,
-          effective: e === INF ? null : e,
-          provisional: false,
-          status: e === INF ? "pending" : "later",
-          reason: e === INF ? "waiting for a Bitcoin anchor" : null,
-          signers: [...v.r.signatures.keys()],
-        });
+      for (const c of rest) {
+        const e = Math.max(c.done, c.base);
+        if (e === INF) listEntry(c.r, "pending", null, "waiting for a Bitcoin anchor");
+        else listEntry(c.r, "later", e, null);
       }
       break;
     }
-    const e = Math.max(chosen.done, chosen.base);
-    const signers = [...chosen.r.signatures.keys()];
-    enact(chosen.r, chosen.b, e, signers);
-    entries.push({
-      id: chosen.r.id,
-      type: chosen.b.type,
-      effective: e,
-      provisional: isProvisional(chosen.r, chosen.req),
-      status: "applied",
-      reason: null,
-      signers,
-    });
-    for (const v of valid) {
-      if (v === chosen) continue;
-      const reason = "another entry took this place in the register first";
-      issues.push({ record: v.r.id, type: v.b.type, reason });
-      entries.push({
-        id: v.r.id,
-        type: v.b.type,
-        effective: null,
-        provisional: false,
-        status: "orphaned",
-        reason,
-        signers: [...v.r.signatures.keys()],
-      });
-    }
-    head = chosen.r.id;
+    const { c, e } = chosen;
+    w = chosen.view;
+    advance(w, e);
+    enact(c.r, c.b, e, [...c.r.signatures.keys()]);
+    listEntry(c.r, "applied", e, null, reliesOnUnanchored(c.r, c.req));
+    for (const o of rest)
+      listEntry(o.r, "orphaned", null, "another entry took this place in the register first");
+    head = c.r.id;
     headEffective = e;
-    headDeclared = chosen.b.height;
+    headDeclared = c.b.height;
   }
   advance(w, at);
 
   // --- tallies as of `at` ---
   for (const p of w.proposals.values()) {
-    const { counted, all } = onTime(p);
-    // Before the close, ballots anchored so far (or provisionally, signed so far) are the running count.
+    // Before the close, the ballots anchored by `at` (or, provisionally, signed) are the running count.
+    const { counted, all } = onTime(w, p);
     p.ballots = all.sort((a, b) =>
       a.voter < b.voter ? -1 : a.voter > b.voter ? 1 : a.id < b.id ? -1 : 1,
     );
@@ -1126,21 +1323,34 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
   }
 
   // --- updates: only a founder seated at the time counts as an author ---
-  // "The time" is the update's anchor; before it has one, a provisional fold takes the height
-  // the author declared. Seats are followed across key changes, so an update signed with a key a
-  // founder has since replaced still counts, and one signed after a seat ended does not.
-  const heldSeat = (a: Address, h: Height) =>
-    w.spans.some((x) => x.address === a && x.from <= h && h <= (x.to ?? INF));
+  // "The time" is the update's anchor. Before it has one, a provisional fold takes the height the
+  // author declared, but only from a seat that is still held or that ended because its term ran
+  // out: a founder who resigned or was removed cannot write into the past. A seat that moved to a
+  // new key is followed to it, so a founder who posts and then changes keys keeps their update,
+  // while one who changes keys and then resigns does not. Once anchored, an update counts if its
+  // key held the seat when Bitcoin dated it.
+  const stillHeld = (span: Work["spans"][number], depth = 0): boolean => {
+    if (span.to === null || span.ended === "term") return true;
+    if (span.ended !== "moved" || !span.next || depth > w.spans.length) return false;
+    const after = w.spans.find((x) => x.address === span.next && x.from === span.to);
+    return after ? stillHeld(after, depth + 1) : false;
+  };
+  const heldSeat = (a: Address, h: Height, pending: boolean) =>
+    w.spans.some(
+      (x) => x.address === a && x.from <= h && h <= (x.to ?? INF) && (!pending || stillHeld(x)),
+    );
   const keptUpdates: VentureState["updates"] = [];
   for (const u of updates) {
-    const r = records.find((x) => x.id === u.id) as SignedRecord;
+    const r = byId.get(u.id) as SignedRecord;
     let best: { author: Address; anchored: Height | null; time: number } | null = null;
     let dated = false;
     for (const [a, anchor] of r.signatures) {
-      const time = anchor !== null ? anchor : provisional ? u.body.height : INF;
-      if (time === INF) continue;
+      if (anchor !== null && anchor > at) continue;
+      const pending = anchor === null;
+      if (pending && !provisional) continue;
+      const time = pending ? u.body.height : anchor;
       dated = true;
-      if (heldSeat(a, time) && (!best || time < best.time))
+      if (heldSeat(a, time, pending) && (!best || time < best.time))
         best = { author: a, anchored: anchor, time };
     }
     if (!best) {
