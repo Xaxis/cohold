@@ -367,6 +367,10 @@ main {
     color: #1a0d08;
   }
 }
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
 .btn.ghost {
   border-color: transparent;
   background: transparent;

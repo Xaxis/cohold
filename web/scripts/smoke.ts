@@ -258,6 +258,79 @@ if (ln) {
   await call(ada, "PUT", `/api/ventures/${slug}/lightning`, { address: "" });
   console.log(`backing: invoice for 2,100 sats, open until paid; cosign import asks for the link`);
 }
+// Founder actions, when SMOKE_ACT=1 (they change the venture, so never on the live demo): Ada posts
+// a signed update, adds a second key and moves her shares and seat to it; Ben resigns.
+if (process.env.SMOKE_ACT === "1") {
+  const tipNow = Number(await (await fetch("https://mempool.space/api/blocks/tip/height")).text());
+  const update: RecordBody = {
+    cohold: 1,
+    type: "update",
+    venture: formationId,
+    title: "First quarter",
+    text: "Shipped the charter builder. Next: the first outside raise.",
+    height: tipNow,
+  };
+  await signAndSend(ada, await record(ada, update), update);
+
+  const ada2 = actor("Ada Founder");
+  ada2.cookie = ada.cookie;
+  const ch = await call(ada, "POST", "/api/keys/challenge", {});
+  await call(ada, "POST", "/api/keys", {
+    challenge: ch.id,
+    address: ada2.address,
+    signature: signMessage(ada2.address, String(ch.statement), ada2.priv),
+    kind: "device",
+    label: "second key",
+  });
+  let st = fold((await verifyBundle(await bundle(slug))).records, {
+    at: tipNow,
+    provisional: true,
+  });
+  const rekey: RecordBody = {
+    cohold: 1,
+    type: "rekey",
+    venture: formationId,
+    prev: st.head,
+    height: tipNow,
+    from: ada.address,
+    to: ada2.address,
+  };
+  const rkid = await record(ada, rekey);
+  await signAndSend(ada, rkid, rekey);
+  await signAndSend(ada2, rkid, rekey);
+
+  st = fold((await verifyBundle(await bundle(slug))).records, { at: tipNow, provisional: true });
+  const resign: RecordBody = {
+    cohold: 1,
+    type: "resign",
+    venture: formationId,
+    prev: st.head,
+    height: tipNow,
+    address: ben.address,
+  };
+  await signAndSend(ben, await record(ben, resign), resign);
+
+  const after = await verifyBundle(await bundle(slug));
+  if (after.problems.length) throw new Error(`bundle problems: ${JSON.stringify(after.problems)}`);
+  st = fold(after.records, { at: tipNow + 1, provisional: true });
+  if (st.updates.length !== 1)
+    throw new Error(`expected one update, got ${String(st.updates.length)}`);
+  const moved = st.holders.find((h) => h.address === ada2.address);
+  if (!moved || st.holders.some((h) => h.address === ada.address))
+    throw new Error("Ada's shares did not move to her new key");
+  const adaSeat = st.seats.find((x) => x.name === "Ada Founder");
+  if (adaSeat?.address !== ada2.address || adaSeat.status !== "seated")
+    throw new Error("Ada's seat did not move to her new key");
+  if (st.seats.find((x) => x.address === ben.address)?.status !== "resigned")
+    throw new Error("Ben's seat is not resigned");
+  for (const path of [`/v/${slug}`, `/v/${slug}/act`]) {
+    const res = await fetch(`${ORIGIN}${path}`, { headers: { cookie: ada.cookie } });
+    if (res.status !== 200) throw new Error(`${path} answered ${String(res.status)}`);
+  }
+  console.log(
+    `act: update posted; ${String(moved.outstanding)} shares and the seat moved to a new key; Ben resigned`,
+  );
+}
 console.log(`OK ${ORIGIN}/v/${slug}`);
 
 async function expectRefusal(p: Promise<unknown>, why: RegExp) {

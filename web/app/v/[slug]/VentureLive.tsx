@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CharterText } from "@/components/CharterText";
 import { dateOfBlock, fmt, pctOf, short, whenBlock } from "@/components/format";
+import { ScrollX } from "@/components/ScrollX";
 
 export interface WireRecord {
   id: string;
@@ -56,6 +57,11 @@ function Clocks({ s, at }: { s: VentureState; at: number }) {
   }
   for (const p of s.proposals)
     if (p.status === "open") items.push({ h: p.closes, what: `Vote closes: ${p.body.title}` });
+  const every = s.charter.protections.report_every_blocks;
+  if (every > 0 && s.seats.some((x) => x.status === "seated")) {
+    const last = Math.max(s.formed, ...s.updates.map((u) => u.body.height));
+    items.push({ h: last + every, what: "The founders' next signed update is due" });
+  }
   items.sort((a, b) => a.h - b.h);
   if (!items.length) return <p className="muted small">No clocks running.</p>;
   return (
@@ -189,7 +195,7 @@ export function VentureLive({
                   {fmt(s.totals.outstanding)} shares · {fmt(s.totals.votes)} votes
                 </span>
               </div>
-              <div className="scroll-x">
+              <ScrollX label="Owners table">
                 <table>
                   <thead>
                     <tr>
@@ -232,7 +238,7 @@ export function VentureLive({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollX>
               {s.lots.some((l) => l.now.cancelled > 0 || l.now.forfeited > 0) ? (
                 <p className="small muted" style={{ marginTop: 10 }}>
                   {fmt(s.lots.reduce((n, l) => n + l.now.cancelled + l.now.forfeited, 0))} shares
@@ -310,6 +316,41 @@ export function VentureLive({
             <section className="card">
               <h2>Clocks</h2>
               <Clocks s={s} at={at} />
+            </section>
+            <section className="card">
+              <div className="spread">
+                <h2>Updates</h2>
+                <Link className="btn small" href={`/v/${slug}/act`}>
+                  Post or act
+                </Link>
+              </div>
+              {s.updates.length ? (
+                <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  {[...s.updates]
+                    .sort((x, y) => y.body.height - x.body.height)
+                    .slice(0, 5)
+                    .map((u) => (
+                      <li key={u.id}>
+                        <Link href={`/r/${u.id}`}>
+                          <strong>{u.body.title}</strong>
+                        </Link>
+                        <p className="small" style={{ margin: "4px 0", whiteSpace: "pre-line" }}>
+                          {u.body.text.length > 280 ? `${u.body.text.slice(0, 280)}…` : u.body.text}
+                        </p>
+                        <p className="small muted" style={{ margin: 0 }}>
+                          Signed by{" "}
+                          {s.seats.find((x) => x.address === u.author)?.name ?? short(u.author)} at
+                          block {fmt(u.body.height)}
+                          {u.anchored === null ? " · waiting for its anchor" : ""}
+                        </p>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p className="muted small" style={{ margin: 0 }}>
+                  No signed updates yet.
+                </p>
+              )}
             </section>
             <section className="card">
               <h2>Founders</h2>
