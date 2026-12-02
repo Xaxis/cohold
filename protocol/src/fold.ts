@@ -145,6 +145,9 @@ export interface ProposalState {
   tally: Tally;
   status: "open" | "closed" | "resolved";
   resolution: RecordId | null;
+  /** The recorded result once resolved: true if it passed, false if not; null while unresolved. */
+  passed: boolean | null;
+  /** Whether its action took effect (a passed vote with no action enacts nothing). */
   enacted: boolean;
   /** For an issue action: the registrar's issue entry that carried it out. */
   issued: RecordId | null;
@@ -865,6 +868,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
           tally: { yes: 0, no: 0, abstain: 0, total, passed: false },
           status: "open",
           resolution: null,
+          passed: null,
           enacted: false,
           issued: null,
         });
@@ -874,6 +878,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         const p = w.proposals.get(b.proposal) as ProposalState;
         p.status = "resolved";
         p.resolution = r.id;
+        p.passed = b.tally.passed;
         if (!b.tally.passed || !p.body.action) return;
         p.enacted = true;
         const a = p.body.action;

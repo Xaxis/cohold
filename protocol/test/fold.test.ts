@@ -150,6 +150,7 @@ describe("votes", () => {
     );
     const s = fold([rec, prop, yes, no, res], at(pb.closes + 10));
     assert.equal(s.proposals[0]?.status, "resolved");
+    assert.equal(s.proposals[0]?.passed, false);
     assert.equal(s.proposals[0]?.enacted, false);
     assert.equal(s.charter.version, 1, "a failed vote changes nothing");
     assert.equal(s.issues.length, 0, JSON.stringify(s.issues));
@@ -208,6 +209,9 @@ describe("votes", () => {
     );
     const s = fold([rec, prop, yes, res], at(H0 + 30));
     assert.equal(s.proposals[0]?.status, "resolved");
+    // A passed vote with no action passes, though it enacts nothing.
+    assert.equal(s.proposals[0]?.passed, true);
+    assert.equal(s.proposals[0]?.enacted, false);
     assert.equal(s.issues.length, 0, JSON.stringify(s.issues));
   });
 

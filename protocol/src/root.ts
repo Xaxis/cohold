@@ -38,6 +38,7 @@ export function summarize(s: VentureState) {
       id: p.id,
       status: p.status,
       tally: p.tally,
+      passed: p.passed,
       enacted: p.enacted,
       resolution: p.resolution,
     })),

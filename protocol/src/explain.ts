@@ -100,12 +100,12 @@ export function explain(c: Charter): Sentence[] {
   add(
     "founders",
     "decisions.founder_remove",
-    `Owners can remove a founder without cause when ${ruleText(c.decisions.founder_remove)}.`,
+    `Owners can remove a founder without cause. For that, ${ruleText(c.decisions.founder_remove)}.`,
   );
   add(
     "founders",
     "decisions.founder_remove_cause",
-    `Owners can remove a founder for cause when ${ruleText(c.decisions.founder_remove_cause)}.`,
+    `Owners can remove a founder for cause. For that, ${ruleText(c.decisions.founder_remove_cause)}.`,
   );
   add(
     "founders",
