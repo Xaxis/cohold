@@ -214,8 +214,19 @@ interface Work {
   lots: Map<string, LotState>;
   seats: Map<Address, SeatState>;
   proposals: Map<RecordId, ProposalState>;
+  /** When each address held a seated founder seat, ends inclusive: who could speak for the venture. */
+  spans: { address: Address; from: Height; to: Height | null }[];
   /** Effective height reached so far: lapses up to here have been processed. */
   height: Height;
+}
+
+function openSpan(w: Work, address: Address, from: Height) {
+  w.spans.push({ address, from, to: null });
+}
+
+function closeSpan(w: Work, address: Address, to: Height) {
+  const s = w.spans.find((x) => x.address === address && x.to === null);
+  if (s) s.to = to;
 }
 
 function votesPerShare(w: Work, classId: string, h: Height): number {
@@ -269,6 +280,7 @@ function endSeat(
 ) {
   s.status = why === "removed_for_cause" ? "removed" : why;
   s.ended_at = h;
+  closeSpan(w, s.address, h);
   s.history.push({ height: h, event: why, record });
   const accel = why === "removed" ? w.charter.founders.accelerate_on_removal_without_cause_bp : 0;
   for (const l of w.lots.values()) {
@@ -491,6 +503,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
     lots: new Map(),
     seats: new Map(),
     proposals: new Map(),
+    spans: [],
     height: formation.height,
   };
 
@@ -531,6 +544,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
       f.address,
       newSeat(f, formation.height, formation.charter.founders.term_blocks, venture),
     );
+    openSpan(w, f.address, formation.height);
   }
   addLots(w, venture, formation.issuances, formation.height);
   w.charters.push({
@@ -898,6 +912,7 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             a.founder.address,
             newSeat(a.founder, e, w.charter.founders.term_blocks, r.id),
           );
+          openSpan(w, a.founder.address, e);
         } else if (a.type === "renew_founder") {
           const s = w.seats.get(a.address) as SeatState;
           const boundary = s.term_end;
@@ -905,6 +920,9 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
             // Renewed after the term ran out: the new term starts where the old one ended.
             s.status = "seated";
             s.ended_at = null;
+            const ended = w.spans.find((x) => x.address === s.address && x.to === boundary);
+            if (ended) ended.to = null;
+            else openSpan(w, s.address, boundary);
             for (const l of w.lots.values()) {
               if (l.holder === s.address && l.stop === boundary && l.stop_reason === "lapsed") {
                 l.stop = null;
@@ -933,6 +951,10 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
         const s = w.seats.get(b.from);
         if (s) {
           w.seats.delete(b.from);
+          if (s.status === "seated") {
+            closeSpan(w, b.from, e);
+            openSpan(w, b.to, e);
+          }
           s.address = b.to;
           s.history.push({ height: e, event: `moved to a new key`, record: r.id });
           w.seats.set(b.to, s);
@@ -1073,18 +1095,36 @@ export function fold(records: readonly SignedRecord[], opts: FoldOptions): Ventu
   }
 
   // --- updates: only a founder seated at the time counts as an author ---
-  const keptUpdates = updates
-    .map((u) => {
-      const r = records.find((x) => x.id === u.id) as SignedRecord;
-      for (const [a, anchor] of r.signatures) {
-        const s = w.seats.get(a);
-        if (s) return { ...u, author: a, anchored: anchor };
+  // "The time" is the update's anchor; before it has one, a provisional fold takes the height
+  // the author declared. Seats are followed across key changes, so an update signed with a key a
+  // founder has since replaced still counts, and one signed after a seat ended does not.
+  const heldSeat = (a: Address, h: Height) =>
+    w.spans.some((x) => x.address === a && x.from <= h && h <= (x.to ?? INF));
+  const keptUpdates: VentureState["updates"] = [];
+  for (const u of updates) {
+    const r = records.find((x) => x.id === u.id) as SignedRecord;
+    let best: { author: Address; anchored: Height | null; time: number } | null = null;
+    let dated = false;
+    for (const [a, anchor] of r.signatures) {
+      const time = anchor !== null ? anchor : provisional ? u.body.height : INF;
+      if (time === INF) continue;
+      dated = true;
+      if (heldSeat(a, time) && (!best || time < best.time))
+        best = { author: a, anchored: anchor, time };
+    }
+    if (!best) {
+      if (dated) {
+        issues.push({
+          record: u.id,
+          type: "update",
+          reason: "not signed by a founder seated at the time",
+        });
       }
-      issues.push({ record: u.id, type: "update", reason: "not signed by a founder" });
-      return null;
-    })
-    .filter((u): u is NonNullable<typeof u> => u !== null && anchorOf(u.anchored) <= at)
-    .sort((a, b) => b.body.height - a.body.height || (a.id < b.id ? -1 : 1));
+      continue;
+    }
+    if (best.time <= at) keptUpdates.push({ ...u, author: best.author, anchored: best.anchored });
+  }
+  keptUpdates.sort((a, b) => b.body.height - a.body.height || (a.id < b.id ? -1 : 1));
 
   return { ...freeze(w, keptUpdates, at, provisional, venture, entries, issues, formation), head };
 }

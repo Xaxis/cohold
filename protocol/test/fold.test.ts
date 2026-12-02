@@ -447,6 +447,69 @@ describe("the register", () => {
     assert.equal(s.holders.find((x) => x.address === CY.address)?.outstanding, 4_000_000);
     assert.equal(recordId(body), ok.id);
   });
+
+  test("an update counts if its signer held a seat when Bitcoin dated it, across key changes", () => {
+    const { rec, id } = twoFounders();
+    const update = (title: string, height: number) => ({
+      cohold: 1 as const,
+      type: "update" as const,
+      venture: id,
+      title,
+      text: "News for owners.",
+      height,
+    });
+    // Ben posts with his first key, then moves his seat to Cy's key, then resigns.
+    const before = asSigned(update("Before the move", H0 + 5), [BEN], H0 + 6);
+    const rekey = asSigned(
+      {
+        cohold: 1,
+        type: "rekey",
+        venture: id,
+        prev: id,
+        height: H0 + 10,
+        from: BEN.address,
+        to: CY.address,
+      },
+      [BEN, CY],
+      H0 + 11,
+    );
+    const after = asSigned(update("After the move", H0 + 12), [CY], H0 + 13);
+    const resign = asSigned(
+      {
+        cohold: 1,
+        type: "resign",
+        venture: id,
+        prev: rekey.id,
+        height: H0 + 20,
+        address: CY.address,
+      },
+      [CY],
+      H0 + 21,
+    );
+    // Signed with the old key after the move, and with the new key after resigning: neither counts.
+    const stale = asSigned(update("Old key, too late", H0 + 14), [BEN], H0 + 15);
+    const gone = asSigned(update("After resigning", H0 + 30), [CY], H0 + 31);
+    const s = fold([rec, before, rekey, after, resign, stale, gone], at(H0 + 40));
+    assert.deepEqual(
+      s.updates.map((u) => u.body.title),
+      ["After the move", "Before the move"],
+    );
+    assert.deepEqual(
+      s.issues
+        .filter((i) => i.type === "update")
+        .map((i) => i.record)
+        .sort(),
+      [stale.id, gone.id].sort(),
+    );
+    // Before its anchor, a provisional fold judges an update by the height its author declared.
+    const pending = asSigned(update("Not anchored yet", H0 + 12), [CY], null);
+    const p = fold([rec, rekey, pending], { at: H0 + 16, provisional: true });
+    assert.deepEqual(
+      p.updates.map((u) => u.body.title),
+      ["Not anchored yet"],
+    );
+    assert.equal(fold([rec, rekey, pending], at(H0 + 16)).updates.length, 0);
+  });
 });
 
 void (null as unknown as SignedRecord);
