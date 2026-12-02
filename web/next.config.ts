@@ -37,7 +37,9 @@ const nextConfig: NextConfig = {
         source: "/v/:slug/bundle.json",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Cache-Control", value: "public, max-age=30" },
+          // Never cached: a verifier that reads a copy from before the latest signature would
+          // disagree with the venture page for no reason anyone could see.
+          { key: "Cache-Control", value: "no-store" },
         ],
       },
     ];
