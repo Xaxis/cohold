@@ -15,6 +15,7 @@ import {
 } from "@cohold/protocol";
 import { CharterText } from "./CharterText";
 import { fmt, pctOf, short, whenBlock } from "./format";
+import { ScrollX } from "./ScrollX";
 
 const nameOf = (s: VentureState | null, a: string) =>
   s?.holders.find((h) => h.address === a)?.names[0] ??
@@ -33,7 +34,7 @@ function vestingWords(i: Issuance): string {
 
 export function Issuances({ list }: { list: Issuance[] }) {
   return (
-    <div className="scroll-x">
+    <ScrollX label="Shares this record issues">
       <table>
         <thead>
           <tr>
@@ -57,7 +58,7 @@ export function Issuances({ list }: { list: Issuance[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }
 
@@ -71,7 +72,7 @@ function Dilution({ s, list }: { s: VentureState; list: Issuance[] }) {
   const tb = s.totals.votes;
   const ta = [...after.values()].reduce((a, b) => a + b, 0);
   return (
-    <div className="scroll-x">
+    <ScrollX label="Votes before and after">
       <table>
         <thead>
           <tr>
@@ -90,7 +91,7 @@ function Dilution({ s, list }: { s: VentureState; list: Issuance[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }
 

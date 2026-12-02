@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmt, pctOf, short, whenBlock } from "@/components/format";
 import { RecordSummary } from "@/components/RecordSummary";
+import { ScrollX } from "@/components/ScrollX";
 import { passingWords, resolutionFor } from "@/lib/resolve";
 import { getViewer } from "@/server/auth/viewer";
 import { ventureView } from "@/server/register/store";
@@ -103,7 +104,7 @@ export default async function ProposalPage({
           <section className="card">
             <h2>Ballots</h2>
             {p.ballots.length ? (
-              <div className="scroll-x">
+              <ScrollX label="Ballots table">
                 <table>
                   <thead>
                     <tr>
@@ -131,7 +132,7 @@ export default async function ProposalPage({
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollX>
             ) : (
               <p className="muted small">No ballots yet.</p>
             )}

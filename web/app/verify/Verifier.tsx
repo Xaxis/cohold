@@ -11,6 +11,7 @@ import {
 } from "@cohold/protocol";
 import { useCallback, useEffect, useState } from "react";
 import { fmt, pctOf, short } from "@/components/format";
+import { ScrollX } from "@/components/ScrollX";
 
 type Step = { label: string; state: "wait" | "run" | "ok" | "fail"; detail?: string };
 
@@ -197,7 +198,7 @@ export function Verifier({ initial }: { initial: string }) {
               <h2 style={{ margin: 0 }}>{s.name}: confirmed by Bitcoin</h2>
               <span className="pill ok">block {fmt(state.tip)}</span>
             </div>
-            <div className="scroll-x">
+            <ScrollX label="Owners confirmed by Bitcoin">
               <table>
                 <thead>
                   <tr>
@@ -220,7 +221,7 @@ export function Verifier({ initial }: { initial: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
             {s.holders.length === 0 ? (
               <p className="small muted">
                 Nothing is anchored yet: Bitcoin hasn&apos;t confirmed the formation.
