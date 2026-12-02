@@ -118,12 +118,14 @@ export function Pct({
   onChange,
   id,
   min = 0,
+  max = 10000,
 }: {
   label: string;
   bp: number;
   onChange: (bp: number) => void;
   id: string;
   min?: number;
+  max?: number;
 }) {
   return (
     <div>
@@ -134,7 +136,7 @@ export function Pct({
         id={id}
         type="range"
         min={min}
-        max={10000}
+        max={max}
         step={50}
         value={bp}
         onChange={(e) => onChange(Number(e.target.value))}
@@ -186,6 +188,8 @@ export function RuleEditor({
             label="Passes with more than"
             bp={rule.threshold_bp}
             min={0}
+            // "More than all" votes cast can never pass, so the highest step is 99.5%.
+            max={9950}
             onChange={(b) => onChange({ ...rule, threshold_bp: b })}
           />
           <Pct

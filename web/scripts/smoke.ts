@@ -147,6 +147,12 @@ console.log(`draft ${draftId}: Ben accepted`);
 const { record: formationId } = (await call(ada, "POST", `/api/drafts/${draftId}/freeze`, {})) as {
   record: string;
 };
+// Saving the draft unchanged must leave it locked: unlocking would void signatures already given.
+const resaved = (await call(ada, "PUT", `/api/drafts/${draftId}`, { data: saved.data })) as {
+  status: string;
+};
+if (resaved.status !== "signing")
+  throw new Error(`an unchanged save unlocked the draft (now ${resaved.status})`);
 const fres = await fetch(`${ORIGIN}/r/${formationId}`);
 if (fres.status !== 200) throw new Error(`record page ${String(fres.status)}`);
 const formationBody = (

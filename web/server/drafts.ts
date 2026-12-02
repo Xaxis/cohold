@@ -4,6 +4,7 @@
  */
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { type DraftData, draftProblems, formationFrom, newDraft } from "../lib/draft";
 import { audit } from "./audit";
 import { esc, frame, sendMail } from "./auth/mail";
@@ -69,6 +70,9 @@ export async function saveDraft(id: string, v: Viewer, data: DraftData): Promise
     return { ...f, person_id: null, address: null, email: was?.email ?? f.email };
   });
   const next = { ...data, founders };
+  // Saving what is already stored changes nothing, so it must not unlock a charter that founders
+  // are signing and void their signatures. (jsonb reorders keys, so compare as values.)
+  if (isDeepStrictEqual(JSON.parse(JSON.stringify(next)), d.data)) return d;
   if (d.status === "signing" && d.record_id) await withdrawRecord(d.record_id, d.owner_id);
   await pg()`update cohold.drafts set data = ${pg().json(next)}, status = 'editing', record_id = null,
     updated_at = now() where id = ${id}`;

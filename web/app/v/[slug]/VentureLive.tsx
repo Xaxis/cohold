@@ -13,7 +13,7 @@ import {
   type VentureState,
 } from "@cohold/protocol";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CharterText } from "@/components/CharterText";
 import { dateOfBlock, fmt, pctOf, short, whenBlock } from "@/components/format";
 import { ScrollX } from "@/components/ScrollX";
@@ -105,19 +105,21 @@ export function VentureLive({
     [min, max],
   );
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
-      if (e.key === "[") nudge(-BLOCKS_PER_MONTH);
-      else if (e.key === "]") nudge(BLOCKS_PER_MONTH);
-      else if (e.key === "{") nudge(-BLOCKS_PER_YEAR);
-      else if (e.key === "}") nudge(BLOCKS_PER_YEAR);
-      else if (e.key === "n") setAt(tip);
+  // Single-key shortcuts work only while the slider has focus (WCAG 2.2, SC 2.1.4), so they never
+  // fire while someone types or uses a screen reader's own keys elsewhere on the page.
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const steps: Record<string, number> = {
+      "[": -BLOCKS_PER_MONTH,
+      "]": BLOCKS_PER_MONTH,
+      "{": -BLOCKS_PER_YEAR,
+      "}": BLOCKS_PER_YEAR,
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [nudge, tip]);
+    const step = steps[e.key];
+    if (step !== undefined) nudge(step);
+    else if (e.key === "n") setAt(tip);
+    else return;
+    e.preventDefault();
+  };
 
   const { s, error } = useMemo(() => {
     try {
@@ -153,6 +155,9 @@ export function VentureLive({
             step={144}
             value={at}
             onChange={(e) => setAt(Number(e.target.value))}
+            onKeyDown={onKey}
+            aria-keyshortcuts="[ ] { } n"
+            aria-describedby="at-keys"
             aria-valuetext={`block ${fmt(at)}, about ${dateOfBlock(at, tip)}`}
           />
           <output htmlFor="at" aria-live="polite">
@@ -166,13 +171,18 @@ export function VentureLive({
           >
             Now
           </button>
+          <span id="at-keys" className="sr-only">
+            Arrow keys move a day. Square brackets move a month, curly braces a year, n returns to
+            now.
+          </span>
         </div>
       </section>
       <div className="wrap stack">
         {future ? (
           <p className="note seal small">
             A projection {blocksToWords(at - tip)} ahead, if nothing else is signed: vesting runs
-            on, terms lapse, votes close. Press <kbd>n</kbd> to come back.
+            on, terms lapse, votes close. Choose Now, or press <kbd>n</kbd> on the slider, to come
+            back.
           </p>
         ) : past ? (
           <p className="note small">

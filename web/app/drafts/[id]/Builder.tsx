@@ -26,7 +26,8 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const first = useRef(true);
+  /** The draft as last sent to the server: only a change from it is saved. */
+  const stored = useRef(JSON.stringify(initial));
 
   const c = d.charter;
   const setC = (f: (c: Charter) => Charter) =>
@@ -34,16 +35,20 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
   const setF = (key: string, f: (x: DraftFounder) => DraftFounder) =>
     setD((x) => ({ ...x, founders: x.founders.map((y) => (y.key === key ? f(y) : y)) }));
 
+  // Compared with what was stored rather than skipping a first run: effects can run more than
+  // once (React's strict mode runs them twice), and a save of an unchanged draft unlocks it.
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    if (!owner) return;
+    const json = JSON.stringify(d);
+    if (json === stored.current) {
+      setSaving("saved");
       return;
     }
-    if (!owner) return;
     setSaving("saving");
     const t = setTimeout(async () => {
       const r = await call("PUT", `/api/drafts/${id}`, { data: d });
       if (r.ok) {
+        stored.current = json;
         setSaving("saved");
         setStatus(String(r.data.status));
       } else {
@@ -74,7 +79,6 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
     if (!r.ok) return setError(messageOf(r, "Couldn't invite."));
     setF(key, (f) => ({ ...f, email: inviteEmail.trim().toLowerCase() }));
     setInviteLink(String(r.data.link));
-    first.current = true;
   }
 
   async function freeze() {
@@ -254,10 +258,18 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
           <section className="card stack">
             <h2>Founders and their shares</h2>
             {d.founders.map((f, i) => (
-              <div
+              <fieldset
                 key={f.key}
+                aria-label={`Founder ${String(i + 1)}`}
                 className="stack"
-                style={{ borderTop: i ? "1px solid var(--rule)" : 0, paddingTop: i ? 16 : 0 }}
+                style={{
+                  border: 0,
+                  margin: 0,
+                  padding: 0,
+                  minWidth: 0,
+                  borderTop: i ? "1px solid var(--rule)" : 0,
+                  paddingTop: i ? 16 : 0,
+                }}
               >
                 <div className="fields">
                   <div>
@@ -441,7 +453,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
                     ) : null}
                   </div>
                 ) : null}
-              </div>
+              </fieldset>
             ))}
             <button
               type="button"
