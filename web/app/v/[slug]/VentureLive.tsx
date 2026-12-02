@@ -162,222 +162,224 @@ export function VentureLive({
           </button>
         </div>
       </section>
-      {future ? (
-        <p className="note seal small">
-          A projection {blocksToWords(at - tip)} ahead, if nothing else is signed: vesting runs on,
-          terms lapse, votes close. Press <kbd>n</kbd> to come back.
-        </p>
-      ) : past ? (
-        <p className="note small">
-          The register as Bitcoin had confirmed it at block {fmt(at)}. <kbd>[</kbd> <kbd>]</kbd>{" "}
-          move a month, <kbd>{"{"}</kbd> <kbd>{"}"}</kbd> a year.
-        </p>
-      ) : pending ? (
-        <p className="note warn small">
-          {pending} entr{pending === 1 ? "y is" : "ies are"} signed but still waiting for a Bitcoin
-          anchor. They show here provisionally.
-        </p>
-      ) : null}
+      <div className="wrap stack">
+        {future ? (
+          <p className="note seal small">
+            A projection {blocksToWords(at - tip)} ahead, if nothing else is signed: vesting runs
+            on, terms lapse, votes close. Press <kbd>n</kbd> to come back.
+          </p>
+        ) : past ? (
+          <p className="note small">
+            The register as Bitcoin had confirmed it at block {fmt(at)}. <kbd>[</kbd> <kbd>]</kbd>{" "}
+            move a month, <kbd>{"{"}</kbd> <kbd>{"}"}</kbd> a year.
+          </p>
+        ) : pending ? (
+          <p className="note warn small">
+            {pending} entr{pending === 1 ? "y is" : "ies are"} signed but still waiting for a
+            Bitcoin anchor. They show here provisionally.
+          </p>
+        ) : null}
 
-      <div className="grid side">
-        <div className="stack">
-          <section className="card">
-            <div className="spread">
-              <h2>Who owns it</h2>
-              <span className="small muted num">
-                {fmt(s.totals.outstanding)} shares · {fmt(s.totals.votes)} votes
-              </span>
-            </div>
-            <div className="scroll-x">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Owner</th>
-                    <th className="r">Shares</th>
-                    <th style={{ width: "34%" }}>Vested</th>
-                    <th className="r">Votes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {s.holders.map((h) => (
-                    <tr key={h.address}>
-                      <td>
-                        {h.names[0]}
-                        {s.seats.some((x) => x.address === h.address && x.status === "seated") ? (
-                          <span className="pill" style={{ marginLeft: 6 }}>
-                            founder
-                          </span>
-                        ) : null}
-                        <div className="hash">{short(h.address, 8)}</div>
-                      </td>
-                      <td className="r num">{fmt(h.outstanding)}</td>
-                      <td>
-                        <div
-                          className="bar"
-                          title={`${fmt(h.vested)} vested of ${fmt(h.outstanding)}`}
-                        >
-                          <span
-                            className="vested"
-                            style={{ width: pctOf(h.vested, h.outstanding) }}
-                          />
-                          <span className="unvested" style={{ flex: 1 }} />
-                        </div>
-                        <span className="small muted num">
-                          {fmt(h.vested)} vested ({pctOf(h.vested, h.outstanding, 0)})
-                        </span>
-                      </td>
-                      <td className="r num">{pctOf(h.votes_bp, 10_000, 2)}</td>
+        <div className="grid side">
+          <div className="stack">
+            <section className="card">
+              <div className="spread">
+                <h2>Who owns it</h2>
+                <span className="small muted num">
+                  {fmt(s.totals.outstanding)} shares · {fmt(s.totals.votes)} votes
+                </span>
+              </div>
+              <div className="scroll-x">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Owner</th>
+                      <th className="r">Shares</th>
+                      <th style={{ width: "34%" }}>Vested</th>
+                      <th className="r">Votes</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {s.lots.some((l) => l.now.cancelled > 0 || l.now.forfeited > 0) ? (
-              <p className="small muted" style={{ marginTop: 10 }}>
-                {fmt(s.lots.reduce((n, l) => n + l.now.cancelled + l.now.forfeited, 0))} shares were
-                cancelled or forfeited under the charter.
-              </p>
-            ) : null}
-          </section>
+                  </thead>
+                  <tbody>
+                    {s.holders.map((h) => (
+                      <tr key={h.address}>
+                        <td>
+                          {h.names[0]}
+                          {s.seats.some((x) => x.address === h.address && x.status === "seated") ? (
+                            <span className="pill" style={{ marginLeft: 6 }}>
+                              founder
+                            </span>
+                          ) : null}
+                          <div className="hash">{short(h.address, 8)}</div>
+                        </td>
+                        <td className="r num">{fmt(h.outstanding)}</td>
+                        <td>
+                          <div
+                            className="bar"
+                            title={`${fmt(h.vested)} vested of ${fmt(h.outstanding)}`}
+                          >
+                            <span
+                              className="vested"
+                              style={{ width: pctOf(h.vested, h.outstanding) }}
+                            />
+                            <span className="unvested" style={{ flex: 1 }} />
+                          </div>
+                          <span className="small muted num">
+                            {fmt(h.vested)} vested ({pctOf(h.vested, h.outstanding, 0)})
+                          </span>
+                        </td>
+                        <td className="r num">{pctOf(h.votes_bp, 10_000, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {s.lots.some((l) => l.now.cancelled > 0 || l.now.forfeited > 0) ? (
+                <p className="small muted" style={{ marginTop: 10 }}>
+                  {fmt(s.lots.reduce((n, l) => n + l.now.cancelled + l.now.forfeited, 0))} shares
+                  were cancelled or forfeited under the charter.
+                </p>
+              ) : null}
+            </section>
 
-          <section className="card">
-            <div className="spread">
-              <h2>Votes</h2>
-              <Link className="btn small" href={`/v/${slug}/propose`}>
-                Propose a vote
-              </Link>
-            </div>
-            {s.proposals.length ? (
+            <section className="card">
+              <div className="spread">
+                <h2>Votes</h2>
+                <Link className="btn small" href={`/v/${slug}/propose`}>
+                  Propose a vote
+                </Link>
+              </div>
+              {s.proposals.length ? (
+                <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  {[...s.proposals].reverse().map((p) => {
+                    const t = p.tally;
+                    const cast = t.yes + t.no + t.abstain;
+                    return (
+                      <li key={p.id}>
+                        <div className="spread">
+                          <Link href={`/v/${slug}/p/${p.id}`}>
+                            <strong>{p.body.title}</strong>
+                          </Link>
+                          <span
+                            className={`pill ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : p.status === "open" ? "seal" : "warn"}`}
+                          >
+                            {p.status === "resolved"
+                              ? p.passed
+                                ? "passed"
+                                : "failed"
+                              : p.status === "open"
+                                ? "open"
+                                : "closed, unrecorded"}
+                          </span>
+                        </div>
+                        <div className="bar" style={{ margin: "6px 0" }} aria-hidden="true">
+                          <span className="yes" style={{ width: pctOf(t.yes, t.total) }} />
+                          <span className="no" style={{ width: pctOf(t.no, t.total) }} />
+                          <span className="abstain" style={{ width: pctOf(t.abstain, t.total) }} />
+                        </div>
+                        <p className="small muted" style={{ margin: 0 }}>
+                          {DECISION_NAMES[p.body.decision]} · yes {pctOf(t.yes, cast || 1)} of votes
+                          cast · turnout {pctOf(cast, t.total)} ·{" "}
+                          {p.status === "open"
+                            ? `closes ${whenBlock(p.closes, at)}`
+                            : `closed at ${fmt(p.closes)}`}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="muted small" style={{ margin: 0 }}>
+                  No votes yet. Any owner or founder can open one.
+                </p>
+              )}
+            </section>
+
+            <section className="card">
+              <div className="spread">
+                <h2>The charter</h2>
+                <span className="small muted">
+                  version {s.charter.version}
+                  {s.charters.length > 1 ? ` · amended ${String(s.charters.length - 1)}×` : ""}
+                </span>
+              </div>
+              <CharterText charter={s.charter} />
+            </section>
+          </div>
+
+          <aside className="stack">
+            <section className="card">
+              <h2>Clocks</h2>
+              <Clocks s={s} at={at} />
+            </section>
+            <section className="card">
+              <h2>Founders</h2>
               <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                {[...s.proposals].reverse().map((p) => {
-                  const t = p.tally;
-                  const cast = t.yes + t.no + t.abstain;
-                  return (
-                    <li key={p.id}>
-                      <div className="spread">
-                        <Link href={`/v/${slug}/p/${p.id}`}>
-                          <strong>{p.body.title}</strong>
-                        </Link>
-                        <span
-                          className={`pill ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : p.status === "open" ? "seal" : "warn"}`}
-                        >
-                          {p.status === "resolved"
-                            ? p.passed
-                              ? "passed"
-                              : "failed"
-                            : p.status === "open"
-                              ? "open"
-                              : "closed, unrecorded"}
-                        </span>
-                      </div>
-                      <div className="bar" style={{ margin: "6px 0" }} aria-hidden="true">
-                        <span className="yes" style={{ width: pctOf(t.yes, t.total) }} />
-                        <span className="no" style={{ width: pctOf(t.no, t.total) }} />
-                        <span className="abstain" style={{ width: pctOf(t.abstain, t.total) }} />
-                      </div>
-                      <p className="small muted" style={{ margin: 0 }}>
-                        {DECISION_NAMES[p.body.decision]} · yes {pctOf(t.yes, cast || 1)} of votes
-                        cast · turnout {pctOf(cast, t.total)} ·{" "}
-                        {p.status === "open"
-                          ? `closes ${whenBlock(p.closes, at)}`
-                          : `closed at ${fmt(p.closes)}`}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="muted small" style={{ margin: 0 }}>
-                No votes yet. Any owner or founder can open one.
-              </p>
-            )}
-          </section>
-
-          <section className="card">
-            <div className="spread">
-              <h2>The charter</h2>
-              <span className="small muted">
-                version {s.charter.version}
-                {s.charters.length > 1 ? ` · amended ${String(s.charters.length - 1)}×` : ""}
-              </span>
-            </div>
-            <CharterText charter={s.charter} />
-          </section>
-        </div>
-
-        <aside className="stack">
-          <section className="card">
-            <h2>Clocks</h2>
-            <Clocks s={s} at={at} />
-          </section>
-          <section className="card">
-            <h2>Founders</h2>
-            <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {s.seats.map((seat) => (
-                <li key={seat.address}>
-                  <div className="spread">
-                    <strong>{seat.name}</strong>
-                    <span className={`pill ${seat.status === "seated" ? "ok" : "warn"}`}>
-                      {seat.status}
-                    </span>
-                  </div>
-                  <p className="small muted" style={{ margin: 0 }}>
-                    {seat.role} ·{" "}
-                    {seat.status === "seated"
-                      ? `term ends ${whenBlock(seat.term_end, at)}`
-                      : `since block ${fmt(seat.ended_at ?? 0)}`}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="card">
-            <h2>Register</h2>
-            <ol className="timeline">
-              {s.entries
-                .filter((e) => e.status !== "orphaned")
-                .map((e) => (
-                  <li key={e.id} className={e.status === "applied" ? "done" : ""}>
-                    <div className="clock">
-                      <span className="what">
-                        {TYPE_WORDS[e.type] ?? e.type}{" "}
-                        {e.status !== "applied" ? (
-                          <span className="pill warn">{e.status}</span>
-                        ) : e.provisional ? (
-                          <span className="pill">anchoring</span>
-                        ) : null}
-                      </span>
-                      <span className="when">
-                        {e.effective ? `block ${fmt(e.effective)}` : e.reason}
-                        {" · "}
-                        <Link href={`/r/${e.id}`}>{e.id.slice(0, 10)}</Link>
+                {s.seats.map((seat) => (
+                  <li key={seat.address}>
+                    <div className="spread">
+                      <strong>{seat.name}</strong>
+                      <span className={`pill ${seat.status === "seated" ? "ok" : "warn"}`}>
+                        {seat.status}
                       </span>
                     </div>
+                    <p className="small muted" style={{ margin: 0 }}>
+                      {seat.role} ·{" "}
+                      {seat.status === "seated"
+                        ? `term ends ${whenBlock(seat.term_end, at)}`
+                        : `since block ${fmt(seat.ended_at ?? 0)}`}
+                    </p>
                   </li>
                 ))}
-            </ol>
-          </section>
-          <section className="card stack small">
-            <h2>Check it yourself</h2>
-            <p style={{ margin: 0 }}>
-              Your browser just rebuilt this page from the signed records. State root:
-            </p>
-            <p className="hash" style={{ margin: 0 }}>
-              {rootNow}
-            </p>
-            <p style={{ margin: 0 }}>
-              {rootNow === serverRoot ? (
-                <span className="pill ok">matches Cohold&apos;s</span>
-              ) : (
-                <span className="pill danger">differs from Cohold&apos;s</span>
-              )}
-            </p>
-            <p style={{ margin: 0 }}>
-              <Link href={`/verify?v=${slug}`}>Verify every signature and anchor</Link> ·{" "}
-              <a href={`/v/${slug}/bundle.json`}>Download the records</a>
-            </p>
-          </section>
-        </aside>
+              </ul>
+            </section>
+            <section className="card">
+              <h2>Register</h2>
+              <ol className="timeline">
+                {s.entries
+                  .filter((e) => e.status !== "orphaned")
+                  .map((e) => (
+                    <li key={e.id} className={e.status === "applied" ? "done" : ""}>
+                      <div className="clock">
+                        <span className="what">
+                          {TYPE_WORDS[e.type] ?? e.type}{" "}
+                          {e.status !== "applied" ? (
+                            <span className="pill warn">{e.status}</span>
+                          ) : e.provisional ? (
+                            <span className="pill">anchoring</span>
+                          ) : null}
+                        </span>
+                        <span className="when">
+                          {e.effective ? `block ${fmt(e.effective)}` : e.reason}
+                          {" · "}
+                          <Link href={`/r/${e.id}`}>{e.id.slice(0, 10)}</Link>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+            <section className="card stack small">
+              <h2>Check it yourself</h2>
+              <p style={{ margin: 0 }}>
+                Your browser just rebuilt this page from the signed records. State root:
+              </p>
+              <p className="hash" style={{ margin: 0 }}>
+                {rootNow}
+              </p>
+              <p style={{ margin: 0 }}>
+                {rootNow === serverRoot ? (
+                  <span className="pill ok">matches Cohold&apos;s</span>
+                ) : (
+                  <span className="pill danger">differs from Cohold&apos;s</span>
+                )}
+              </p>
+              <p style={{ margin: 0 }}>
+                <Link href={`/verify?v=${slug}`}>Verify every signature and anchor</Link> ·{" "}
+                <a href={`/v/${slug}/bundle.json`}>Download the records</a>
+              </p>
+            </section>
+          </aside>
+        </div>
       </div>
     </div>
   );
