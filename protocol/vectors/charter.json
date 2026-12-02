@@ -1,0 +1,2978 @@
+{
+  "cohold_vectors": 1,
+  "file": "charter",
+  "description": "Charters in plain words. For each `charter` (it parses with parseCharter), `explain` is explain(charter) and `lint` is lint(charter, context), context null meaning none. Together the cases raise every lint code. `redlines`: redline(before, after).",
+  "cases": [
+    {
+      "name": "the default charter",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": null,
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.report_every_blocks",
+          "text": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": []
+    },
+    {
+      "name": "the default charter, founders holding 80% among 5 holders",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": {
+        "founderVotes": 8000000,
+        "totalVotes": 10000000,
+        "founders": 2,
+        "holders": 5
+      },
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.report_every_blocks",
+          "text": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": [
+        {
+          "level": "danger",
+          "code": "entrenched",
+          "path": "decisions.founder_remove",
+          "text": "Founders hold 80% of the votes. Removing one needs more than two thirds yes, so owners cannot remove a founder without founders' own votes."
+        },
+        {
+          "level": "warn",
+          "code": "founders_amend",
+          "path": "decisions.amend",
+          "text": "Founders hold 80% of the votes, enough to amend this charter on their own."
+        }
+      ]
+    },
+    {
+      "name": "the default charter, founders holding 30% among 5 holders",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": {
+        "founderVotes": 3000000,
+        "totalVotes": 10000000,
+        "founders": 2,
+        "holders": 5
+      },
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.report_every_blocks",
+          "text": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": []
+    },
+    {
+      "name": "the default charter, founders are the only holders",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": {
+        "founderVotes": 8000000,
+        "totalVotes": 10000000,
+        "founders": 2,
+        "holders": 2
+      },
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.report_every_blocks",
+          "text": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": []
+    },
+    {
+      "name": "key registrar, three classes, a treasury, few protections",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "keys",
+          "addresses": [
+            "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+            "bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s"
+          ],
+          "threshold": 2
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 50000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 1
+          },
+          {
+            "id": "founder",
+            "name": "Founder",
+            "authorized": 10000000,
+            "votes_per_share": 10,
+            "sunset": {
+              "after_blocks": 262800,
+              "then_votes_per_share": 1
+            },
+            "liquidation_rank": 1
+          },
+          {
+            "id": "preferred",
+            "name": "Preferred",
+            "authorized": 20000000,
+            "votes_per_share": 0,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 157680,
+          "renewal_window_blocks": 8760,
+          "on_leave": "keep_vesting",
+          "accelerate_on_removal_without_cause_bp": 0,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 0,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6667,
+            "quorum_bp": 5000,
+            "founder_consent": true
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 2016,
+          "unvested_votes": false
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 4380,
+          "conflict_disclosure": false
+        },
+        "treasury": {
+          "spend_vote_above_sats": 5000000,
+          "signers": [
+            "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+          ],
+          "threshold": 2,
+          "report_every_blocks": 0
+        },
+        "transfers": {
+          "lockup_blocks": 0,
+          "rofr_blocks": 0,
+          "holders": "anyone"
+        },
+        "exits": {
+          "drag_along_bp": 0,
+          "tag_along": false
+        },
+        "clauses": [
+          {
+            "title": "Confidentiality",
+            "text": "Owners keep the company's non-public information private."
+          }
+        ]
+      },
+      "context": null,
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by 2 named keys, 2 of which must sign each change. They can record only changes these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 50,000,000 may exist, each with one vote. In a sale or dissolution they are paid in rank 2.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[1]",
+          "text": "Founder shares: up to 10,000,000 may exist, each with 10 votes. That ends about 5 years (262,800 blocks) after formation, when each share carries one vote. In a sale or dissolution they are paid in rank 2.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[2]",
+          "text": "Preferred shares: up to 20,000,000 may exist, each with no vote. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 157,680 blocks (about 3 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 8,760 blocks (about 2 months) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their unvested shares keep vesting on schedule.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part, and every seated founder must vote yes.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 2,016 blocks (about 2 weeks). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Only vested shares vote.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 4,380 blocks (about 1 month).",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "The treasury is a 2-of-3 multisig: no single person can move its funds.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 5,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares carry no lockup beyond what the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Anyone the law allows may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "Nobody can be forced to sell their shares in a sale.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "Owners have no right to join a sale of a controlling stake.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        },
+        {
+          "section": "clauses",
+          "path": "clauses[0]",
+          "text": "Confidentiality: Owners keep the company's non-public information private.",
+          "machine": false
+        }
+      ],
+      "lint": [
+        {
+          "level": "warn",
+          "code": "amend_weaker",
+          "path": "decisions.sale",
+          "text": "Selling or merging the company needs more than two thirds with founder consent, but the charter can be amended with more than three quarters. Anyone who can amend can lower this rule first."
+        }
+      ]
+    },
+    {
+      "name": "a founder-friendly charter",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": 1
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          },
+          {
+            "id": "b",
+            "name": "Class B",
+            "authorized": 1000000,
+            "votes_per_share": 10,
+            "sunset": null,
+            "liquidation_rank": 0
+          },
+          {
+            "id": "reserve",
+            "name": "Reserve",
+            "authorized": 0,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 315360,
+          "renewal_window_blocks": 500,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 4000,
+            "quorum_bp": 2000,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "founders"
+          },
+          "amend": {
+            "by": "founders"
+          },
+          "founder_renew": {
+            "by": "founders"
+          },
+          "founder_remove": {
+            "by": "founders"
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 0,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 100,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": false,
+          "report_every_blocks": 0,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 0,
+          "signers": [
+            "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+          ],
+          "threshold": 1,
+          "report_every_blocks": 0
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 4000,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": null,
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: any one seated founder must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[1]",
+          "text": "Class B shares: up to 1,000,000 may exist, each with 10 votes. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[2]",
+          "text": "Reserve shares: up to 0 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 315,360 blocks (about 6 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 500 blocks (about 3 days) before a term ends. To renew, every seated founder must agree. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, every seated founder must agree.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than 40% of the votes cast must be yes, at least 20% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, every seated founder must agree.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, every seated founder must agree.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 100 blocks (about 17 hours). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Owners have no right to buy into new issues before others.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders owe no regular updates.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "The treasury is a 1-of-1 multisig: no single person can move its funds.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 0 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than 40% of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": [
+        {
+          "level": "danger",
+          "code": "amend_by_founders",
+          "path": "decisions.amend",
+          "text": "The founders alone can change this charter, so every owner protection in it is at their discretion."
+        },
+        {
+          "level": "danger",
+          "code": "founders_judge_themselves",
+          "path": "decisions.founder_remove",
+          "text": "Founders decide their own removal. Owners have no way to replace them."
+        },
+        {
+          "level": "danger",
+          "code": "self_renewal",
+          "path": "decisions.founder_renew",
+          "text": "Founders renew their own terms, so the term limit does not bind them."
+        },
+        {
+          "level": "warn",
+          "code": "minority_rule",
+          "path": "decisions.general",
+          "text": "An ordinary resolution can pass with half or less of the votes cast."
+        },
+        {
+          "level": "warn",
+          "code": "no_quorum",
+          "path": "decisions.sale",
+          "text": "Selling or merging the company has no quorum: a handful of votes can decide it."
+        },
+        {
+          "level": "danger",
+          "code": "supervote_forever",
+          "path": "classes[1].sunset",
+          "text": "Class B shares carry 10 votes each with no end date. Super-voting should sunset."
+        },
+        {
+          "level": "info",
+          "code": "class_empty",
+          "path": "classes[2].authorized",
+          "text": "Reserve authorizes no shares."
+        },
+        {
+          "level": "warn",
+          "code": "long_term",
+          "path": "founders.term_blocks",
+          "text": "Founder terms run about 6 years. Long terms weaken renewal as a check."
+        },
+        {
+          "level": "warn",
+          "code": "short_window",
+          "path": "founders.renewal_window_blocks",
+          "text": "The renewal window is shorter than a week, leaving little time to vote."
+        },
+        {
+          "level": "warn",
+          "code": "short_votes",
+          "path": "voting.min_period_blocks",
+          "text": "Votes can close after about 17 hours. Owners may miss them, and a ballot needs a block to anchor it before the close."
+        },
+        {
+          "level": "warn",
+          "code": "no_reports",
+          "path": "protections.report_every_blocks",
+          "text": "Founders owe owners no regular updates."
+        },
+        {
+          "level": "info",
+          "code": "no_preemption",
+          "path": "protections.preemptive_rights",
+          "text": "Owners can be diluted by new issues without a chance to buy in first."
+        },
+        {
+          "level": "warn",
+          "code": "single_signer",
+          "path": "treasury.signers",
+          "text": "One key controls the treasury."
+        },
+        {
+          "level": "info",
+          "code": "founders_issue",
+          "path": "decisions.issue",
+          "text": "Founders can issue new shares without a holder vote. Fine before outside owners join; risky after."
+        },
+        {
+          "level": "warn",
+          "code": "weak_drag",
+          "path": "exits.drag_along_bp",
+          "text": "A minority can force everyone to sell."
+        }
+      ]
+    },
+    {
+      "name": "an amendment rule weaker than what it guards",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": 2
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          },
+          {
+            "id": "founder",
+            "name": "Founder",
+            "authorized": 5000000,
+            "votes_per_share": 10,
+            "sunset": {
+              "after_blocks": 578160,
+              "then_votes_per_share": 1
+            },
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 0,
+            "founder_consent": true
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 0,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 1000000,
+          "signers": [
+            "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+          ],
+          "threshold": 1,
+          "report_every_blocks": 0
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": null,
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: any 2 seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[1]",
+          "text": "Founder shares: up to 5,000,000 may exist, each with 10 votes. That ends about 11 years (578,160 blocks) after formation, when each share carries one vote. In a sale or dissolution they are paid first.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, and every seated founder must vote yes.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than three quarters of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "The treasury is a 1-of-3 multisig: no single person can move its funds.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 1,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "decisions.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": [
+        {
+          "level": "warn",
+          "code": "amend_weaker",
+          "path": "decisions.founder_remove",
+          "text": "Removing a founder without cause needs more than two thirds with founder consent, but the charter can be amended with more than half. Anyone who can amend can lower this rule first."
+        },
+        {
+          "level": "warn",
+          "code": "amend_weaker",
+          "path": "decisions.founder_remove_cause",
+          "text": "Removing a founder for cause needs more than three quarters, but the charter can be amended with more than half. Anyone who can amend can lower this rule first."
+        },
+        {
+          "level": "warn",
+          "code": "amend_weaker",
+          "path": "decisions.sale",
+          "text": "Selling or merging the company needs more than two thirds, but the charter can be amended with more than half. Anyone who can amend can lower this rule first."
+        },
+        {
+          "level": "warn",
+          "code": "amend_weaker",
+          "path": "decisions.dissolve",
+          "text": "Dissolving the company needs more than three quarters, but the charter can be amended with more than half. Anyone who can amend can lower this rule first."
+        },
+        {
+          "level": "danger",
+          "code": "removal_needs_consent",
+          "path": "decisions.founder_remove",
+          "text": "Removing a founder without cause needs every founder's consent, including the founder being removed."
+        },
+        {
+          "level": "warn",
+          "code": "cause_harder",
+          "path": "decisions.founder_remove_cause",
+          "text": "Removing a founder for cause is harder than removing one without cause. It is usually the other way round."
+        },
+        {
+          "level": "warn",
+          "code": "no_quorum",
+          "path": "decisions.founder_remove",
+          "text": "Removing a founder without cause has no quorum: a handful of votes can decide it."
+        },
+        {
+          "level": "warn",
+          "code": "no_quorum",
+          "path": "decisions.dissolve",
+          "text": "Dissolving the company has no quorum: a handful of votes can decide it."
+        },
+        {
+          "level": "warn",
+          "code": "supervote_long",
+          "path": "classes[1].sunset",
+          "text": "Founder's extra votes last about 11 years."
+        },
+        {
+          "level": "warn",
+          "code": "any_signer",
+          "path": "treasury.threshold",
+          "text": "Any one treasury signer can move the funds alone."
+        }
+      ]
+    }
+  ],
+  "redlines": [
+    {
+      "name": "three changes and a new clause",
+      "before": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "after": {
+        "version": 2,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 157680,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": [
+          {
+            "title": "Office",
+            "text": "The company keeps an office in Lisbon."
+          }
+        ]
+      },
+      "expect": [
+        {
+          "path": "registrar",
+          "section": "registrar",
+          "kind": "same",
+          "before": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "after": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow."
+        },
+        {
+          "path": "classes[0]",
+          "section": "classes",
+          "kind": "same",
+          "before": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "after": "Common shares: up to 100,000,000 may exist, each with one vote."
+        },
+        {
+          "path": "founders.term_blocks",
+          "section": "founders",
+          "kind": "changed",
+          "before": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "after": "A founder's seat lasts one term of 157,680 blocks (about 3 years). It is not for life."
+        },
+        {
+          "path": "founders.renewal_window_blocks",
+          "section": "founders",
+          "kind": "same",
+          "before": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "after": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term."
+        },
+        {
+          "path": "decisions.founder_remove",
+          "section": "founders",
+          "kind": "changed",
+          "before": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "after": "Owners can remove a founder without cause. For that, more than half of the votes cast must be yes, at least half of all votes must take part."
+        },
+        {
+          "path": "decisions.founder_remove_cause",
+          "section": "founders",
+          "kind": "same",
+          "before": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "founders.vested_shares_survive_removal",
+          "section": "founders",
+          "kind": "same",
+          "before": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "after": "Losing a seat never takes away shares that have already vested. Control and ownership are separate."
+        },
+        {
+          "path": "founders.on_leave",
+          "section": "founders",
+          "kind": "same",
+          "before": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "after": "When a founder's seat ends, their shares that have not vested yet are cancelled."
+        },
+        {
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "section": "founders",
+          "kind": "same",
+          "before": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "after": "A founder removed without cause vests 25% of their unvested shares at once."
+        },
+        {
+          "path": "decisions.general",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "decisions.issue",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "after": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part."
+        },
+        {
+          "path": "decisions.spend",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "decisions.amend",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "after": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part."
+        },
+        {
+          "path": "decisions.founder_appoint",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "decisions.milestone",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "decisions.sale",
+          "section": "decisions",
+          "kind": "same",
+          "before": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "after": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part."
+        },
+        {
+          "path": "decisions.dissolve",
+          "section": "exits",
+          "kind": "same",
+          "before": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "after": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata."
+        },
+        {
+          "path": "voting.min_period_blocks",
+          "section": "voting",
+          "kind": "same",
+          "before": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "after": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it."
+        },
+        {
+          "path": "voting.unvested_votes",
+          "section": "voting",
+          "kind": "same",
+          "before": "Shares vote from the day they are issued, vested or not.",
+          "after": "Shares vote from the day they are issued, vested or not."
+        },
+        {
+          "path": "voting.snapshot",
+          "section": "voting",
+          "kind": "same",
+          "before": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "after": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it."
+        },
+        {
+          "path": "protections.preemptive_rights",
+          "section": "protections",
+          "kind": "same",
+          "before": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "after": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms."
+        },
+        {
+          "path": "protections.report_every_blocks",
+          "section": "protections",
+          "kind": "same",
+          "before": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "after": "Founders must post a signed update at least every 13,140 blocks (about 3 months)."
+        },
+        {
+          "path": "protections.conflict_disclosure",
+          "section": "protections",
+          "kind": "same",
+          "before": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "after": "Anyone with a conflict of interest must disclose it before a vote it touches."
+        },
+        {
+          "path": "treasury.signers",
+          "section": "treasury",
+          "kind": "same",
+          "before": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "after": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment."
+        },
+        {
+          "path": "treasury.spend_vote_above_sats",
+          "section": "treasury",
+          "kind": "same",
+          "before": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "after": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part."
+        },
+        {
+          "path": "treasury.report_every_blocks",
+          "section": "treasury",
+          "kind": "same",
+          "before": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "after": "A treasury report is due at least every 13,140 blocks (about 3 months)."
+        },
+        {
+          "path": "transfers.lockup_blocks",
+          "section": "transfers",
+          "kind": "same",
+          "before": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "after": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires."
+        },
+        {
+          "path": "transfers.rofr_blocks",
+          "section": "transfers",
+          "kind": "same",
+          "before": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "after": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks)."
+        },
+        {
+          "path": "transfers.holders",
+          "section": "transfers",
+          "kind": "same",
+          "before": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "after": "Only holders the company has approved (for eligibility and the law) may hold shares."
+        },
+        {
+          "path": "exits.drag_along_bp",
+          "section": "exits",
+          "kind": "same",
+          "before": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "after": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms."
+        },
+        {
+          "path": "exits.tag_along",
+          "section": "exits",
+          "kind": "same",
+          "before": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "after": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms."
+        },
+        {
+          "path": "decisions.amend.note",
+          "section": "decisions",
+          "kind": "same",
+          "before": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "after": "Every change to this charter is a vote, shown as a redline before anyone signs."
+        },
+        {
+          "path": "clauses[0]",
+          "section": "clauses",
+          "kind": "added",
+          "before": null,
+          "after": "Office: The company keeps an office in Lisbon."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "cohold_vectors": 1,
+  "file": "canonical",
+  "description": "Canonical JSON. `cases`: `input` is JSON text; parse it, then canonicalize. `canonical` is the expected text, or null when canonicalJson refuses with `error` (the CanonicalError message). `input_is_canonical` says whether the input text is already canonical (isCanonicalText). `js_only`: values JSON cannot express, named by `value`; only a JavaScript caller can pass them.",
+  "cases": [
+    {
+      "name": "null",
+      "input": "null",
+      "canonical": "null",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "true",
+      "input": "true",
+      "canonical": "true",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "false",
+      "input": "false",
+      "canonical": "false",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "zero",
+      "input": "0",
+      "canonical": "0",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "negative zero",
+      "input": "-0",
+      "canonical": "0",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "an integer written with a fraction",
+      "input": "1.0",
+      "canonical": "1",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "an integer written with an exponent",
+      "input": "1e2",
+      "canonical": "100",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "a negative integer",
+      "input": "-42",
+      "canonical": "-42",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "the largest safe integer",
+      "input": "9007199254740991",
+      "canonical": "9007199254740991",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "the smallest safe integer",
+      "input": "-9007199254740991",
+      "canonical": "-9007199254740991",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "the first unsafe integer",
+      "input": "9007199254740992",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got 9007199254740992",
+      "input_is_canonical": false
+    },
+    {
+      "name": "a fraction",
+      "input": "1.5",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got 1.5",
+      "input_is_canonical": false
+    },
+    {
+      "name": "a small fraction",
+      "input": "0.1",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got 0.1",
+      "input_is_canonical": false
+    },
+    {
+      "name": "an integer too large to be safe",
+      "input": "1e21",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got 1e+21",
+      "input_is_canonical": false
+    },
+    {
+      "name": "a number that overflows to infinity",
+      "input": "1e400",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got Infinity",
+      "input_is_canonical": false
+    },
+    {
+      "name": "the empty string",
+      "input": "\"\"",
+      "canonical": "\"\"",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "escaped letters are written plainly",
+      "input": "\"\\u0041\\u0062c\"",
+      "canonical": "\"Abc\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "the short escapes",
+      "input": "\"\\b\\f\\n\\r\\t\\\"\\\\\"",
+      "canonical": "\"\\b\\f\\n\\r\\t\\\"\\\\\"",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "other control characters",
+      "input": "\"\\u0000\\u0007\\u001f\"",
+      "canonical": "\"\\u0000\\u0007\\u001f\"",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "an escaped solidus is written plainly",
+      "input": "\"\\/\"",
+      "canonical": "\"/\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "the delete character is written plainly",
+      "input": "\"\\u007f\"",
+      "canonical": "\"\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "non-ASCII is written as UTF-8",
+      "input": "\"\\u00e9t\\u00e9\"",
+      "canonical": "\"été\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "line and paragraph separators are written plainly",
+      "input": "\"\\u2028\\u2029\"",
+      "canonical": "\"  \"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "a character outside the BMP",
+      "input": "\"\\ud83d\\ude00\"",
+      "canonical": "\"😀\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "decomposed text is kept as is (parse.ts refuses it, canonical JSON does not)",
+      "input": "\"e\\u0301\"",
+      "canonical": "\"é\"",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "a lone high surrogate",
+      "input": "\"\\ud800\"",
+      "canonical": null,
+      "error": "(root): string has a lone surrogate",
+      "input_is_canonical": false
+    },
+    {
+      "name": "a lone low surrogate",
+      "input": "\"x\\udc00\"",
+      "canonical": null,
+      "error": "(root): string has a lone surrogate",
+      "input_is_canonical": false
+    },
+    {
+      "name": "the empty array",
+      "input": "[]",
+      "canonical": "[]",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "arrays keep their order",
+      "input": "[3,1,2]",
+      "canonical": "[3,1,2]",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "the empty object",
+      "input": "{}",
+      "canonical": "{}",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "keys are sorted",
+      "input": "{\"b\":1,\"a\":2}",
+      "canonical": "{\"a\":2,\"b\":1}",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "whitespace is removed",
+      "input": " { \"a\" : [ 1 , { \"c\" : null , \"b\" : true } ] } ",
+      "canonical": "{\"a\":[1,{\"b\":true,\"c\":null}]}",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "a duplicate key: the parser keeps the last",
+      "input": "{\"a\":1,\"a\":2}",
+      "canonical": "{\"a\":2}",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "keys sort by UTF-16 code units, not code points",
+      "input": "{\"\\uff21\":1,\"\\ud83d\\ude00\":2,\"\\u20ac\":3,\"\\u00e9\":4,\"a\":5,\"\":6,\"B\":7}",
+      "canonical": "{\"\":6,\"B\":7,\"a\":5,\"é\":4,\"€\":3,\"😀\":2,\"Ａ\":1}",
+      "error": null,
+      "input_is_canonical": false
+    },
+    {
+      "name": "__proto__ is an ordinary key",
+      "input": "{\"__proto__\":1}",
+      "canonical": "{\"__proto__\":1}",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "a lone surrogate in a key is accepted and escaped",
+      "input": "{\"\\ud800\":1}",
+      "canonical": "{\"\\ud800\":1}",
+      "error": null,
+      "input_is_canonical": true
+    },
+    {
+      "name": "nested values",
+      "input": "{\"z\":{\"y\":[{\"b\":2,\"a\":1}]},\"a\":[[]]}",
+      "canonical": "{\"a\":[[]],\"z\":{\"y\":[{\"a\":1,\"b\":2}]}}",
+      "error": null,
+      "input_is_canonical": false
+    }
+  ],
+  "js_only": [
+    {
+      "value": "NaN",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got NaN"
+    },
+    {
+      "value": "Infinity",
+      "canonical": null,
+      "error": "(root): only safe integers are allowed, got Infinity"
+    },
+    {
+      "value": "undefined",
+      "canonical": null,
+      "error": "(root): undefined is not JSON"
+    },
+    {
+      "value": "object with an undefined field",
+      "canonical": null,
+      "error": ".a: undefined is not JSON"
+    },
+    {
+      "value": "array with undefined",
+      "canonical": null,
+      "error": "[0]: undefined is not JSON"
+    },
+    {
+      "value": "bigint",
+      "canonical": null,
+      "error": "(root): bigint is not JSON"
+    },
+    {
+      "value": "function",
+      "canonical": null,
+      "error": "(root): function is not JSON"
+    },
+    {
+      "value": "Date",
+      "canonical": null,
+      "error": "(root): only plain objects are allowed"
+    },
+    {
+      "value": "Map",
+      "canonical": null,
+      "error": "(root): only plain objects are allowed"
+    },
+    {
+      "value": "object with a null prototype",
+      "canonical": "{\"a\":2,\"b\":1}",
+      "error": null
+    },
+    {
+      "value": "sparse array",
+      "canonical": "[1,,3]",
+      "error": null
+    }
+  ]
+}

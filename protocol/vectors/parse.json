@@ -1,0 +1,1137 @@
+{
+  "cohold_vectors": 1,
+  "file": "parse",
+  "description": "Bodies parse.ts refuses. Each case takes the body of the records.json case named `base` and changes one thing: at `path` (object keys and array indexes) it sets `value`, or deletes the field when `drop` is true. parseBody must then throw a ParseError whose `path` is `error_path` and whose message is `error`. `addresses`: what the address check accepts (mainnet P2TR, P2WPKH, P2SH, P2PKH; bech32 in lowercase only).",
+  "cases": [
+    {
+      "name": "unsupported version",
+      "base": "formation",
+      "path": [
+        "cohold"
+      ],
+      "drop": false,
+      "value": 2,
+      "error_path": "body.cohold",
+      "error": "body.cohold: unsupported version (expected 1)"
+    },
+    {
+      "name": "unknown record type",
+      "base": "formation",
+      "path": [
+        "type"
+      ],
+      "drop": false,
+      "value": "charter",
+      "error_path": "body.type",
+      "error": "body.type: unknown record type"
+    },
+    {
+      "name": "unknown field",
+      "base": "formation",
+      "path": [
+        "extra"
+      ],
+      "drop": false,
+      "value": 1,
+      "error_path": "body.extra",
+      "error": "body.extra: unknown field"
+    },
+    {
+      "name": "missing field",
+      "base": "formation",
+      "path": [
+        "entity"
+      ],
+      "drop": true,
+      "error_path": "body.entity",
+      "error": "body.entity: missing"
+    },
+    {
+      "name": "nonce in uppercase",
+      "base": "formation",
+      "path": [
+        "nonce"
+      ],
+      "drop": false,
+      "value": "00112233445566778899AABBCCDDEEFF",
+      "error_path": "body.nonce",
+      "error": "body.nonce: expected 32 lowercase hex characters"
+    },
+    {
+      "name": "nonce too short",
+      "base": "formation",
+      "path": [
+        "nonce"
+      ],
+      "drop": false,
+      "value": "abc",
+      "error_path": "body.nonce",
+      "error": "body.nonce: expected 32 lowercase hex characters"
+    },
+    {
+      "name": "empty name",
+      "base": "formation",
+      "path": [
+        "name"
+      ],
+      "drop": false,
+      "value": "",
+      "error_path": "body.name",
+      "error": "body.name: must not be empty"
+    },
+    {
+      "name": "name too long",
+      "base": "formation",
+      "path": [
+        "name"
+      ],
+      "drop": false,
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error_path": "body.name",
+      "error": "body.name: at most 80 characters"
+    },
+    {
+      "name": "name not NFC",
+      "base": "formation",
+      "path": [
+        "name"
+      ],
+      "drop": false,
+      "value": "Café",
+      "error_path": "body.name",
+      "error": "body.name: must be NFC-normalized text"
+    },
+    {
+      "name": "height above the maximum",
+      "base": "formation",
+      "path": [
+        "height"
+      ],
+      "drop": false,
+      "value": 10000001,
+      "error_path": "body.height",
+      "error": "body.height: must be between 0 and 10000000"
+    },
+    {
+      "name": "height with a fraction",
+      "base": "formation",
+      "path": [
+        "height"
+      ],
+      "drop": false,
+      "value": 900000.5,
+      "error_path": "body.height",
+      "error": "body.height: expected an integer"
+    },
+    {
+      "name": "height as a string",
+      "base": "formation",
+      "path": [
+        "height"
+      ],
+      "drop": false,
+      "value": "900000",
+      "error_path": "body.height",
+      "error": "body.height: expected an integer"
+    },
+    {
+      "name": "no founders",
+      "base": "formation",
+      "path": [
+        "founders"
+      ],
+      "drop": false,
+      "value": [],
+      "error_path": "body.founders",
+      "error": "body.founders: at least one founder"
+    },
+    {
+      "name": "two founders on one address",
+      "base": "formation",
+      "path": [
+        "founders",
+        1,
+        "address"
+      ],
+      "drop": false,
+      "value": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "error_path": "body.founders",
+      "error": "body.founders: each founder needs their own address"
+    },
+    {
+      "name": "P2WSH founder",
+      "base": "formation",
+      "path": [
+        "founders",
+        0,
+        "address"
+      ],
+      "drop": false,
+      "value": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+      "error_path": "body.founders[0].address",
+      "error": "body.founders[0].address: P2WSH addresses cannot sign"
+    },
+    {
+      "name": "testnet founder",
+      "base": "formation",
+      "path": [
+        "founders",
+        0,
+        "address"
+      ],
+      "drop": false,
+      "value": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+      "error_path": "body.founders[0].address",
+      "error": "body.founders[0].address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "uppercase bech32 founder",
+      "base": "formation",
+      "path": [
+        "founders",
+        0,
+        "address"
+      ],
+      "drop": false,
+      "value": "BC1PMFR3P9J00PFXJH0ZMGP99Y8ZFTMD3S5PMEDQHYPTWY6LM87HF5SSPKNCK9",
+      "error_path": "body.founders[0].address",
+      "error": "body.founders[0].address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "jurisdiction too short",
+      "base": "formation",
+      "path": [
+        "entity"
+      ],
+      "drop": false,
+      "value": {
+        "legal_name": "Acme Labs, Inc.",
+        "registration": "",
+        "documents": [],
+        "jurisdiction": "D",
+        "form": "c_corp"
+      },
+      "error_path": "body.entity.jurisdiction",
+      "error": "body.entity.jurisdiction: at least 2 characters"
+    },
+    {
+      "name": "unknown entity form",
+      "base": "formation",
+      "path": [
+        "entity"
+      ],
+      "drop": false,
+      "value": {
+        "legal_name": "Acme Labs, Inc.",
+        "registration": "",
+        "documents": [],
+        "jurisdiction": "US-DE",
+        "form": "corp"
+      },
+      "error_path": "body.entity.form",
+      "error": "body.entity.form: expected one of c_corp, llc, duna, dao_llc, foundation, cooperative, other"
+    },
+    {
+      "name": "document hash not hex",
+      "base": "formation",
+      "path": [
+        "entity"
+      ],
+      "drop": false,
+      "value": {
+        "legal_name": "Acme Labs, Inc.",
+        "registration": "",
+        "documents": [
+          {
+            "title": "Bylaws",
+            "sha256": "XYZ"
+          }
+        ],
+        "jurisdiction": "US-DE",
+        "form": "c_corp"
+      },
+      "error_path": "body.entity.documents[0].sha256",
+      "error": "body.entity.documents[0].sha256: expected 64 lowercase hex characters"
+    },
+    {
+      "name": "charter version 0",
+      "base": "formation",
+      "path": [
+        "charter",
+        "version"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.charter.version",
+      "error": "body.charter.version: must be between 1 and 1000000"
+    },
+    {
+      "name": "no share classes",
+      "base": "formation",
+      "path": [
+        "charter",
+        "classes"
+      ],
+      "drop": false,
+      "value": [],
+      "error_path": "body.charter.classes",
+      "error": "body.charter.classes: at least one share class"
+    },
+    {
+      "name": "class id in capitals",
+      "base": "formation",
+      "path": [
+        "charter",
+        "classes",
+        0,
+        "id"
+      ],
+      "drop": false,
+      "value": "Common",
+      "error_path": "body.charter.classes[0].id",
+      "error": "body.charter.classes[0].id: lowercase letters, digits and _ only, starting with a letter"
+    },
+    {
+      "name": "duplicate class id",
+      "base": "formation",
+      "path": [
+        "charter",
+        "classes"
+      ],
+      "drop": false,
+      "value": [
+        {
+          "id": "common",
+          "name": "Common",
+          "authorized": 100000000,
+          "votes_per_share": 1,
+          "sunset": null,
+          "liquidation_rank": 0
+        },
+        {
+          "id": "common",
+          "name": "Common",
+          "authorized": 100000000,
+          "votes_per_share": 1,
+          "sunset": null,
+          "liquidation_rank": 0
+        }
+      ],
+      "error_path": "body.charter.classes[1].id",
+      "error": "body.charter.classes[1].id: duplicate class id"
+    },
+    {
+      "name": "too many votes per share",
+      "base": "formation",
+      "path": [
+        "charter",
+        "classes",
+        0,
+        "votes_per_share"
+      ],
+      "drop": false,
+      "value": 1001,
+      "error_path": "body.charter.classes[0].votes_per_share",
+      "error": "body.charter.classes[0].votes_per_share: must be between 0 and 1000"
+    },
+    {
+      "name": "vested shares must survive removal",
+      "base": "formation",
+      "path": [
+        "charter",
+        "founders",
+        "vested_shares_survive_removal"
+      ],
+      "drop": false,
+      "value": false,
+      "error_path": "body.charter.founders.vested_shares_survive_removal",
+      "error": "body.charter.founders.vested_shares_survive_removal: must be true: a seat and its vested shares are separate"
+    },
+    {
+      "name": "term shorter than a day",
+      "base": "formation",
+      "path": [
+        "charter",
+        "founders",
+        "term_blocks"
+      ],
+      "drop": false,
+      "value": 143,
+      "error_path": "body.charter.founders.term_blocks",
+      "error": "body.charter.founders.term_blocks: must be between 144 and 10000000"
+    },
+    {
+      "name": "renewal window as long as a term",
+      "base": "formation",
+      "path": [
+        "charter",
+        "founders",
+        "renewal_window_blocks"
+      ],
+      "drop": false,
+      "value": 105120,
+      "error_path": "body.charter.founders.renewal_window_blocks",
+      "error": "body.charter.founders.renewal_window_blocks: must be shorter than a term"
+    },
+    {
+      "name": "unknown on_leave",
+      "base": "formation",
+      "path": [
+        "charter",
+        "founders",
+        "on_leave"
+      ],
+      "drop": false,
+      "value": "forfeit_all",
+      "error_path": "body.charter.founders.on_leave",
+      "error": "body.charter.founders.on_leave: expected one of cancel_unvested, keep_vesting"
+    },
+    {
+      "name": "a vote with a zero threshold",
+      "base": "formation",
+      "path": [
+        "charter",
+        "decisions",
+        "general"
+      ],
+      "drop": false,
+      "value": {
+        "by": "vote",
+        "threshold_bp": 0,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "error_path": "body.charter.decisions.general.threshold_bp",
+      "error": "body.charter.decisions.general.threshold_bp: a vote that needs no yes votes is not a vote"
+    },
+    {
+      "name": "a founders rule with vote fields",
+      "base": "formation",
+      "path": [
+        "charter",
+        "decisions",
+        "general"
+      ],
+      "drop": false,
+      "value": {
+        "by": "founders",
+        "threshold_bp": 5000
+      },
+      "error_path": "body.charter.decisions.general.threshold_bp",
+      "error": "body.charter.decisions.general.threshold_bp: unknown field"
+    },
+    {
+      "name": "quorum above 10000",
+      "base": "formation",
+      "path": [
+        "charter",
+        "decisions",
+        "general",
+        "quorum_bp"
+      ],
+      "drop": false,
+      "value": 10001,
+      "error_path": "body.charter.decisions.general.quorum_bp",
+      "error": "body.charter.decisions.general.quorum_bp: must be between 0 and 10000"
+    },
+    {
+      "name": "a decision left out",
+      "base": "formation",
+      "path": [
+        "charter",
+        "decisions",
+        "sale"
+      ],
+      "drop": true,
+      "error_path": "body.charter.decisions.sale",
+      "error": "body.charter.decisions.sale: missing"
+    },
+    {
+      "name": "a key registrar with no keys",
+      "base": "formation",
+      "path": [
+        "charter",
+        "registrar"
+      ],
+      "drop": false,
+      "value": {
+        "by": "keys",
+        "addresses": [],
+        "threshold": 1
+      },
+      "error_path": "body.charter.registrar.addresses",
+      "error": "body.charter.registrar.addresses: at least one key"
+    },
+    {
+      "name": "a key registrar threshold above its keys",
+      "base": "formation",
+      "path": [
+        "charter",
+        "registrar"
+      ],
+      "drop": false,
+      "value": {
+        "by": "keys",
+        "addresses": [
+          "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+        ],
+        "threshold": 2
+      },
+      "error_path": "body.charter.registrar.threshold",
+      "error": "body.charter.registrar.threshold: must be between 1 and 1"
+    },
+    {
+      "name": "a founders registrar threshold above 12",
+      "base": "formation",
+      "path": [
+        "charter",
+        "registrar"
+      ],
+      "drop": false,
+      "value": {
+        "by": "founders",
+        "threshold": 13
+      },
+      "error_path": "body.charter.registrar.threshold",
+      "error": "body.charter.registrar.threshold: must be between 1 and 12"
+    },
+    {
+      "name": "a founders registrar threshold that is neither a number nor \"majority\"",
+      "base": "formation",
+      "path": [
+        "charter",
+        "registrar"
+      ],
+      "drop": false,
+      "value": {
+        "by": "founders",
+        "threshold": "half"
+      },
+      "error_path": "body.charter.registrar.threshold",
+      "error": "body.charter.registrar.threshold: expected an integer"
+    },
+    {
+      "name": "a key registrar threshold of \"majority\"",
+      "base": "formation",
+      "path": [
+        "charter",
+        "registrar"
+      ],
+      "drop": false,
+      "value": {
+        "by": "keys",
+        "addresses": [
+          "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+        ],
+        "threshold": "majority"
+      },
+      "error_path": "body.charter.registrar.threshold",
+      "error": "body.charter.registrar.threshold: expected an integer"
+    },
+    {
+      "name": "a treasury threshold with no signers",
+      "base": "formation",
+      "path": [
+        "charter",
+        "treasury",
+        "threshold"
+      ],
+      "drop": false,
+      "value": 1,
+      "error_path": "body.charter.treasury.threshold",
+      "error": "body.charter.treasury.threshold: 0 when there are no signers"
+    },
+    {
+      "name": "a duplicate treasury signer",
+      "base": "formation",
+      "path": [
+        "charter",
+        "treasury",
+        "signers"
+      ],
+      "drop": false,
+      "value": [
+        "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+        "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+      ],
+      "error_path": "body.charter.treasury.signers",
+      "error": "body.charter.treasury.signers: duplicate signer"
+    },
+    {
+      "name": "a spend limit above 21 million bitcoin",
+      "base": "formation",
+      "path": [
+        "charter",
+        "treasury",
+        "spend_vote_above_sats"
+      ],
+      "drop": false,
+      "value": 2100000000000001,
+      "error_path": "body.charter.treasury.spend_vote_above_sats",
+      "error": "body.charter.treasury.spend_vote_above_sats: must be between 0 and 2100000000000000"
+    },
+    {
+      "name": "a voting period of zero",
+      "base": "formation",
+      "path": [
+        "charter",
+        "voting",
+        "min_period_blocks"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.charter.voting.min_period_blocks",
+      "error": "body.charter.voting.min_period_blocks: must be between 1 and 10000000"
+    },
+    {
+      "name": "a clause with no title",
+      "base": "formation",
+      "path": [
+        "charter",
+        "clauses"
+      ],
+      "drop": false,
+      "value": [
+        {
+          "title": "",
+          "text": "Something."
+        }
+      ],
+      "error_path": "body.charter.clauses[0].title",
+      "error": "body.charter.clauses[0].title: must not be empty"
+    },
+    {
+      "name": "an issuance of zero shares",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "shares"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.issuances[0].shares",
+      "error": "body.issuances[0].shares: must be between 1 and 1000000000000"
+    },
+    {
+      "name": "an issuance above 10^12 shares",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "shares"
+      ],
+      "drop": false,
+      "value": 1000000000001,
+      "error_path": "body.issuances[0].shares",
+      "error": "body.issuances[0].shares: must be between 1 and 1000000000000"
+    },
+    {
+      "name": "a register_ref that is not hex",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "register_ref"
+      ],
+      "drop": false,
+      "value": "abc",
+      "error_path": "body.issuances[0].register_ref",
+      "error": "body.issuances[0].register_ref: empty, or 64 lowercase hex"
+    },
+    {
+      "name": "a cliff longer than the schedule",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "vesting",
+        "cliff_blocks"
+      ],
+      "drop": false,
+      "value": 300000,
+      "error_path": "body.issuances[0].vesting.cliff_blocks",
+      "error": "body.issuances[0].vesting.cliff_blocks: the cliff cannot be longer than the whole schedule"
+    },
+    {
+      "name": "a step longer than the schedule",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "vesting",
+        "period_blocks"
+      ],
+      "drop": false,
+      "value": 300000,
+      "error_path": "body.issuances[0].vesting.period_blocks",
+      "error": "body.issuances[0].vesting.period_blocks: a step cannot be longer than the whole schedule"
+    },
+    {
+      "name": "a step of zero blocks",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "vesting",
+        "period_blocks"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.issuances[0].vesting.period_blocks",
+      "error": "body.issuances[0].vesting.period_blocks: must be between 1 and 10000000"
+    },
+    {
+      "name": "a negative vesting start",
+      "base": "formation",
+      "path": [
+        "issuances",
+        0,
+        "vesting",
+        "start"
+      ],
+      "drop": false,
+      "value": -1,
+      "error_path": "body.issuances[0].vesting.start",
+      "error": "body.issuances[0].vesting.start: must be between 0 and 10000000"
+    },
+    {
+      "name": "milestones holding more than the lot",
+      "base": "formation",
+      "path": [
+        "issuances",
+        1,
+        "vesting",
+        "milestones",
+        0,
+        "shares"
+      ],
+      "drop": false,
+      "value": 5000000,
+      "error_path": "body.issuances[1].vesting.milestones",
+      "error": "body.issuances[1].vesting.milestones: milestones hold more shares than the lot"
+    },
+    {
+      "name": "a duplicate milestone id",
+      "base": "formation",
+      "path": [
+        "issuances",
+        1,
+        "vesting",
+        "milestones"
+      ],
+      "drop": false,
+      "value": [
+        {
+          "id": "launch",
+          "title": "Public launch",
+          "shares": 1,
+          "resolver": {
+            "by": "signature",
+            "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+          },
+          "deadline": 1005120
+        },
+        {
+          "id": "launch",
+          "title": "Public launch",
+          "shares": 1,
+          "resolver": {
+            "by": "signature",
+            "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+          },
+          "deadline": 1005120
+        }
+      ],
+      "error_path": "body.issuances[1].vesting.milestones",
+      "error": "body.issuances[1].vesting.milestones: duplicate milestone id"
+    },
+    {
+      "name": "a milestone id with punctuation",
+      "base": "formation",
+      "path": [
+        "issuances",
+        1,
+        "vesting",
+        "milestones",
+        0,
+        "id"
+      ],
+      "drop": false,
+      "value": "Launch!",
+      "error_path": "body.issuances[1].vesting.milestones[0].id",
+      "error": "body.issuances[1].vesting.milestones[0].id: lowercase letters, digits, _ and - only"
+    },
+    {
+      "name": "a milestone resolver of an unknown kind",
+      "base": "formation",
+      "path": [
+        "issuances",
+        1,
+        "vesting",
+        "milestones",
+        0,
+        "resolver"
+      ],
+      "drop": false,
+      "value": {
+        "by": "oracle",
+        "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+      },
+      "error_path": "body.issuances[1].vesting.milestones[0].resolver.by",
+      "error": "body.issuances[1].vesting.milestones[0].resolver.by: expected vote or signature"
+    },
+    {
+      "name": "an issue authority that is neither founders nor a record id",
+      "base": "issue authorized by a resolution",
+      "path": [
+        "authority"
+      ],
+      "drop": false,
+      "value": "council",
+      "error_path": "body.authority",
+      "error": "body.authority: expected 64 lowercase hex characters"
+    },
+    {
+      "name": "an issue of nothing",
+      "base": "issue authorized by a resolution",
+      "path": [
+        "issuances"
+      ],
+      "drop": false,
+      "value": [],
+      "error_path": "body.issuances",
+      "error": "body.issuances: at least one issuance"
+    },
+    {
+      "name": "a prev that is not 64 hex",
+      "base": "issue authorized by a resolution",
+      "path": [
+        "prev"
+      ],
+      "drop": false,
+      "value": "000000000000000000000000000000000000000000000000000000000000000",
+      "error_path": "body.prev",
+      "error": "body.prev: expected 64 lowercase hex characters"
+    },
+    {
+      "name": "an unknown decision",
+      "base": "proposal with no action",
+      "path": [
+        "decision"
+      ],
+      "drop": false,
+      "value": "veto",
+      "error_path": "body.decision",
+      "error": "body.decision: expected one of general, spend, issue, amend, founder_renew, founder_remove, founder_remove_cause, founder_appoint, milestone, sale, dissolve"
+    },
+    {
+      "name": "an unknown action",
+      "base": "proposal with no action",
+      "path": [
+        "action"
+      ],
+      "drop": false,
+      "value": {
+        "type": "burn"
+      },
+      "error_path": "body.action.type",
+      "error": "body.action.type: unknown action"
+    },
+    {
+      "name": "a proposal with no title",
+      "base": "proposal with no action",
+      "path": [
+        "title"
+      ],
+      "drop": false,
+      "value": "",
+      "error_path": "body.title",
+      "error": "body.title: must not be empty"
+    },
+    {
+      "name": "a proposal text too long",
+      "base": "proposal with no action",
+      "path": [
+        "text"
+      ],
+      "drop": false,
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error_path": "body.text",
+      "error": "body.text: at most 20000 characters"
+    },
+    {
+      "name": "a negative close",
+      "base": "proposal with no action",
+      "path": [
+        "closes"
+      ],
+      "drop": false,
+      "value": -1,
+      "error_path": "body.closes",
+      "error": "body.closes: must be between 0 and 10000000"
+    },
+    {
+      "name": "spending zero sats",
+      "base": "proposal to spend",
+      "path": [
+        "action",
+        "sats"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.action.sats",
+      "error": "body.action.sats: must be between 1 and 2100000000000000"
+    },
+    {
+      "name": "renewing for term 0",
+      "base": "proposal to renew a founder",
+      "path": [
+        "action",
+        "term"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.action.term",
+      "error": "body.action.term: must be between 1 and 10000"
+    },
+    {
+      "name": "a milestone action with a malformed lot",
+      "base": "proposal to agree a milestone",
+      "path": [
+        "action",
+        "lot"
+      ],
+      "drop": false,
+      "value": "abc:1",
+      "error_path": "body.action.lot",
+      "error": "body.action.lot: expected <record id>:<index>"
+    },
+    {
+      "name": "an amendment with an invalid charter",
+      "base": "proposal to amend",
+      "path": [
+        "action",
+        "charter",
+        "version"
+      ],
+      "drop": false,
+      "value": 0,
+      "error_path": "body.action.charter.version",
+      "error": "body.action.charter.version: must be between 1 and 1000000"
+    },
+    {
+      "name": "resolution ballots out of order",
+      "base": "resolution",
+      "path": [
+        "ballots"
+      ],
+      "drop": false,
+      "value": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "error_path": "body.ballots",
+      "error": "body.ballots: must be sorted and unique"
+    },
+    {
+      "name": "resolution ballots repeated",
+      "base": "resolution",
+      "path": [
+        "ballots"
+      ],
+      "drop": false,
+      "value": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "error_path": "body.ballots",
+      "error": "body.ballots: must be sorted and unique"
+    },
+    {
+      "name": "an unknown basis",
+      "base": "resolution",
+      "path": [
+        "basis"
+      ],
+      "drop": false,
+      "value": "majority",
+      "error_path": "body.basis",
+      "error": "body.basis: expected one of deadline, consent"
+    },
+    {
+      "name": "a negative tally",
+      "base": "resolution",
+      "path": [
+        "tally",
+        "yes"
+      ],
+      "drop": false,
+      "value": -1,
+      "error_path": "body.tally.yes",
+      "error": "body.tally.yes: must be between 0 and 9007199254740991"
+    },
+    {
+      "name": "a tally passed as text",
+      "base": "resolution",
+      "path": [
+        "tally",
+        "passed"
+      ],
+      "drop": false,
+      "value": "yes",
+      "error_path": "body.tally.passed",
+      "error": "body.tally.passed: expected true or false"
+    },
+    {
+      "name": "a milestone lot with no index",
+      "base": "milestone",
+      "path": [
+        "lot"
+      ],
+      "drop": false,
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff:",
+      "error_path": "body.lot",
+      "error": "body.lot: expected <record id>:<index>"
+    },
+    {
+      "name": "milestone evidence too long",
+      "base": "milestone",
+      "path": [
+        "evidence"
+      ],
+      "drop": false,
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error_path": "body.evidence",
+      "error": "body.evidence: at most 2000 characters"
+    },
+    {
+      "name": "a rekey to the same address",
+      "base": "rekey",
+      "path": [
+        "to"
+      ],
+      "drop": false,
+      "value": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+      "error_path": "body.to",
+      "error": "body.to: must differ from the old address"
+    },
+    {
+      "name": "a resign for a non-address",
+      "base": "resign",
+      "path": [
+        "address"
+      ],
+      "drop": false,
+      "value": "Ben",
+      "error_path": "body.address",
+      "error": "body.address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "an unknown ballot choice",
+      "base": "ballot",
+      "path": [
+        "choice"
+      ],
+      "drop": false,
+      "value": "maybe",
+      "error_path": "body.choice",
+      "error": "body.choice: expected one of yes, no, abstain"
+    },
+    {
+      "name": "a ballot with a height",
+      "base": "ballot",
+      "path": [
+        "height"
+      ],
+      "drop": false,
+      "value": 900000,
+      "error_path": "body.height",
+      "error": "body.height: unknown field"
+    },
+    {
+      "name": "an empty update",
+      "base": "update",
+      "path": [
+        "text"
+      ],
+      "drop": false,
+      "value": "",
+      "error_path": "body.text",
+      "error": "body.text: must not be empty"
+    },
+    {
+      "name": "an update title too long",
+      "base": "update",
+      "path": [
+        "title"
+      ],
+      "drop": false,
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error_path": "body.title",
+      "error": "body.title: at most 200 characters"
+    }
+  ],
+  "addresses": [
+    {
+      "name": "P2TR",
+      "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "P2WPKH",
+      "address": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "P2PKH",
+      "address": "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "P2SH (P2SH-P2WPKH signs)",
+      "address": "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "P2WSH",
+      "address": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+      "accepted": false,
+      "error": "address: P2WSH addresses cannot sign"
+    },
+    {
+      "name": "testnet bech32",
+      "address": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+      "accepted": false,
+      "error": "address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "uppercase bech32",
+      "address": "BC1PMFR3P9J00PFXJH0ZMGP99Y8ZFTMD3S5PMEDQHYPTWY6LM87HF5SSPKNCK9",
+      "accepted": false,
+      "error": "address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "witness version 2",
+      "address": "bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs",
+      "accepted": false,
+      "error": "address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "empty",
+      "address": "",
+      "accepted": false,
+      "error": "address: not a mainnet Bitcoin address"
+    },
+    {
+      "name": "not a string",
+      "address": 42,
+      "accepted": false,
+      "error": "address: expected a Bitcoin address"
+    }
+  ]
+}

@@ -1,0 +1,778 @@
+{
+  "cohold_vectors": 1,
+  "file": "vesting",
+  "description": "vestedAt and nextVestingHeight for one lot. `facts` is the lot: shares, vesting schedule (or null), milestones resolved (id to effective height), the stop height, the acceleration in basis points and whether the stop cancels what is unvested. Each entry of `at` gives the expected outstanding, vested, unvested, cancelled and forfeited counts at `height`, and `next`, the next height the vested count changes (null: never).",
+  "cases": [
+    {
+      "name": "fully vested on issue",
+      "facts": {
+        "shares": 1000,
+        "vesting": null,
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 0,
+          "outstanding": 1000,
+          "vested": 1000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 900000,
+          "outstanding": 1000,
+          "vested": 1000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "four years, one-year cliff, monthly steps",
+      "facts": {
+        "shares": 4800000,
+        "vesting": {
+          "start": 900000,
+          "cliff_blocks": 52560,
+          "duration_blocks": 210240,
+          "period_blocks": 4380,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 899999,
+          "outstanding": 4800000,
+          "vested": 0,
+          "unvested": 4800000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 952560
+        },
+        {
+          "height": 900000,
+          "outstanding": 4800000,
+          "vested": 0,
+          "unvested": 4800000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 952560
+        },
+        {
+          "height": 952559,
+          "outstanding": 4800000,
+          "vested": 0,
+          "unvested": 4800000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 952560
+        },
+        {
+          "height": 952560,
+          "outstanding": 4800000,
+          "vested": 1200000,
+          "unvested": 3600000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 956940
+        },
+        {
+          "height": 956939,
+          "outstanding": 4800000,
+          "vested": 1200000,
+          "unvested": 3600000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 956940
+        },
+        {
+          "height": 956940,
+          "outstanding": 4800000,
+          "vested": 1300000,
+          "unvested": 3500000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 961320
+        },
+        {
+          "height": 1110239,
+          "outstanding": 4800000,
+          "vested": 4700000,
+          "unvested": 100000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1110240
+        },
+        {
+          "height": 1110240,
+          "outstanding": 4800000,
+          "vested": 4800000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 1162800,
+          "outstanding": 4800000,
+          "vested": 4800000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "a cliff that is not a whole number of steps",
+      "facts": {
+        "shares": 1000,
+        "vesting": {
+          "start": 1000,
+          "cliff_blocks": 100,
+          "duration_blocks": 300,
+          "period_blocks": 30,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 1099,
+          "outstanding": 1000,
+          "vested": 0,
+          "unvested": 1000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1100
+        },
+        {
+          "height": 1100,
+          "outstanding": 1000,
+          "vested": 300,
+          "unvested": 700,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1120
+        },
+        {
+          "height": 1119,
+          "outstanding": 1000,
+          "vested": 300,
+          "unvested": 700,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1120
+        },
+        {
+          "height": 1120,
+          "outstanding": 1000,
+          "vested": 400,
+          "unvested": 600,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1150
+        },
+        {
+          "height": 1299,
+          "outstanding": 1000,
+          "vested": 900,
+          "unvested": 100,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1300
+        },
+        {
+          "height": 1300,
+          "outstanding": 1000,
+          "vested": 1000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "a schedule of zero length vests at its start",
+      "facts": {
+        "shares": 500,
+        "vesting": {
+          "start": 2000,
+          "cliff_blocks": 0,
+          "duration_blocks": 0,
+          "period_blocks": 1,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 1999,
+          "outstanding": 500,
+          "vested": 0,
+          "unvested": 500,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 2000
+        },
+        {
+          "height": 2000,
+          "outstanding": 500,
+          "vested": 500,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "integer division rounds down",
+      "facts": {
+        "shares": 7,
+        "vesting": {
+          "start": 0,
+          "cliff_blocks": 0,
+          "duration_blocks": 3,
+          "period_blocks": 1,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 0,
+          "outstanding": 7,
+          "vested": 0,
+          "unvested": 7,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1
+        },
+        {
+          "height": 1,
+          "outstanding": 7,
+          "vested": 2,
+          "unvested": 5,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 2
+        },
+        {
+          "height": 2,
+          "outstanding": 7,
+          "vested": 4,
+          "unvested": 3,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 3
+        },
+        {
+          "height": 3,
+          "outstanding": 7,
+          "vested": 7,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "products past 2^53 need BigInt",
+      "facts": {
+        "shares": 1000000000000,
+        "vesting": {
+          "start": 0,
+          "cliff_blocks": 0,
+          "duration_blocks": 10000000,
+          "period_blocks": 1,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 1,
+          "outstanding": 1000000000000,
+          "vested": 100000,
+          "unvested": 999999900000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 2
+        },
+        {
+          "height": 9999999,
+          "outstanding": 1000000000000,
+          "vested": 999999900000,
+          "unvested": 100000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 10000000
+        },
+        {
+          "height": 10000000,
+          "outstanding": 1000000000000,
+          "vested": 1000000000000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "milestones: in time, open, forfeited, and resolved too late",
+      "facts": {
+        "shares": 1000,
+        "vesting": {
+          "start": 0,
+          "cliff_blocks": 0,
+          "duration_blocks": 100,
+          "period_blocks": 10,
+          "milestones": [
+            {
+              "id": "a",
+              "title": "a",
+              "shares": 200,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": 500
+            },
+            {
+              "id": "b",
+              "title": "b",
+              "shares": 300,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": 400
+            },
+            {
+              "id": "c",
+              "title": "c",
+              "shares": 100,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": null
+            },
+            {
+              "id": "d",
+              "title": "d",
+              "shares": 100,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": 450
+            }
+          ]
+        },
+        "resolved": {
+          "a": 300,
+          "d": 460
+        },
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 0,
+          "outstanding": 1000,
+          "vested": 0,
+          "unvested": 1000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 10
+        },
+        {
+          "height": 50,
+          "outstanding": 1000,
+          "vested": 150,
+          "unvested": 850,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 60
+        },
+        {
+          "height": 300,
+          "outstanding": 1000,
+          "vested": 500,
+          "unvested": 500,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 400,
+          "outstanding": 1000,
+          "vested": 500,
+          "unvested": 500,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 401,
+          "outstanding": 700,
+          "vested": 500,
+          "unvested": 200,
+          "cancelled": 0,
+          "forfeited": 300,
+          "next": null
+        },
+        {
+          "height": 460,
+          "outstanding": 600,
+          "vested": 500,
+          "unvested": 100,
+          "cancelled": 0,
+          "forfeited": 400,
+          "next": null
+        },
+        {
+          "height": 1000,
+          "outstanding": 600,
+          "vested": 500,
+          "unvested": 100,
+          "cancelled": 0,
+          "forfeited": 400,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "a lapse: what is unvested at the stop is cancelled",
+      "facts": {
+        "shares": 4800000,
+        "vesting": {
+          "start": 900000,
+          "cliff_blocks": 52560,
+          "duration_blocks": 210240,
+          "period_blocks": 4380,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": 980000,
+        "accelerate_bp": 0,
+        "cancel_at_stop": true
+      },
+      "at": [
+        {
+          "height": 979999,
+          "outstanding": 4800000,
+          "vested": 1800000,
+          "unvested": 3000000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 983220
+        },
+        {
+          "height": 980000,
+          "outstanding": 1800000,
+          "vested": 1800000,
+          "unvested": 0,
+          "cancelled": 3000000,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 1200000,
+          "outstanding": 1800000,
+          "vested": 1800000,
+          "unvested": 0,
+          "cancelled": 3000000,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "removal without cause: 25% of the unvested time shares vest, the rest is cancelled",
+      "facts": {
+        "shares": 4800000,
+        "vesting": {
+          "start": 900000,
+          "cliff_blocks": 52560,
+          "duration_blocks": 210240,
+          "period_blocks": 4380,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": 980000,
+        "accelerate_bp": 2500,
+        "cancel_at_stop": true
+      },
+      "at": [
+        {
+          "height": 979999,
+          "outstanding": 4800000,
+          "vested": 1800000,
+          "unvested": 3000000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 983220
+        },
+        {
+          "height": 980000,
+          "outstanding": 2550000,
+          "vested": 2550000,
+          "unvested": 0,
+          "cancelled": 2250000,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 1200000,
+          "outstanding": 2550000,
+          "vested": 2550000,
+          "unvested": 0,
+          "cancelled": 2250000,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "removal before the cliff still accelerates",
+      "facts": {
+        "shares": 4800000,
+        "vesting": {
+          "start": 900000,
+          "cliff_blocks": 52560,
+          "duration_blocks": 210240,
+          "period_blocks": 4380,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": 910000,
+        "accelerate_bp": 2500,
+        "cancel_at_stop": true
+      },
+      "at": [
+        {
+          "height": 909999,
+          "outstanding": 4800000,
+          "vested": 0,
+          "unvested": 4800000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 952560
+        },
+        {
+          "height": 910000,
+          "outstanding": 1200000,
+          "vested": 1200000,
+          "unvested": 0,
+          "cancelled": 3600000,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 960000,
+          "outstanding": 1200000,
+          "vested": 1200000,
+          "unvested": 0,
+          "cancelled": 3600000,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "keep_vesting: acceleration at the stop, then the schedule continues",
+      "facts": {
+        "shares": 4800000,
+        "vesting": {
+          "start": 900000,
+          "cliff_blocks": 52560,
+          "duration_blocks": 210240,
+          "period_blocks": 4380,
+          "milestones": []
+        },
+        "resolved": {},
+        "stop": 980000,
+        "accelerate_bp": 2500,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 980000,
+          "outstanding": 4800000,
+          "vested": 2550000,
+          "unvested": 2250000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 983220
+        },
+        {
+          "height": 1000000,
+          "outstanding": 4800000,
+          "vested": 2550000,
+          "unvested": 2250000,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 1000740
+        },
+        {
+          "height": 1110240,
+          "outstanding": 4800000,
+          "vested": 4800000,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "a milestone resolved after the stop is cancelled",
+      "facts": {
+        "shares": 1000,
+        "vesting": {
+          "start": 0,
+          "cliff_blocks": 0,
+          "duration_blocks": 100,
+          "period_blocks": 10,
+          "milestones": [
+            {
+              "id": "m",
+              "title": "m",
+              "shares": 500,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": null
+            }
+          ]
+        },
+        "resolved": {
+          "m": 70
+        },
+        "stop": 50,
+        "accelerate_bp": 0,
+        "cancel_at_stop": true
+      },
+      "at": [
+        {
+          "height": 49,
+          "outstanding": 1000,
+          "vested": 200,
+          "unvested": 800,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": 50
+        },
+        {
+          "height": 50,
+          "outstanding": 250,
+          "vested": 250,
+          "unvested": 0,
+          "cancelled": 750,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 70,
+          "outstanding": 250,
+          "vested": 250,
+          "unvested": 0,
+          "cancelled": 750,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 100,
+          "outstanding": 250,
+          "vested": 250,
+          "unvested": 0,
+          "cancelled": 750,
+          "forfeited": 0,
+          "next": null
+        }
+      ]
+    },
+    {
+      "name": "a lot that vests only by milestone",
+      "facts": {
+        "shares": 100,
+        "vesting": {
+          "start": 0,
+          "cliff_blocks": 0,
+          "duration_blocks": 0,
+          "period_blocks": 1,
+          "milestones": [
+            {
+              "id": "m",
+              "title": "m",
+              "shares": 100,
+              "resolver": {
+                "by": "vote"
+              },
+              "deadline": 10
+            }
+          ]
+        },
+        "resolved": {},
+        "stop": null,
+        "accelerate_bp": 0,
+        "cancel_at_stop": false
+      },
+      "at": [
+        {
+          "height": 5,
+          "outstanding": 100,
+          "vested": 0,
+          "unvested": 100,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 10,
+          "outstanding": 100,
+          "vested": 0,
+          "unvested": 100,
+          "cancelled": 0,
+          "forfeited": 0,
+          "next": null
+        },
+        {
+          "height": 11,
+          "outstanding": 0,
+          "vested": 0,
+          "unvested": 0,
+          "cancelled": 0,
+          "forfeited": 100,
+          "next": null
+        }
+      ]
+    }
+  ]
+}

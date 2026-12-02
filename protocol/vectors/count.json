@@ -1,0 +1,664 @@
+{
+  "cohold_vectors": 1,
+  "file": "count",
+  "description": "count(rule, weights, total, founders, ballots, basis): the tally for one proposal over ballots already chosen (one per voter). `expect` is the Tally it returns.",
+  "cases": [
+    {
+      "name": "a simple majority passes",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 3334,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 6000000,
+        "no": 3000000,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    {
+      "name": "exactly the threshold fails: it must be more than",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 5,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 5
+      },
+      "total": 10,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 5,
+        "no": 5,
+        "abstain": 0,
+        "total": 10,
+        "passed": false
+      }
+    },
+    {
+      "name": "one more than the threshold passes",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 5
+      },
+      "total": 11,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 6,
+        "no": 5,
+        "abstain": 0,
+        "total": 11,
+        "passed": true
+      }
+    },
+    {
+      "name": "exactly the quorum is enough",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 5000,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 5,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 5
+      },
+      "total": 10,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 5,
+        "no": 0,
+        "abstain": 0,
+        "total": 10,
+        "passed": true
+      }
+    },
+    {
+      "name": "one short of the quorum fails",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 5000,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 4,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 6
+      },
+      "total": 10,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 4,
+        "no": 0,
+        "abstain": 0,
+        "total": 10,
+        "passed": false
+      }
+    },
+    {
+      "name": "abstentions count toward the quorum, not the threshold",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 5000,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "abstain"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 1000000,
+        "no": 0,
+        "abstain": 3000000,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "no votes cast fails",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [],
+      "basis": "deadline",
+      "expect": {
+        "yes": 0,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "only abstentions fail: yes must be more than zero",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "abstain"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "abstain"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 0,
+        "no": 0,
+        "abstain": 9000000,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "a threshold of 10000 can never pass",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 10000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 10000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "a voter with no weight adds nothing",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 0,
+        "no": 1000000,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "consent: yes is measured against all votes",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 3334,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        }
+      ],
+      "basis": "consent",
+      "expect": {
+        "yes": 6000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    {
+      "name": "consent: a majority of votes cast is not enough",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 3334,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "yes"
+        }
+      ],
+      "basis": "consent",
+      "expect": {
+        "yes": 4000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "consent: no votes are ignored",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 3334,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        },
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "no"
+        }
+      ],
+      "basis": "consent",
+      "expect": {
+        "yes": 6000000,
+        "no": 4000000,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    {
+      "name": "founder consent: every snapshot founder must vote yes",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": true
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 6000000,
+        "no": 3000000,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "founder consent given",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": true
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 9000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    {
+      "name": "founder consent with no founders at the snapshot fails",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": true
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 9000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "by founders: every founder yes passes, whatever the weights",
+      "rule": {
+        "by": "founders"
+      },
+      "weights": {},
+      "total": 0,
+      "founders": [
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 0,
+        "no": 0,
+        "abstain": 0,
+        "total": 0,
+        "passed": true
+      }
+    },
+    {
+      "name": "by founders: one founder missing fails",
+      "rule": {
+        "by": "founders"
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "choice": "yes"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 7000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "by founders: no founders at the snapshot fails",
+      "rule": {
+        "by": "founders"
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 6000000,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 3000000,
+        "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs": 1000000
+      },
+      "total": 10000000,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        }
+      ],
+      "basis": "consent",
+      "expect": {
+        "yes": 6000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": false
+      }
+    },
+    {
+      "name": "weights near 2^53: the comparison is exact",
+      "rule": {
+        "by": "vote",
+        "threshold_bp": 5000,
+        "quorum_bp": 0,
+        "founder_consent": false
+      },
+      "weights": {
+        "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9": 4000000000000001,
+        "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg": 4000000000000000
+      },
+      "total": 8000000000000001,
+      "founders": [],
+      "ballots": [
+        {
+          "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "choice": "yes"
+        },
+        {
+          "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "choice": "no"
+        }
+      ],
+      "basis": "deadline",
+      "expect": {
+        "yes": 4000000000000001,
+        "no": 4000000000000000,
+        "abstain": 0,
+        "total": 8000000000000001,
+        "passed": true
+      }
+    }
+  ]
+}

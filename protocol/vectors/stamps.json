@@ -1,0 +1,1510 @@
+{
+  "cohold_vectors": 1,
+  "file": "stamps",
+  "description": "Signatures. Each signature is an OC Stamp v1 envelope over a record's bytes (mime application/vnd.cohold.record+json), signed with BIP-322 by the key in `keys` (test keys: never use them for anything else). P2TR signatures use 32 zero bytes of aux randomness and P2WPKH signatures are RFC 6979, so re-signing reproduces `envelope` exactly. `message` is the OC Stamp canonical message and `stamp_id` its SHA-256. `digest` = sha256(\"cohold-sig:v1\\n\" + stamp_id + \"\\n\" + canonical_sig): what an OpenTimestamps proof anchors. `encodings` are other spellings of the first signature: each verifies and has the same canonical form and digest. `refusals` fail checkSignature with `reason`.",
+  "keys": [
+    {
+      "name": "Ada",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000001",
+      "type": "p2tr",
+      "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+    },
+    {
+      "name": "Ben",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000002",
+      "type": "p2tr",
+      "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+    },
+    {
+      "name": "Cy",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000003",
+      "type": "p2tr",
+      "address": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs"
+    },
+    {
+      "name": "Dee",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000004",
+      "type": "p2tr",
+      "address": "bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj"
+    },
+    {
+      "name": "Eve",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000005",
+      "type": "p2tr",
+      "address": "bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s"
+    },
+    {
+      "name": "Fay",
+      "priv": "0000000000000000000000000000000000000000000000000000000000000006",
+      "type": "p2wpkh",
+      "address": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k"
+    }
+  ],
+  "record": {
+    "body": {
+      "cohold": 1,
+      "type": "formation",
+      "name": "Acme Labs",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "height": 900000,
+      "entity": null,
+      "founders": [
+        {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "role": "Founder"
+        },
+        {
+          "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "role": "Founder"
+        }
+      ],
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "issuances": [
+        {
+          "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "class": "common",
+          "shares": 6000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        },
+        {
+          "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "class": "common",
+          "shares": 4000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        }
+      ]
+    },
+    "text": "{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":105120,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":1,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true}},\"cohold\":1,\"entity\":null,\"founders\":[{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"role\":\"Founder\"},{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"role\":\"Founder\"}],\"height\":900000,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"register_ref\":\"\",\"shares\":6000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"register_ref\":\"\",\"shares\":4000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}}],\"name\":\"Acme Labs\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"type\":\"formation\"}\n",
+    "id": "6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572"
+  },
+  "signatures": [
+    {
+      "signer": "Ada",
+      "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "signed_at": "2026-12-01T00:00:00Z",
+      "message": "oc-stamp:v1\naddress: bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\ncontent_hash: sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572\ncontent_length: 2610\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+      "stamp_id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "canonical_sig": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+    },
+    {
+      "signer": "Ben",
+      "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+      "signed_at": "2026-12-01T00:00:00Z",
+      "message": "oc-stamp:v1\naddress: bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\ncontent_hash: sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572\ncontent_length: 2610\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+      "stamp_id": "ed4d9659051ef7a47bfba4e89068a22fbea0e26233d7982546110d954a994a2d",
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "ed4d9659051ef7a47bfba4e89068a22fbea0e26233d7982546110d954a994a2d",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "value": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0"
+        }
+      },
+      "canonical_sig": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0",
+      "digest": "924be65c6b053bc2debd604c0039a9555f65c39d0af37faccb4e4de85855b308"
+    }
+  ],
+  "p2wpkh": {
+    "record": {
+      "body": {
+        "cohold": 1,
+        "type": "ballot",
+        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "proposal": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "voter": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
+        "choice": "yes"
+      },
+      "text": "{\"choice\":\"yes\",\"cohold\":1,\"proposal\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"type\":\"ballot\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"voter\":\"bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\"}\n",
+      "id": "614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8"
+    },
+    "signer": "Fay",
+    "address": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
+    "signed_at": "2026-12-01T00:00:00Z",
+    "message": "oc-stamp:v1\naddress: bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\ncontent_hash: sha256:614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8\ncontent_length: 252\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+    "stamp_id": "322b589db50ed6b47e61a6b42ef26ee64b15ffa7367f6ff3b9c8b5c14f17ac62",
+    "envelope": {
+      "v": 1,
+      "kind": "stamp",
+      "id": "322b589db50ed6b47e61a6b42ef26ee64b15ffa7367f6ff3b9c8b5c14f17ac62",
+      "content": {
+        "hash": "sha256:614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8",
+        "length": 252,
+        "mime": "application/vnd.cohold.record+json",
+        "ref": null
+      },
+      "signer": {
+        "address": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
+        "alg": "bip322"
+      },
+      "signed_at": "2026-12-01T00:00:00Z",
+      "stake": null,
+      "ots": null,
+      "sig": {
+        "alg": "bip322",
+        "pubkey": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
+        "value": "AkcwRAIgaa9YZIXcdRrNtFDsQhbuKe6CbPcQT0LwTrbhGoZ9eSYCIAxCbskXh5UPtjGeJFvorkOJKuSk862vubMfgYMPdUCJASED//l71XVe7qQgRToUNVI104L2Ry+FaKGLLwV6FGApdVY="
+      }
+    },
+    "canonical_sig": "AkcwRAIgaa9YZIXcdRrNtFDsQhbuKe6CbPcQT0LwTrbhGoZ9eSYCIAxCbskXh5UPtjGeJFvorkOJKuSk862vubMfgYMPdUCJASED//l71XVe7qQgRToUNVI104L2Ry+FaKGLLwV6FGApdVY=",
+    "digest": "8718318cd328d51d60fca6c42d20e8641ad30ec20001574b710e81d54746add1"
+  },
+  "encodings": [
+    {
+      "name": "as signed",
+      "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+    },
+    {
+      "name": "with the BIP-322 smp prefix",
+      "value": "smpAUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+    },
+    {
+      "name": "URL-safe base64 without padding",
+      "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN_fP89TSCs0IgV",
+      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
+      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "the body changed after signing",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs!",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "reason": "E_BAD_CONTENT: content hash (sha256:1d24076b973c1c4af3159825242a112d92c7630f79e51620157f153231c5bc80) does not match envelope.content.hash (sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572)"
+    },
+    {
+      "name": "not stamped as a Cohold record",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "reason": "not stamped as a Cohold record"
+    },
+    {
+      "name": "the signer relabelled",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "reason": "E_BAD_ID: reconstructed id (73a48225d05414c70bd667579fc31f39d0c76e3a7fdc0a67d3660f95aabcdf47) does not match envelope.id (11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de)"
+    },
+    {
+      "name": "another stamp's signature",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0"
+        }
+      },
+      "reason": "E_BAD_SIG: BIP-322 signature did not verify"
+    },
+    {
+      "name": "an unknown envelope version",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 2,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01T00:00:00Z",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "reason": "E_UNSUPPORTED_VERSION: envelope version 2 not supported by this implementation"
+    },
+    {
+      "name": "signed_at not in the one allowed form",
+      "body": {
+        "cohold": 1,
+        "type": "formation",
+        "name": "Acme Labs",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "height": 900000,
+        "entity": null,
+        "founders": [
+          {
+            "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "role": "Founder"
+          },
+          {
+            "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "role": "Founder"
+          }
+        ],
+        "charter": {
+          "version": 1,
+          "registrar": {
+            "by": "founders",
+            "threshold": "majority"
+          },
+          "classes": [
+            {
+              "id": "common",
+              "name": "Common",
+              "authorized": 100000000,
+              "votes_per_share": 1,
+              "sunset": null,
+              "liquidation_rank": 0
+            }
+          ],
+          "founders": {
+            "term_blocks": 105120,
+            "renewal_window_blocks": 4032,
+            "on_leave": "cancel_unvested",
+            "accelerate_on_removal_without_cause_bp": 2500,
+            "vested_shares_survive_removal": true
+          },
+          "decisions": {
+            "general": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "spend": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "issue": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "amend": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_renew": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_remove": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "founder_remove_cause": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "founder_appoint": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "milestone": {
+              "by": "vote",
+              "threshold_bp": 5000,
+              "quorum_bp": 3334,
+              "founder_consent": false
+            },
+            "sale": {
+              "by": "vote",
+              "threshold_bp": 6666,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            },
+            "dissolve": {
+              "by": "vote",
+              "threshold_bp": 7500,
+              "quorum_bp": 5000,
+              "founder_consent": false
+            }
+          },
+          "voting": {
+            "min_period_blocks": 1008,
+            "unvested_votes": true
+          },
+          "protections": {
+            "preemptive_rights": true,
+            "report_every_blocks": 13140,
+            "conflict_disclosure": true
+          },
+          "treasury": {
+            "spend_vote_above_sats": 10000000,
+            "signers": [],
+            "threshold": 0,
+            "report_every_blocks": 13140
+          },
+          "transfers": {
+            "lockup_blocks": 52560,
+            "rofr_blocks": 2016,
+            "holders": "approved"
+          },
+          "exits": {
+            "drag_along_bp": 7500,
+            "tag_along": true
+          },
+          "clauses": []
+        },
+        "issuances": [
+          {
+            "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+            "name": "Ada",
+            "class": "common",
+            "shares": 6000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          },
+          {
+            "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+            "name": "Ben",
+            "class": "common",
+            "shares": 4000000,
+            "vesting": {
+              "start": 900000,
+              "cliff_blocks": 52560,
+              "duration_blocks": 210240,
+              "period_blocks": 4380,
+              "milestones": []
+            },
+            "register_ref": ""
+          }
+        ]
+      },
+      "envelope": {
+        "v": 1,
+        "kind": "stamp",
+        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "content": {
+          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
+          "length": 2610,
+          "mime": "application/vnd.cohold.record+json",
+          "ref": null
+        },
+        "signer": {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "alg": "bip322"
+        },
+        "signed_at": "2026-12-01 00:00:00",
+        "stake": null,
+        "ots": null,
+        "sig": {
+          "alg": "bip322",
+          "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+        }
+      },
+      "reason": "E_MALFORMED: envelope.signed_at must be YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DDTHH:MM:SS.sssZ (SPEC §0)"
+    }
+  ]
+}
