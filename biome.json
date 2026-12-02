@@ -10,7 +10,7 @@
       "web/**",
       "protocol/**",
       "verify/**",
-      
+
       "tools/**",
       "!**/node_modules",
       "!**/.next",

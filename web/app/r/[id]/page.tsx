@@ -1,0 +1,143 @@
+import { canSign, lint, missing, needsFor, type VentureState } from "@cohold/protocol";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CharterText } from "@/components/CharterText";
+import { short } from "@/components/format";
+import { RecordSummary } from "@/components/RecordSummary";
+import { getViewer } from "@/server/auth/viewer";
+import { tipHeight } from "@/server/chain";
+import { pg } from "@/server/db";
+import { getRecord, ventureView } from "@/server/register/store";
+import { findVenture } from "@/server/ventures";
+import { type MyKey, SignPanel } from "./SignPanel";
+
+export const metadata: Metadata = { title: "Review and sign" };
+
+const TITLES: Record<string, string> = {
+  formation: "Form the venture",
+  issue: "Issue shares",
+  proposal: "Open a vote",
+  resolution: "Record a vote's result",
+  ballot: "Cast a vote",
+  milestone: "Confirm a milestone",
+  rekey: "Move to a new key",
+  resign: "Resign a founder seat",
+  update: "Post an update",
+};
+
+export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f]{64}$/.test(id)) notFound();
+  const r = await getRecord(id);
+  if (!r) notFound();
+  const viewer = await getViewer();
+  const tip = await tipHeight();
+  let state: VentureState | null = null;
+  if (r.body.type !== "formation") state = (await ventureView(r.venture))?.now ?? null;
+  const venture = await findVenture(r.venture);
+  const needs = (() => {
+    try {
+      return needsFor(state, r.body);
+    } catch {
+      return null;
+    }
+  })();
+  const signed = new Set(r.stamps.map((s) => s.address));
+  const left = needs ? missing(needs, signed) : null;
+  let mine: MyKey[] = [];
+  if (viewer && needs && !r.published_at) {
+    const keys = await pg()<
+      MyKey[]
+    >`select address, kind, credential_id from cohold.keys where person_id = ${viewer.personId}`;
+    mine = keys.filter((k) => canSign(needs, signed, k.address));
+  }
+  const charter = r.body.type === "formation" ? r.body.charter : null;
+  const findings = charter ? lint(charter) : [];
+  const danger = findings.filter((f) => f.level === "danger").length;
+  const names = new Map<string, string>();
+  if (r.body.type === "formation") for (const f of r.body.founders) names.set(f.address, f.name);
+  for (const h of state?.holders ?? []) names.set(h.address, h.names[0] ?? "");
+  const label = (a: string) => names.get(a) || short(a, 8);
+
+  return (
+    <div className="wrap">
+      <p className="kicker">
+        {venture ? (
+          <Link href={`/v/${venture.slug}`}>{venture.name}</Link>
+        ) : r.body.type === "formation" ? (
+          r.body.name
+        ) : (
+          "Record"
+        )}{" "}
+        · {TITLES[r.body.type]}
+      </p>
+      <div className="grid side">
+        <div className="stack">
+          <h1>{TITLES[r.body.type]}</h1>
+          <section className="card">
+            <RecordSummary body={r.body} s={state} tip={tip} />
+          </section>
+          {charter ? (
+            <section className="card">
+              <p className="kicker">The charter you are signing</p>
+              <CharterText charter={charter} findings={findings} />
+            </section>
+          ) : null}
+        </div>
+        <aside className="stack" style={{ position: "sticky", top: 76 }}>
+          <section className="card stack">
+            <div className="spread">
+              <h2 style={{ margin: 0 }}>Signatures</h2>
+              <span className={`pill ${r.published_at ? "ok" : "seal"}`}>
+                {r.published_at ? "Complete" : "Collecting"}
+              </span>
+            </div>
+            <ul className="stack small" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {r.stamps.map((s) => (
+                <li key={s.digest} className="spread">
+                  <span>{label(s.address)}</span>
+                  <span className={`pill ${s.anchor ? "ok" : ""}`}>
+                    {s.anchor ? `anchored · ${String(s.anchor)}` : "signed · anchoring"}
+                  </span>
+                </li>
+              ))}
+              {left?.addresses.map((a) => (
+                <li key={a} className="spread">
+                  <span>{label(a)}</span>
+                  <span className="pill warn">not yet</span>
+                </li>
+              ))}
+              {left?.groups.map((g) => (
+                <li key={g.label} className="spread">
+                  <span>
+                    {g.k > 1 ? `${String(g.k)} of ` : ""}
+                    {g.label}
+                  </span>
+                  <span className="pill warn">not yet</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {r.published_at ? (
+            venture ? (
+              <p className="note ok small">
+                Every signature is in.{" "}
+                <Link href={`/v/${venture.slug}`}>See it on the venture&apos;s page</Link>.
+              </p>
+            ) : null
+          ) : viewer ? (
+            <SignPanel recordId={r.id} body={r.body} bytes={r.text} keys={mine} danger={danger} />
+          ) : (
+            <p className="card small">
+              <Link href={`/signin?next=/r/${r.id}`}>Sign in</Link> to sign this.
+            </p>
+          )}
+          <p className="small muted">
+            Record <span className="hash">{r.id}</span>
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/**
+ * cohold-verify: checks a venture without trusting Cohold.
+ *
+ *   node verify/cli.ts https://cohold.space/v/acme-labs
+ *   node verify/cli.ts ./acme-labs.cohold.json --at 940000
+ *
+ * It downloads (or reads) the venture's bundle, verifies every OC Stamp signature (BIP-322) and
+ * every OpenTimestamps proof against Bitcoin block headers, then folds the records into the cap
+ * table, founder seats and votes. Headers come from mempool.space unless --headers names another
+ * Esplora API (your own node's, ideally). Exit status 1 means something did not verify.
+ */
+import { readFile } from "node:fs/promises";
+import {
+  fold,
+  mempoolHeaderSource,
+  otsAnchorCheck,
+  stateRootOf,
+  type VentureState,
+  verifyBundle,
+} from "@cohold/protocol";
+
+const args = process.argv.slice(2);
+const flag = (name: string) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args.splice(i, 2)[1] : undefined;
+};
+const atArg = flag("--at");
+const headersUrl = flag("--headers") ?? "https://mempool.space/api";
+const source = args[0];
+if (!source) {
+  console.error(
+    "usage: cohold-verify <venture url | bundle file> [--at <height>] [--headers <esplora api>]",
+  );
+  process.exit(2);
+}
+
+async function load(src: string): Promise<unknown> {
+  if (/^https?:\/\//.test(src)) {
+    const url = src.endsWith(".json") ? src : `${src.replace(/\/+$/, "")}/bundle.json`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url} answered ${String(r.status)}`);
+    return r.json();
+  }
+  return JSON.parse(await readFile(src, "utf8"));
+}
+
+async function tip(): Promise<number> {
+  const r = await fetch(`${headersUrl}/blocks/tip/height`);
+  if (!r.ok) throw new Error("could not read the chain tip");
+  return Number(await r.text());
+}
+
+const n = (x: number) => x.toLocaleString("en-US");
+const pct = (bp: number) => `${(bp / 100).toFixed(2)}%`;
+
+function print(title: string, s: VentureState) {
+  console.log(`\n${title}`);
+  console.log(
+    `  ${s.name}: ${n(s.totals.outstanding)} shares, ${n(s.totals.votes)} votes, charter v${String(s.charter.version)}`,
+  );
+  for (const h of s.holders)
+    console.log(
+      `  ${h.address}  ${(h.names[0] ?? "").padEnd(18)} ${n(h.outstanding).padStart(14)} shares  ${n(h.vested).padStart(14)} vested  ${pct(h.votes_bp).padStart(8)} of votes`,
+    );
+  for (const seat of s.seats)
+    console.log(
+      `  seat: ${seat.name} (${seat.status}), term ${String(seat.term)} ends at ${n(seat.term_end)}`,
+    );
+  for (const p of s.proposals)
+    console.log(
+      `  vote: ${p.body.title}: ${p.status}${p.status === "resolved" ? (p.passed ? ", passed" : ", failed") : ""} (yes ${n(p.tally.yes)}, no ${n(p.tally.no)}, abstain ${n(p.tally.abstain)} of ${n(p.tally.total)})`,
+    );
+  for (const i of s.issues)
+    console.log(`  refused: ${i.type} ${i.record.slice(0, 12)}: ${i.reason}`);
+  console.log(`  state root: ${stateRootOf(s)}`);
+}
+
+try {
+  const bundle = await load(source);
+  const rep = await verifyBundle(
+    bundle,
+    otsAnchorCheck(mempoolHeaderSource({ baseUrl: headersUrl })),
+  );
+  const sigs = Object.values(rep.signatures).flat();
+  console.log(
+    `records: ${String(rep.records.length)}, signatures: ${String(sigs.length)}, anchored: ${String(sigs.filter((x) => x.anchor !== null).length)}`,
+  );
+  for (const [id, list] of Object.entries(rep.signatures))
+    for (const x of list)
+      console.log(
+        `  ${id.slice(0, 12)} ${x.address} ${x.anchor === null ? `unanchored (${x.anchorNote})` : `anchored at ${n(x.anchor)}`}`,
+      );
+  for (const p of rep.problems) console.log(`PROBLEM ${p.record ?? ""} ${p.reason}`);
+  const at = atArg ? Number(atArg) : await tip();
+  print(
+    `Confirmed by Bitcoin as of block ${n(at)}:`,
+    fold(rep.records, { at, provisional: false }),
+  );
+  print(
+    "Counting signatures still waiting for an anchor:",
+    fold(rep.records, { at, provisional: true }),
+  );
+  process.exit(rep.problems.length ? 1 : 0);
+} catch (e) {
+  console.error(`could not verify: ${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+}

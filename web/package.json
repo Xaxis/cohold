@@ -1,0 +1,40 @@
+{
+  "name": "@cohold/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "cohold.space: ventures, charters, cap tables and votes, every one of them verifiable.",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev --port 4710",
+    "build": "next build",
+    "start": "next start --port 4710",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "migrate": "node --env-file=../.env scripts/migrate.ts"
+  },
+  "dependencies": {
+    "@cohold/protocol": "workspace:*",
+    "@noble/hashes": "2.4.0",
+    "@orangecheck/bip322": "1.3.0",
+    "@orangecheck/me-client": "0.66.0",
+    "@orangecheck/stamp-core": "1.4.0",
+    "@orangecheck/stamp-ots": "0.7.0",
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@cohold/verify",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Verify a Cohold venture from its public records: every signature, every Bitcoin anchor, the cap table and the votes.",
+  "type": "module",
+  "bin": { "cohold-verify": "./cli.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@cohold/protocol": "workspace:*"
+  }
+}

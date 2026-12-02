@@ -1,0 +1,237 @@
+/**
+ * Drives Phase 1 end to end over HTTP, as two founders with keys made here:
+ * join with a key, draft a charter, invite a co-founder, lock it, both sign, open a vote, both
+ * vote, record the result. Then it re-verifies the venture's public bundle.
+ *
+ *   node scripts/smoke.ts http://localhost:4710 "Venture name"
+ *
+ * Every signature is real, so the venture it makes is a real one: name it as a demonstration.
+ */
+import { randomBytes } from "node:crypto";
+import {
+  type BallotBody,
+  fold,
+  type ProposalBody,
+  type RecordBody,
+  type ResolutionBody,
+  signRecord,
+  verifyBundle,
+} from "@cohold/protocol";
+import { addressFromPrivateKey, signMessage } from "@orangecheck/bip322";
+
+const ORIGIN = process.argv[2] ?? "http://localhost:4710";
+const NAME = process.argv[3] ?? "Smoke Test Co.";
+
+interface Actor {
+  name: string;
+  priv: string;
+  address: string;
+  cookie: string;
+}
+
+function actor(name: string): Actor {
+  const priv = randomBytes(32).toString("hex");
+  return { name, priv, address: addressFromPrivateKey(priv, "p2tr"), cookie: "" };
+}
+
+async function call(a: Actor | null, method: string, path: string, body?: unknown) {
+  const res = await fetch(`${ORIGIN}${path}`, {
+    method,
+    headers: {
+      origin: ORIGIN,
+      "sec-fetch-site": "same-origin",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...(a?.cookie ? { cookie: a.cookie } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: "manual",
+  });
+  const set = res.headers.getSetCookie?.() ?? [];
+  for (const c of set)
+    if (a && c.startsWith("__Host-cohold_session=")) a.cookie = c.split(";")[0] as string;
+  const text = await res.text();
+  let data: Record<string, unknown> = {};
+  try {
+    data = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    data = { text: text.slice(0, 200) };
+  }
+  if (!res.ok) throw new Error(`${method} ${path} → ${String(res.status)} ${JSON.stringify(data)}`);
+  return data;
+}
+
+async function join(a: Actor) {
+  const c = await call(a, "POST", "/api/auth/challenge", {});
+  await call(a, "POST", "/api/auth/key", {
+    challenge: c.id,
+    address: a.address,
+    signature: signMessage(a.address, String(c.statement), a.priv),
+    create: true,
+    kind: "device",
+    name: a.name,
+  });
+  console.log(`joined: ${a.name} ${a.address}`);
+}
+
+const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+
+async function signAndSend(a: Actor, id: string, body: RecordBody) {
+  const env = await signRecord(
+    body,
+    { address: a.address, signMessage: async (m) => signMessage(a.address, m, a.priv) },
+    now(),
+  );
+  return call(a, "POST", `/api/records/${id}/stamps`, { envelope: env });
+}
+
+async function record(a: Actor, body: RecordBody): Promise<string> {
+  const r = await call(a, "POST", "/api/records", { body });
+  return String(r.id);
+}
+
+async function bundle(slug: string) {
+  const res = await fetch(`${ORIGIN}/v/${slug}/bundle.json`);
+  return res.json();
+}
+
+const ada = actor("Ada Founder");
+const ben = actor("Ben Founder");
+await join(ada);
+await join(ben);
+
+// Ada drafts; Ben joins by invitation.
+const { id: draftId } = (await call(ada, "POST", "/api/drafts", {})) as { id: string };
+const draftPage = await fetch(`${ORIGIN}/drafts/${draftId}`, { headers: { cookie: ada.cookie } });
+if (draftPage.status !== 200) throw new Error(`draft page ${String(draftPage.status)}`);
+const { defaultCharter } = await import("@cohold/protocol");
+const charter = defaultCharter();
+const data = {
+  name: NAME,
+  tagline: "A demonstration venture: two founders, real signatures, a binding vote.",
+  entity: null,
+  founders: [
+    {
+      key: "f1",
+      name: ada.name,
+      role: "CEO",
+      email: null,
+      person_id: null,
+      address: ada.address,
+      shares: 6_000_000,
+      vesting: { cliff_blocks: 52_560, duration_blocks: 210_240, period_blocks: 4_380 },
+    },
+    {
+      key: "f2",
+      name: ben.name,
+      role: "CTO",
+      email: null,
+      person_id: null,
+      address: null,
+      shares: 4_000_000,
+      vesting: { cliff_blocks: 52_560, duration_blocks: 210_240, period_blocks: 4_380 },
+    },
+  ],
+  charter,
+};
+// The server keeps the owner's own row tied to them: fetch it back to learn Ada's person id.
+const saved = (await call(ada, "PUT", `/api/drafts/${draftId}`, { data })) as { data: typeof data };
+const inv = (await call(ada, "POST", `/api/drafts/${draftId}/invite`, {
+  founder: "f2",
+  email: "ben@example.com",
+})) as { link: string };
+const token = inv.link.split("/invite/")[1] as string;
+await call(ben, "POST", "/api/invites/accept", { token, address: ben.address });
+console.log(`draft ${draftId}: Ben accepted`);
+
+// Lock it, then each founder signs the formation.
+const { record: formationId } = (await call(ada, "POST", `/api/drafts/${draftId}/freeze`, {})) as {
+  record: string;
+};
+const fres = await fetch(`${ORIGIN}/r/${formationId}`);
+if (fres.status !== 200) throw new Error(`record page ${String(fres.status)}`);
+const formationBody = (
+  await (async () => {
+    // The bytes to sign are the record's; read them from the public record page's source of truth: the API.
+    const b = await fetch(`${ORIGIN}/api/records/${formationId}`, {
+      headers: { cookie: ada.cookie },
+    });
+    return (await b.json()) as { body: RecordBody };
+  })()
+).body;
+await signAndSend(ada, formationId, formationBody);
+const formed = (await signAndSend(ben, formationId, formationBody)) as {
+  published: boolean;
+  slug: string | null;
+};
+if (!formed.published || !formed.slug) throw new Error("formation did not publish");
+const slug = formed.slug;
+console.log(`formed: ${ORIGIN}/v/${slug}`);
+
+// A vote: a general resolution. Both vote yes; it carries by consent.
+const st1 = fold((await verifyBundle(await bundle(slug))).records, {
+  at: 10_000_000,
+  provisional: true,
+});
+const tipRes = await fetch("https://mempool.space/api/blocks/tip/height");
+const tip = Number(await tipRes.text());
+const proposal: ProposalBody = {
+  cohold: 1,
+  type: "proposal",
+  venture: formationId,
+  prev: st1.head,
+  height: tip,
+  decision: "general",
+  title: "Adopt the founders' operating plan for 2027",
+  text: "Approve the plan as circulated. No automatic effect: this records the owners' decision.",
+  action: null,
+  closes: tip + 1_008,
+};
+const pid = await record(ada, proposal);
+await signAndSend(ada, pid, proposal);
+console.log(`proposal ${pid}`);
+for (const a of [ada, ben]) {
+  const ballot: BallotBody = {
+    cohold: 1,
+    type: "ballot",
+    venture: formationId,
+    proposal: pid,
+    voter: a.address,
+    choice: "yes",
+  };
+  const bid = await record(a, ballot);
+  await signAndSend(a, bid, ballot);
+}
+const rep = await verifyBundle(await bundle(slug));
+const st2 = fold(rep.records, { at: tip + 1, provisional: true });
+const p = st2.proposals.find((x) => x.id === pid);
+if (!p) throw new Error("proposal missing from the fold");
+const counted = p.ballots.filter((b) => b.counted);
+const { count } = await import("@cohold/protocol");
+const tally = count(p.rule, p.weights, p.total, p.founders, counted, "consent");
+const resolution: ResolutionBody = {
+  cohold: 1,
+  type: "resolution",
+  venture: formationId,
+  prev: st2.head,
+  height: tip,
+  proposal: pid,
+  basis: "consent",
+  ballots: counted.map((b) => b.id).sort(),
+  tally,
+};
+const rid = await record(ben, resolution);
+await signAndSend(ben, rid, resolution);
+
+const final = await verifyBundle(await bundle(slug));
+if (final.problems.length) throw new Error(`bundle problems: ${JSON.stringify(final.problems)}`);
+const st3 = fold(final.records, { at: tip + 2, provisional: true });
+const fp = st3.proposals.find((x) => x.id === pid);
+console.log(
+  `holders: ${st3.holders.map((h) => `${h.names[0]} ${String(h.outstanding)}`).join(", ")}`,
+);
+console.log(
+  `vote: ${fp?.status} passed=${String(fp?.passed)} yes=${String(fp?.tally.yes)} of ${String(fp?.tally.total)}`,
+);
+if (!fp?.passed) throw new Error("the vote did not pass");
+console.log(`OK ${ORIGIN}/v/${slug}`);
+void saved;
