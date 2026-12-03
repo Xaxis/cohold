@@ -3,7 +3,7 @@
  * amendment harder than anything it could weaken, quarterly reports, no super-voting. Every value
  * is a starting point the founders can change in the builder, with the linter watching.
  */
-import type { Charter, DecisionRule, Vesting } from "./types.ts";
+import type { Address, Charter, DecisionRule, Vesting } from "./types.ts";
 import { BLOCKS_PER_MONTH, BLOCKS_PER_WEEK, BLOCKS_PER_YEAR } from "./vesting.ts";
 
 const vote = (threshold_bp: number, quorum_bp: number, founder_consent = false): DecisionRule => ({
@@ -15,10 +15,15 @@ const vote = (threshold_bp: number, quorum_bp: number, founder_consent = false):
 
 export const QUARTER_BLOCKS = 3 * BLOCKS_PER_MONTH;
 
-export function defaultCharter(): Charter {
+/** The grace a host witness gets by default: a week of silence before it stops counting. */
+export const WITNESS_GRACE_BLOCKS = 1008;
+
+/** `witness`: the host that will publish the venture's records, if it witnesses them (D16). */
+export function defaultCharter(witness: Address | null = null): Charter {
   return {
     version: 1,
     registrar: { by: "founders", threshold: "majority" },
+    witness: witness ? { address: witness, grace_blocks: WITNESS_GRACE_BLOCKS } : null,
     classes: [
       {
         id: "common",

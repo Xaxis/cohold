@@ -104,7 +104,9 @@ const { id: draftId } = (await call(ada, "POST", "/api/drafts", {})) as { id: st
 const draftPage = await fetch(`${ORIGIN}/drafts/${draftId}`, { headers: { cookie: ada.cookie } });
 if (draftPage.status !== 200) throw new Error(`draft page ${String(draftPage.status)}`);
 const { defaultCharter } = await import("@cohold/protocol");
-const charter = defaultCharter();
+// The host's publication witness (D16), which every charter made here names by default.
+const witness = (await (await fetch(`${ORIGIN}/api/witness`)).json()) as { address: string | null };
+const charter = defaultCharter(witness.address);
 const data = {
   name: NAME,
   tagline: "A demonstration venture: two founders, real signatures, a binding vote.",
@@ -337,6 +339,40 @@ if (process.env.SMOKE_ACT === "1") {
   }
   console.log(
     `act: update posted; ${String(moved.outstanding)} shares and the seat moved to a new key; Ben resigned`,
+  );
+}
+
+// The witness lists every published signature in a checkpoint the cron signs, and signs no second
+// checkpoint while nothing new arrives. Needs this host's CRON_SECRET (local runs).
+if (witness.address && process.env.CRON_SECRET) {
+  const cron = async () => {
+    const res = await fetch(`${ORIGIN}/api/cron/anchors`, {
+      headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+    });
+    if (res.status !== 200) throw new Error(`cron answered ${String(res.status)}`);
+    return ((await res.json()) as { checkpoints: { signed: number } }).checkpoints.signed;
+  };
+  const first = await cron();
+  if (first < 1) throw new Error("the cron signed no checkpoint for the new venture");
+  const again = await cron();
+  if (again !== 0) throw new Error(`a second cron run signed ${String(again)} more checkpoint(s)`);
+  const rep = await verifyBundle(await bundle(slug));
+  if (rep.problems.length) throw new Error(`bundle problems: ${JSON.stringify(rep.problems)}`);
+  const cps = rep.records.filter((r) => r.body.type === "checkpoint");
+  const listed = new Set(cps.flatMap((r) => (r.body as { seen: string[] }).seen));
+  const sigs = rep.records
+    .filter((r) => r.body.type !== "checkpoint")
+    .flatMap((r) => [...r.signatures.keys()].map((a) => `${r.id}:${a}`));
+  const unlisted = sigs.filter((k) => !listed.has(k));
+  if (unlisted.length) throw new Error(`the witness did not list ${unlisted.join(", ")}`);
+  const ws = fold(rep.records, {
+    at: Number(await (await fetch("https://mempool.space/api/blocks/tip/height")).text()) + 1,
+    provisional: true,
+  }).witness;
+  if (ws?.address !== witness.address || ws.checkpoints < 1)
+    throw new Error(`the fold does not count the witness: ${JSON.stringify(ws)}`);
+  console.log(
+    `witness: ${String(cps.length)} checkpoint(s) list all ${String(sigs.length)} signatures; a second run signed none`,
   );
 }
 console.log(`OK ${ORIGIN}/v/${slug}`);

@@ -50,6 +50,8 @@ export function newDraft(owner: {
   person_id: string;
   name: string;
   address: string | null;
+  /** The host's publication witness, which the charter names by default (D16). */
+  witness: string | null;
 }): DraftData {
   return {
     name: "",
@@ -67,7 +69,7 @@ export function newDraft(owner: {
         vesting: { ...STANDARD_VESTING },
       },
     ],
-    charter: defaultCharter(),
+    charter: defaultCharter(owner.witness),
   };
 }
 

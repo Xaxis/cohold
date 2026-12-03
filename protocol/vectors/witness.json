@@ -1,0 +1,2442 @@
+{
+  "cohold_vectors": 1,
+  "file": "witness",
+  "description": "The publication witness (DECISIONS D16, REGISTER.md section 15): a signature counts from the later of its anchor and the first checkpoint on the witness's chain that lists it. `bodies` maps record id to record body, shared by the cases. Each case lists its records in order, by id, each with its verified signatures given directly as [address, anchor height or null] pairs (what verifyBundle hands the fold), and one or more folds. A fold either throws FoldError with `error`, or yields the state root `root` and `state`: the register entries, issues, holders, lots, seats and proposals (with ballots). Each state also has `witness`: the chain as the fold counts it.",
+  "bodies": {
+    "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735": {
+      "cohold": 1,
+      "type": "formation",
+      "name": "Acme Labs",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "height": 900000,
+      "entity": null,
+      "founders": [
+        {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "role": "Founder"
+        },
+        {
+          "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "role": "Founder"
+        }
+      ],
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "witness": null,
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "issuances": [
+        {
+          "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "class": "common",
+          "shares": 6000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        },
+        {
+          "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "class": "common",
+          "shares": 4000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        }
+      ]
+    },
+    "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6": {
+      "cohold": 1,
+      "type": "proposal",
+      "venture": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+      "prev": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+      "height": 900010,
+      "decision": "general",
+      "title": "Adopt the roadmap",
+      "text": "",
+      "action": null,
+      "closes": 901018
+    },
+    "3fd72a1b7cd938b2c57ca7ee266975b01a0a05f639930df0aab98c7955b42e0f": {
+      "cohold": 1,
+      "type": "ballot",
+      "venture": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+      "proposal": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+      "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "choice": "yes"
+    },
+    "36fed9d07f1bad0f4b4ac31755c48568baac640700bd4996b39cc561cb4384d4": {
+      "cohold": 1,
+      "type": "resolution",
+      "venture": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+      "prev": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+      "height": 901019,
+      "proposal": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+      "basis": "deadline",
+      "ballots": [
+        "3fd72a1b7cd938b2c57ca7ee266975b01a0a05f639930df0aab98c7955b42e0f"
+      ],
+      "tally": {
+        "yes": 6000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    "c480bbbb5656f0bbeb41525e13aeb1f3773c99e559093e7251240d85de137041": {
+      "cohold": 1,
+      "type": "ballot",
+      "venture": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+      "proposal": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+      "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+      "choice": "no"
+    },
+    "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507": {
+      "cohold": 1,
+      "type": "formation",
+      "name": "Acme Labs",
+      "nonce": "00112233445566778899aabbccddeeff",
+      "height": 900000,
+      "entity": null,
+      "founders": [
+        {
+          "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "role": "Founder"
+        },
+        {
+          "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "role": "Founder"
+        }
+      ],
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "witness": {
+          "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+          "grace_blocks": 1008
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "issuances": [
+        {
+          "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+          "name": "Ada",
+          "class": "common",
+          "shares": 6000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        },
+        {
+          "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "name": "Ben",
+          "class": "common",
+          "shares": 4000000,
+          "vesting": {
+            "start": 900000,
+            "cliff_blocks": 52560,
+            "duration_blocks": 210240,
+            "period_blocks": 4380,
+            "milestones": []
+          },
+          "register_ref": ""
+        }
+      ]
+    },
+    "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3": {
+      "cohold": 1,
+      "type": "proposal",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "height": 900010,
+      "decision": "general",
+      "title": "Adopt the roadmap",
+      "text": "",
+      "action": null,
+      "closes": 901018
+    },
+    "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37": {
+      "cohold": 1,
+      "type": "ballot",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "proposal": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+      "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+      "choice": "yes"
+    },
+    "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca": {
+      "cohold": 1,
+      "type": "resolution",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+      "height": 901019,
+      "proposal": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+      "basis": "deadline",
+      "ballots": [
+        "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37"
+      ],
+      "tally": {
+        "yes": 6000000,
+        "no": 0,
+        "abstain": 0,
+        "total": 10000000,
+        "passed": true
+      }
+    },
+    "4194e985a34726deaab52517744ee581156d9b6f67ad01b1cabdf92a75219ee1": {
+      "cohold": 1,
+      "type": "ballot",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "proposal": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+      "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+      "choice": "no"
+    },
+    "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": null,
+      "height": 900002,
+      "seen": [
+        "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+        "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+      "height": 900011,
+      "seen": [
+        "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "931605d2ff1c2482d8b3df018fa5941ca28dce93c835f01362ed519c9fe10d87": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+      "height": 900021,
+      "seen": [
+        "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "19a7adf3aedfec46dce429be06c53b2aa84a5a76a5a12d5e5146c84caa0142e4": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "931605d2ff1c2482d8b3df018fa5941ca28dce93c835f01362ed519c9fe10d87",
+      "height": 901020,
+      "seen": [
+        "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "990614f5aeec66720cd80945c3868b8275d95de197a389851b9bbc59d4319acc": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "19a7adf3aedfec46dce429be06c53b2aa84a5a76a5a12d5e5146c84caa0142e4",
+      "height": 901068,
+      "seen": [
+        "4194e985a34726deaab52517744ee581156d9b6f67ad01b1cabdf92a75219ee1:bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ]
+    },
+    "ebcfedfb477906123cb3046ae1c9d0a5ae558305ee03d44942bd24962c80ae87": {
+      "cohold": 1,
+      "type": "proposal",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "height": 900005,
+      "decision": "general",
+      "title": "A rival plan",
+      "text": "",
+      "action": null,
+      "closes": 901013
+    },
+    "b19412ce3dc7e8d67ac0428d20b38b6bbd6bf4fc1cbe875bf3d6a255f81f8c4b": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+      "height": 900300,
+      "seen": [
+        "ebcfedfb477906123cb3046ae1c9d0a5ae558305ee03d44942bd24962c80ae87:bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+      ]
+    },
+    "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e": {
+      "cohold": 1,
+      "type": "proposal",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "height": 900500,
+      "decision": "general",
+      "title": "Adopt the roadmap",
+      "text": "",
+      "action": null,
+      "closes": 901508
+    },
+    "4aa5c82b252e5ec6cdd1984f09e73eec5c9c6eff51ef8be8d8411847a249b363": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+      "height": 901200,
+      "seen": [
+        "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "eb743ba71c8130926a7a0dde900544524744a4a30056845a7baab4ebb2886dbc": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+      "height": 900020,
+      "seen": []
+    },
+    "3c6505d37cc444761e6008d7f3d9b59c543cbdbbd20d80c75ca520f6e7934373": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+      "height": 900030,
+      "seen": [
+        "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "5448bfe6e3b9f791d4f52c115e928c55c06fbf096edad155902d840c5356456b": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+      "height": 900025,
+      "seen": [
+        "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+      ]
+    },
+    "3ddaf70a3cdadee2a53c99c91dbed2b9b26405fd6f5fc4810c9e09907a56ecf3": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+      "height": 900060,
+      "seen": []
+    },
+    "ff18590f633c1a785928e66200af7094914b3be1ae918ac68d093b716e50352d": {
+      "cohold": 1,
+      "type": "checkpoint",
+      "venture": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+      "prev": "3ddaf70a3cdadee2a53c99c91dbed2b9b26405fd6f5fc4810c9e09907a56ecf3",
+      "height": 900090,
+      "seen": []
+    }
+  },
+  "cases": [
+    {
+      "name": "no witness: a ballot anchored before the close but revealed after the resolution undoes it",
+      "records": [
+        {
+          "id": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900010
+            ]
+          ]
+        },
+        {
+          "id": "3fd72a1b7cd938b2c57ca7ee266975b01a0a05f639930df0aab98c7955b42e0f",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900020
+            ]
+          ]
+        },
+        {
+          "id": "36fed9d07f1bad0f4b4ac31755c48568baac640700bd4996b39cc561cb4384d4",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              901019
+            ]
+          ]
+        },
+        {
+          "id": "c480bbbb5656f0bbeb41525e13aeb1f3773c99e559093e7251240d85de137041",
+          "signatures": [
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900030
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 901118,
+          "provisional": false,
+          "error": null,
+          "root": "e344b9db7bb561ca38f806c8369259330c98e9bd6fb2ee99b8dbdf92d1706019",
+          "state": {
+            "head": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+            "entries": [
+              {
+                "id": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+                "type": "formation",
+                "effective": 900001,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+                "type": "proposal",
+                "effective": 900010,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "36fed9d07f1bad0f4b4ac31755c48568baac640700bd4996b39cc561cb4384d4",
+                "type": "resolution",
+                "effective": null,
+                "provisional": false,
+                "status": "rejected",
+                "reason": "it leaves out 1 valid ballot(s), e.g. c480bbbb5656f0bbeb41525e13aeb1f3773c99e559093e7251240d85de137041",
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [
+              {
+                "record": "36fed9d07f1bad0f4b4ac31755c48568baac640700bd4996b39cc561cb4384d4",
+                "type": "resolution",
+                "reason": "it leaves out 1 valid ballot(s), e.g. c480bbbb5656f0bbeb41525e13aeb1f3773c99e559093e7251240d85de137041"
+              }
+            ],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "5d661727f549b8917a883f7297415041c3d8d23937e1c54885582106428888a6",
+                "status": "closed",
+                "opened": 900010,
+                "closes": 901018,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 6000000,
+                  "no": 4000000,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": true
+                },
+                "ballots": [
+                  {
+                    "id": "c480bbbb5656f0bbeb41525e13aeb1f3773c99e559093e7251240d85de137041",
+                    "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                    "choice": "no",
+                    "weight": 4000000,
+                    "anchored": 900030,
+                    "counted": true,
+                    "note": null
+                  },
+                  {
+                    "id": "3fd72a1b7cd938b2c57ca7ee266975b01a0a05f639930df0aab98c7955b42e0f",
+                    "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                    "choice": "yes",
+                    "weight": 6000000,
+                    "anchored": 900020,
+                    "counted": true,
+                    "note": null
+                  }
+                ]
+              }
+            ],
+            "updates": [],
+            "witness": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "witness: the same ballot counts from the checkpoint that first lists it, after the close, so the resolution stands",
+      "records": [
+        {
+          "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900010
+            ]
+          ]
+        },
+        {
+          "id": "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900020
+            ]
+          ]
+        },
+        {
+          "id": "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              901019
+            ]
+          ]
+        },
+        {
+          "id": "4194e985a34726deaab52517744ee581156d9b6f67ad01b1cabdf92a75219ee1",
+          "signatures": [
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900030
+            ]
+          ]
+        },
+        {
+          "id": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900002
+            ]
+          ]
+        },
+        {
+          "id": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900011
+            ]
+          ]
+        },
+        {
+          "id": "931605d2ff1c2482d8b3df018fa5941ca28dce93c835f01362ed519c9fe10d87",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900021
+            ]
+          ]
+        },
+        {
+          "id": "19a7adf3aedfec46dce429be06c53b2aa84a5a76a5a12d5e5146c84caa0142e4",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              901020
+            ]
+          ]
+        },
+        {
+          "id": "990614f5aeec66720cd80945c3868b8275d95de197a389851b9bbc59d4319acc",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              901068
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900015,
+          "provisional": false,
+          "error": null,
+          "root": "541b83da3cd0f66f884491a7931d026a11bf8a3d2be6d88be8c16a1c01531aa2",
+          "state": {
+            "head": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": 900011,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca",
+                "type": "resolution",
+                "effective": 901019,
+                "provisional": false,
+                "status": "later",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "status": "open",
+                "opened": 900011,
+                "closes": 901019,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": [
+                  {
+                    "id": "4194e985a34726deaab52517744ee581156d9b6f67ad01b1cabdf92a75219ee1",
+                    "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                    "choice": "no",
+                    "weight": 4000000,
+                    "anchored": null,
+                    "counted": false,
+                    "note": "waiting for its Bitcoin anchor"
+                  },
+                  {
+                    "id": "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37",
+                    "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                    "choice": "yes",
+                    "weight": 6000000,
+                    "anchored": null,
+                    "counted": false,
+                    "note": "waiting for its Bitcoin anchor"
+                  }
+                ]
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 2,
+              "last": 900011,
+              "silent_from": null,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        },
+        {
+          "at": 901118,
+          "provisional": false,
+          "error": null,
+          "root": "74aa5bbaf17b61be30a7d76fb222a68e35f08f4328d618252c36195d7649f492",
+          "state": {
+            "head": "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": 900011,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "ab448072206f0adb63cb7fb0936a2447d74df1152f33b7c6090c5a35f3f86eca",
+                "type": "resolution",
+                "effective": 901020,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "status": "resolved",
+                "opened": 900011,
+                "closes": 901019,
+                "passed": true,
+                "enacted": false,
+                "tally": {
+                  "yes": 6000000,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": true
+                },
+                "ballots": [
+                  {
+                    "id": "4194e985a34726deaab52517744ee581156d9b6f67ad01b1cabdf92a75219ee1",
+                    "voter": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                    "choice": "no",
+                    "weight": 4000000,
+                    "anchored": 901068,
+                    "counted": false,
+                    "note": "anchored after the vote closed"
+                  },
+                  {
+                    "id": "639f254aead81bb7b110b56aea66dac1377426e5be6265e1f457e9358e205f37",
+                    "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                    "choice": "yes",
+                    "weight": 6000000,
+                    "anchored": 900021,
+                    "counted": true,
+                    "note": null
+                  }
+                ]
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 5,
+              "last": 901068,
+              "silent_from": null,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "witness: an entry anchored first but published later does not take the slot",
+      "records": [
+        {
+          "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900010
+            ]
+          ]
+        },
+        {
+          "id": "ebcfedfb477906123cb3046ae1c9d0a5ae558305ee03d44942bd24962c80ae87",
+          "signatures": [
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900005
+            ]
+          ]
+        },
+        {
+          "id": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900002
+            ]
+          ]
+        },
+        {
+          "id": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900011
+            ]
+          ]
+        },
+        {
+          "id": "b19412ce3dc7e8d67ac0428d20b38b6bbd6bf4fc1cbe875bf3d6a255f81f8c4b",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900300
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900400,
+          "provisional": false,
+          "error": null,
+          "root": "0004cd3bfd430ec302260a862e6510ec85da91642243580308914d955c46b1d0",
+          "state": {
+            "head": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": 900011,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "ebcfedfb477906123cb3046ae1c9d0a5ae558305ee03d44942bd24962c80ae87",
+                "type": "proposal",
+                "effective": null,
+                "provisional": false,
+                "status": "orphaned",
+                "reason": "another entry took this place in the register first",
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
+                ]
+              }
+            ],
+            "issues": [
+              {
+                "record": "ebcfedfb477906123cb3046ae1c9d0a5ae558305ee03d44942bd24962c80ae87",
+                "type": "proposal",
+                "reason": "another entry took this place in the register first"
+              }
+            ],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "status": "open",
+                "opened": 900011,
+                "closes": 901019,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": []
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 3,
+              "last": 900300,
+              "silent_from": null,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "witness silent past its grace: signatures it never listed count from their anchors, never before the silence ran out, and its later checkpoints do not count",
+      "records": [
+        {
+          "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900500
+            ]
+          ]
+        },
+        {
+          "id": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900002
+            ]
+          ]
+        },
+        {
+          "id": "4aa5c82b252e5ec6cdd1984f09e73eec5c9c6eff51ef8be8d8411847a249b363",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              901200
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900900,
+          "provisional": false,
+          "error": null,
+          "root": "bb87dd948efb48c292ee4826d972aee363053bb74f68f38b953fa0558a50d869",
+          "state": {
+            "head": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "type": "proposal",
+                "effective": null,
+                "provisional": false,
+                "status": "pending",
+                "reason": "waiting for a Bitcoin anchor",
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 1,
+              "last": 900002,
+              "silent_from": null,
+              "waiting": 1,
+              "unpublished": 0
+            }
+          }
+        },
+        {
+          "at": 901100,
+          "provisional": false,
+          "error": null,
+          "root": "5fe6259a02a8318f512475f2b715c28aa8435b9552839f22102be2e497358095",
+          "state": {
+            "head": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "type": "proposal",
+                "effective": 901010,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "status": "open",
+                "opened": 901010,
+                "closes": 902018,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": []
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 1,
+              "last": 900002,
+              "silent_from": 901010,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        },
+        {
+          "at": 901300,
+          "provisional": false,
+          "error": null,
+          "root": "4664887b28680e438deb1920a6ad748d963bf76fed318a8283330c8547160d6a",
+          "state": {
+            "head": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "type": "proposal",
+                "effective": 901010,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "status": "open",
+                "opened": 901010,
+                "closes": 902018,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": []
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 1,
+              "last": 900002,
+              "silent_from": 901010,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        },
+        {
+          "at": 950000,
+          "provisional": true,
+          "error": null,
+          "root": "4f16d318335c53722149c2e0f0f01c853f7efbdf2969aa036a5bef21852ea283",
+          "state": {
+            "head": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "type": "proposal",
+                "effective": 901010,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "073521513ade03ab47c743a333898476f4ac2f63b6dd2afc06f619fffbfb9d8e",
+                "status": "closed",
+                "opened": 901010,
+                "closes": 902018,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": []
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 1,
+              "last": 900002,
+              "silent_from": 901010,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "witness equivocates: the earliest of two checkpoints after the same one counts, the other is proof; a checkpoint by anyone else has no effect",
+      "records": [
+        {
+          "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900010
+            ]
+          ]
+        },
+        {
+          "id": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900002
+            ]
+          ]
+        },
+        {
+          "id": "eb743ba71c8130926a7a0dde900544524744a4a30056845a7baab4ebb2886dbc",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900020
+            ]
+          ]
+        },
+        {
+          "id": "3c6505d37cc444761e6008d7f3d9b59c543cbdbbd20d80c75ca520f6e7934373",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900030
+            ]
+          ]
+        },
+        {
+          "id": "5448bfe6e3b9f791d4f52c115e928c55c06fbf096edad155902d840c5356456b",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900025
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900100,
+          "provisional": false,
+          "error": null,
+          "root": "f52ac50394d093367abddc6bb66059e83231fd8a82b7680c2488a96f19a8d3f7",
+          "state": {
+            "head": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": null,
+                "provisional": false,
+                "status": "pending",
+                "reason": "waiting for a Bitcoin anchor",
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [
+              {
+                "record": "5448bfe6e3b9f791d4f52c115e928c55c06fbf096edad155902d840c5356456b",
+                "type": "checkpoint",
+                "reason": "not signed by the venture's witness"
+              },
+              {
+                "record": "3c6505d37cc444761e6008d7f3d9b59c543cbdbbd20d80c75ca520f6e7934373",
+                "type": "checkpoint",
+                "reason": "the witness signed another checkpoint after the same one, which proves it equivocated; the earliest counts"
+              }
+            ],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 2,
+              "last": 900020,
+              "silent_from": null,
+              "waiting": 1,
+              "unpublished": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a checkpoint whose proof never completes counts from its next anchored descendant; one anchored below its declared height counts from its anchor",
+      "records": [
+        {
+          "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900001
+            ],
+            [
+              "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+              900001
+            ]
+          ]
+        },
+        {
+          "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+          "signatures": [
+            [
+              "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+              900010
+            ]
+          ]
+        },
+        {
+          "id": "5f5902a2716885d56cc8c209a3b81a7f7065121adb6d7b6bbe4f16c33f54d3f3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900002
+            ]
+          ]
+        },
+        {
+          "id": "ec17a23f2a211bd32f3ce5e41fb9c45b889ea652c2a0440fb5ecab27a218f977",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              null
+            ]
+          ]
+        },
+        {
+          "id": "3ddaf70a3cdadee2a53c99c91dbed2b9b26405fd6f5fc4810c9e09907a56ecf3",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900060
+            ]
+          ]
+        },
+        {
+          "id": "ff18590f633c1a785928e66200af7094914b3be1ae918ac68d093b716e50352d",
+          "signatures": [
+            [
+              "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              900080
+            ]
+          ]
+        }
+      ],
+      "folds": [
+        {
+          "at": 900050,
+          "provisional": false,
+          "error": null,
+          "root": "3025bfaed4f0a4b3a618c7cc35d17f2f077c25c2bcf25dd3e6b665b6cc0be543",
+          "state": {
+            "head": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": null,
+                "provisional": false,
+                "status": "pending",
+                "reason": "waiting for a Bitcoin anchor",
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 1,
+              "last": 900002,
+              "silent_from": null,
+              "waiting": 1,
+              "unpublished": 0
+            }
+          }
+        },
+        {
+          "at": 900100,
+          "provisional": false,
+          "error": null,
+          "root": "a35b9a524575305f8e210f2a641a309e4f13b8e974cb2443e8905be30082c3a7",
+          "state": {
+            "head": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+            "entries": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507",
+                "type": "formation",
+                "effective": 900002,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              },
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "type": "proposal",
+                "effective": 900060,
+                "provisional": false,
+                "status": "applied",
+                "reason": null,
+                "signers": [
+                  "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+                ]
+              }
+            ],
+            "issues": [],
+            "holders": [
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "outstanding": 6000000,
+                "vested": 0,
+                "votes": 6000000
+              },
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "outstanding": 4000000,
+                "vested": 0,
+                "votes": 4000000
+              }
+            ],
+            "lots": [
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:0",
+                "holder": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 6000000,
+                  "vested": 0,
+                  "unvested": 6000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              },
+              {
+                "id": "29595c589d63c8a165415b1e1d834c780986284b5ba94f8e55cfd6fbf035d507:1",
+                "holder": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "stop": null,
+                "stop_reason": null,
+                "accelerate_bp": 0,
+                "cancel_at_stop": false,
+                "now": {
+                  "outstanding": 4000000,
+                  "vested": 0,
+                  "unvested": 4000000,
+                  "cancelled": 0,
+                  "forfeited": 0
+                }
+              }
+            ],
+            "seats": [
+              {
+                "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              },
+              {
+                "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
+                "status": "seated",
+                "term": 1,
+                "term_start": 900000,
+                "term_end": 1005120,
+                "ended_at": null
+              }
+            ],
+            "proposals": [
+              {
+                "id": "5d9a0c54f104f05ae94aeb3f0c13439c137e268df4a082df74579355664714d3",
+                "status": "open",
+                "opened": 900060,
+                "closes": 901068,
+                "passed": null,
+                "enacted": false,
+                "tally": {
+                  "yes": 0,
+                  "no": 0,
+                  "abstain": 0,
+                  "total": 10000000,
+                  "passed": false
+                },
+                "ballots": []
+              }
+            ],
+            "updates": [],
+            "witness": {
+              "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+              "grace_blocks": 1008,
+              "checkpoints": 4,
+              "last": 900080,
+              "silent_from": null,
+              "waiting": 0,
+              "unpublished": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -257,6 +257,26 @@ export function Verifier({ initial }: { initial: string }) {
                 No confirmed votes.
               </p>
             )}
+            <h3>Witness</h3>
+            <p className="small" style={{ margin: 0 }}>
+              {s.witness ? (
+                <>
+                  <span className="hash">{short(s.witness.address, 8)}</span> lists each signature
+                  it publishes; a signature counts from the later of its anchor and that listing.{" "}
+                  {fmt(s.witness.checkpoints)} confirmed checkpoint
+                  {s.witness.checkpoints === 1 ? "" : "s"}
+                  {s.witness.last === null ? "" : `, the last at block ${fmt(s.witness.last)}`}
+                  {s.witness.silent_from === null
+                    ? "."
+                    : `; silent since block ${fmt(s.witness.silent_from)}, so signatures it never listed count from their anchors alone.`}
+                  {s.witness.unpublished > 0
+                    ? ` Warning: it lists ${fmt(s.witness.unpublished)} signature(s) these records do not include, which would count from that listing if shown later.`
+                    : ""}
+                </>
+              ) : (
+                "None: a record signed and anchored in private could be shown later and change this state."
+              )}
+            </p>
             {s.issues.length ? (
               <>
                 <h3>Entries the rules refused</h3>

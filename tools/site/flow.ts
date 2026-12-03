@@ -296,8 +296,10 @@ async function ventureMatches(f: Founder): Promise<{ root: string; block: string
   await ahead.waitFor({ state: "hidden" });
   const own = section(page, "Check it yourself");
   await see(page, own.getByText("matches Cohold's"), `"matches Cohold's" state root`);
-  const root = ((await own.locator(".hash").textContent()) ?? "").trim();
+  // The root is the panel's hash paragraph; the witness's address beside it is a hash span.
+  const root = ((await own.locator("p.hash").textContent()) ?? "").trim();
   check(/^[0-9a-f]{64}$/.test(root), `no state root on the venture page: "${root}"`);
+  await see(page, own.getByText(/^Witness bc1p/), "the witness named beside the state root");
   const block = /block ([\d,]+)/.exec((await page.locator("output[for=at]").textContent()) ?? "");
   return { root, block: block?.[1] ?? "" };
 }

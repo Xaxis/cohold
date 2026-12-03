@@ -32,6 +32,7 @@ const TITLES: Record<string, string> = {
   rekey: "Move to a new key",
   resign: "Resign a founder seat",
   update: "Post an update",
+  checkpoint: "A witness checkpoint",
 };
 
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {

@@ -4,8 +4,8 @@ Status: protocol version 1. The reference implementation is `protocol/src/fold.t
 `vesting.ts`, `needs.ts` and `root.ts`. Where this text and the code disagree, the code is the
 reference; known gaps are listed under "Open issues" at the end. Record formats are in
 [RECORDS.md](RECORDS.md), charter fields in [CHARTER.md](CHARTER.md). Vectors:
-`protocol/vectors/refusals.json`, `seats.json`, `rules.json`, `vesting.json`, `count.json` and
-`venture.json`.
+`protocol/vectors/refusals.json`, `seats.json`, `rules.json`, `vesting.json`, `count.json`,
+`venture.json` and `witness.json`.
 
 MUST and MUST NOT mark rules the reference code enforces.
 
@@ -17,6 +17,9 @@ MUST and MUST NOT mark rules the reference code enforces.
 - Cohold's clock is Bitcoin. A signature counts from the first block that anchors it
   ([RECORDS.md](RECORDS.md) section 9). A record is **complete** when every signature it needs is
   in. Its completion height is the anchor of the last signature it needed.
+- If the charter names a **publication witness**, a signature counts from the later of its anchor
+  and the first witness checkpoint that lists it, so a record kept private and shown later counts
+  only from then. A witness silent for longer than its grace stops counting (section 15).
 - Register entries form a chain through `prev`. Each entry takes effect at its **effective
   height**: the later of its completion and the previous entry's effective height (and never
   before its own declared height).
@@ -58,6 +61,10 @@ in address order, so the input order changes nothing. A record whose `venture` i
 venture's id is set aside with the issue "belongs to another venture". Ballots are grouped by
 proposal, updates collected, and register entries grouped by `prev`.
 
+**The witness.** Right after merging, checkpoint records are taken out and every other
+signature's anchor is adjusted as section 15 says. Everything after that, the formation included,
+reads the adjusted height as the signature's anchor. With no witness, nothing changes.
+
 After merging, the input MUST contain exactly one formation record, or the fold fails with
 "expected exactly one formation record, found N". Repeating the formation is harmless; two
 different formations are an error.
@@ -79,6 +86,7 @@ the state at the entry's base height (section 5).
 | `resign` | `address`. | none |
 | `ballot` | Not checked by requirement: a ballot counts only if signed by its `voter` (section 10). | |
 | `update` | Not checked by requirement: see section 13. | |
+| `checkpoint` | Not checked by requirement: only the charter's witness's signature matters (section 15). | |
 
 **The registrar group** (`registrarGroupFor`). For `{ "by": "keys" }`: `k` = `threshold` of the
 named addresses. For `{ "by": "founders" }`: of the currently seated founders, with
@@ -99,7 +107,8 @@ not a signature".
 `needsFor(state, body)` in `needs.ts` computes the same requirement for an app that wants to
 ask the right people, with labels such as "the registrar (a majority of the seated founders)",
 "the registrar (2 of the other seated founders)" for a founder's rekey, or "an owner or
-founder". It also covers ballots (the voter) and updates (any one seated founder).
+founder". It also covers ballots (the voter), updates (any one seated founder) and checkpoints
+(the charter's witness alone; it throws "this venture names no witness" when there is none).
 For proposals it uses holders with votes at the state's height, which can differ from the fold's
 base height. `missing` and `canSign` say who is still needed.
 
@@ -228,8 +237,9 @@ For a list of issuances at height `h` under a charter:
 - `closes` MUST be at least `height + voting.min_period_blocks` ("the vote must stay open at
   least N blocks").
 - `e` MUST be before `closes` ("the proposal took effect after its own vote closed").
-- `amend`: the new charter's version MUST be the current version plus 1 ("the amended charter
-  must be version N"); a class with shares outstanding MUST NOT be removed ("class "c" still has
+- `amend`: the new charter's `witness` MUST equal the current one, as canonical JSON ("the
+  witness is fixed for the venture's life and cannot be amended"); its version MUST be the
+  current version plus 1 ("the amended charter must be version N"); a class with shares outstanding MUST NOT be removed ("class "c" still has
   shares outstanding, so it cannot be removed"); no class may authorize fewer shares than it has
   outstanding ("class "c" would authorize fewer shares than are outstanding").
 - `issue`: the issuance checks pass at `e`.
@@ -567,10 +577,123 @@ The **summary** (`summarize`) is:
 
 `votes_per_share` is the value at `at`, after any sunset. `register` lists applied entries only,
 in order. The **state root** is the lowercase hex SHA-256 of the summary's canonical JSON, with
-no trailing newline. Rejected records, issues and updates are not in the root.
+no trailing newline. Rejected records, issues, updates, checkpoints and the witness state are
+not in the root; the effective heights in it already reflect the witness.
 
 A verifier SHOULD show both folds at the tip: confirmed (what Bitcoin has dated) and
 provisional (what is signed). `venture.json` has both at one height.
+
+## 15. The publication witness
+
+`witnessing()` in `fold.ts`; the reasons are in `docs/DECISIONS.md` D16. Vectors: `witness.json`.
+
+An anchor proves a signature existed by some block, not that anyone else could see it then. The
+charter's `witness` ([CHARTER.md](CHARTER.md) section 2.3) names one key that publishes the
+venture's records and lists each signature it publishes in a signed **checkpoint**
+([RECORDS.md](RECORDS.md) section 6.4). A signature then counts from the later of its own anchor
+and the first checkpoint that lists it. This step runs right after merging (section 2), before
+anything else, with the formation's charter: no amendment can change the witness (section 6.3).
+
+### 15.1 No witness
+
+When the charter's `witness` is `null`, every checkpoint is set aside with the issue "this venture
+names no witness", every other signature keeps its anchor, and the state's `witness` is `null`.
+The rest of this spec applies unchanged.
+
+### 15.2 Which checkpoints can count
+
+Each checkpoint is checked in turn, and the first rule it breaks sets it aside as an issue:
+
+1. Its `venture` MUST be this venture's id: "belongs to another venture".
+2. It MUST carry the witness's signature: "not signed by the venture's witness". Other signatures
+   on it count for nothing.
+
+A checkpoint's **own time** is its witness signature's anchor, when that is at or before `at`. In a
+provisional fold, an unanchored checkpoint's own time is the `height` it declares. Otherwise it is
+infinity. The declared height dates nothing once there is an anchor: a checkpoint anchored below
+the height it declares still counts from its anchor.
+
+A checkpoint names its predecessor by id, so a later checkpoint's anchor also proves every earlier
+one on its chain existed by then. A checkpoint's **time** is therefore the earliest own time among
+itself and all checkpoints descended from it through `prev`. A proof that never completes only
+delays its listings until a later checkpoint is anchored.
+
+### 15.3 The chain
+
+The witness keeps one chain of checkpoints per venture, each naming the one before in `prev`. The
+fold walks it:
+
+1. Start with `prev` = `null`, `last` = the formation's declared height, and nothing listed.
+2. Take the checkpoints that passed section 15.2 and name this `prev`, sorted by time, then by
+   record id. If there are none, or the first one's time is after `at`, stop.
+3. The first is the next link. Its **counted time** is `t = max(its time, last)`.
+4. If `t - last` is more than `grace_blocks`, the witness was silent too long:
+   `silent_from = last + grace_blocks`. Stop. This checkpoint and every one after it never count.
+5. Every other checkpoint naming the same `prev` is an issue: "the witness signed another
+   checkpoint after the same one, which proves it equivocated; the earliest counts". The walk
+   never follows them.
+6. Each entry in the link's `seen` that is not listed yet is **listed** at `t`.
+7. Set `last = t`; the link is the new `prev`. Repeat.
+
+After the walk, a confirmed fold that found no silence checks the time since the last link: if
+`at - last` is more than `grace_blocks`, `silent_from = last + grace_blocks`. A provisional fold
+skips this check.
+
+So a gap longer than the grace between two links, or between the formation and the first link,
+is a fact of the records and ends the chain in every fold. The silence after the last link
+depends on how far ahead a fold looks, so only a confirmed fold judges it: a provisional fold that
+looks years ahead does not declare the witness silent. A checkpoint that hangs from one that does
+not count (a losing branch, after the silence, or missing from the records) never counts either.
+
+### 15.4 When a signature counts
+
+For each signature on every other record, by address `a` on record `r`, with anchor `h`
+(section 2), the first row that applies:
+
+| Case | The anchor the rest of the fold sees |
+|---|---|
+| `h` is `null` | `null`: still waiting for an anchor. |
+| `<r>:<a>` is listed at `t` | `max(h, t)` |
+| Not listed, and the witness is silent | `max(h, silent_from)` |
+| Not listed, and `h` is after `at` | `h`, which does not count at `at` anyway. |
+| Not listed, and `h` is at or before `at` | `null`, as if not anchored yet. Counted in `waiting`. |
+
+A listing covers one signature, not a record: a co-signer who keeps their own signature back
+gets no early time from the others' listing.
+
+So an anchored signature the witness has not listed yet waits. In a confirmed fold it does not
+count; in a provisional one it counts at its record's declared height (a ballot at its proposal's
+effective height, section 10.2), and an entry it completes is provisional. The formation is no
+exception: a venture is not formed in a confirmed fold until the witness lists the formation's
+signatures, or its grace from the formation's declared height runs out.
+
+Once the witness is silent, every signature it never listed counts from its anchor again, but
+never from before `silent_from`. From there on the venture runs on anchors alone, as with no
+witness, and a record kept private across the silence counts from `silent_from` at the earliest.
+
+Checkpoints never enter the register: they are not entries and not in the state root.
+
+### 15.5 The witness in the state
+
+With a witness, `VentureState.witness` is:
+
+| Field | Meaning |
+|---|---|
+| `address`, `grace_blocks` | From the charter. |
+| `checkpoints` | How many links on the chain count at `at`. |
+| `last` | The counted time of the last of them, or `null` before the first. |
+| `silent_from` | Where the witness stopped counting, or `null`. |
+| `waiting` | Signatures anchored at or before `at` that the witness has not listed. Each counts once it is listed. |
+| `unpublished` | Entries the counted links list that match no signature on the records folded. |
+
+`unpublished` checks the witness's part of the bargain: it must publish what it lists. A witness
+that lists a signature while the record stays hidden lets it count from that early listing once
+shown, without signing a second chain. While the record stays hidden, every fold of the published
+records shows `unpublished` above 0. An honest witness's own bundle shows 0; above 0 can also mean
+the copy of the records being folded is incomplete. A verifier SHOULD warn whenever it is above 0.
+The command-line verifier, `/verify` and the venture page do.
+
+The witness state is not in the state root (section 14).
 
 ## Open issues
 
@@ -578,12 +701,22 @@ Each item below was reproduced against the code and is left open on purpose. The
 while writing this spec and fixed since have their rules in the sections above, with a
 regression test each in `protocol/test/regressions.test.ts`.
 
-1. **Records revealed late rewrite history.** A ballot or register entry can be anchored in
-   private and published later. A withheld on-time ballot makes a deadline resolution's list
-   incomplete after the fact, which refuses it and everything after it; a withheld earlier ballot
-   changes which of a voter's ballots counts; a withheld entry that completed earlier displaces
-   the entry that took its place. The planned answer is publication witnesses:
-   `docs/DECISIONS.md` D16 and the threat model.
+1. **Records revealed late, where no witness answers for them.** With a witness (section 15), a
+   ballot or register entry kept private counts only from when the witness lists it, so it cannot
+   reopen a resolved vote or take a slot already filled. What remains:
+   - A charter with `witness: null` keeps the anchors-only rule, and the attack works there in
+     full. A withheld on-time ballot makes a deadline resolution's list incomplete after the fact,
+     which refuses it and everything after it; a withheld earlier ballot changes which of a
+     voter's ballots counts; a withheld entry that completed earlier displaces the entry that took
+     its place. Lint marks such a charter as a danger (`no_witness`).
+   - A witness can refuse to list a record, which holds it back until the witness lists it or
+     falls silent. Nothing proves the refusal: the signed receipts D16 plans are not built.
+   - A witness that lists a signature while keeping the record hidden lets it count from that
+     listing once shown. Until then every fold shows it in `unpublished` (section 15.5).
+   - Two checkpoints after the same one prove the witness equivocated, but the fold still counts
+     the earliest branch, so a branch signed and anchored early in private wins when shown.
+   - After the witness falls silent, signatures count from their anchors again, from
+     `silent_from` on, so a record kept private across the silence counts from there.
 2. **No seated founders, no registrar.** With a founders registrar and every seat ended, no
    `issue` or `rekey` can complete until a vote appoints a founder. That vote needs no registrar;
    section 8.7 describes the recovery path and the one charter that cannot use it.

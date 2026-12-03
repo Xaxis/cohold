@@ -40,8 +40,26 @@ export default function How() {
       <h2>Bitcoin anchors</h2>
       <p>
         Each signature, not just each record, is timestamped through OpenTimestamps, so nobody can
-        sign several versions early and pick the convenient one later. A signature counts from the
-        block that anchors it. Vesting, founder terms and vote deadlines are all measured in blocks.
+        sign several versions early and pick the convenient one later. Vesting, founder terms and
+        vote deadlines are all measured in blocks.
+      </p>
+
+      <h2>The witness</h2>
+      <p>
+        An anchor proves a signature existed by some block, not that anyone else could see it then.
+        So each charter names a witness: the host that publishes the venture&apos;s records,
+        cohold.space here. The witness lists every signature it publishes in a signed checkpoint,
+        chained to the one before and anchored like any signature. A signature counts from the later
+        of its own anchor and the checkpoint that lists it, so a ballot or entry signed in private
+        and shown later counts only from then, and cannot undo a vote already resolved.
+      </p>
+      <p>
+        The witness holds no key that signs records, so it cannot forge one. To backdate one it
+        would have to sign two checkpoints after the same one, which anyone can show, or list a
+        signature it keeps hidden, which every venture page flags as unpublished while it stays
+        hidden. It checkpoints at least daily; if it goes silent for longer than the charter allows
+        (a week by default), it stops counting, and signatures count from their anchors alone from
+        then on. Its key is at <a href="/api/witness">/api/witness</a>.
       </p>
 
       <h2>Who must sign what</h2>
@@ -56,8 +74,8 @@ export default function How() {
           the count.
         </li>
         <li>
-          A ballot: the voter. Their first anchored ballot counts, and only if anchored before the
-          close.
+          A ballot: the voter. Their first ballot counts, and only if anchored and listed by the
+          witness before the close.
         </li>
       </ul>
 

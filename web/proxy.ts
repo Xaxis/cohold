@@ -22,6 +22,7 @@ const OPEN_API: RegExp[] = [
   /^\/api\/auth\//,
   /^\/api\/cron\//,
   /^\/api\/health$/,
+  /^\/api\/witness$/,
   /^\/api\/records\/[0-9a-f]{64}$/,
   /^\/api\/ventures\/[a-z0-9-]+\/backings$/,
   /^\/api\/backings\/[0-9A-Za-z]{22}$/,

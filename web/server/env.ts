@@ -23,6 +23,17 @@ const schema = z.object({
   /** The ochk.app project for "Sign in with orangecheck". Until both are set, the button is hidden. */
   OC_PROJECT_KEY: optional(),
   OC_SIGNING_SECRET: optional(),
+  /**
+   * The private key (64 hex) of this host's publication witness (DECISIONS D16). New charters name
+   * its address, and the cron signs their checkpoints. Never change it: ventures that name the old
+   * key would see their witness fall silent. Until set, new charters name no witness.
+   */
+  WITNESS_KEY: optional().pipe(
+    z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
+  ),
 });
 
 export type Env = z.infer<typeof schema>;

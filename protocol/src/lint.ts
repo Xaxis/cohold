@@ -35,6 +35,15 @@ export function lint(c: Charter, ctx?: LintContext): Finding[] {
     out.push({ level, code, path, text });
   const d = c.decisions;
 
+  if (!c.witness) {
+    add(
+      "danger",
+      "no_witness",
+      "witness",
+      "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register.",
+    );
+  }
+
   // The amendment rule bounds every other protection.
   if (d.amend.by === "vote") {
     for (const k of Object.keys(d) as DecisionKey[]) {

@@ -38,7 +38,23 @@ cannot block a vote.
 | `{ "by": "founders", "threshold": n }` | `threshold`: an integer from 1 to 12, or `"majority"` | Any `n` seated founders; if fewer than `n` are seated, all of them. `"majority"`: more than half of the seated founders, `floor(seated / 2) + 1` (`registrarK`), recounted at each change. If no founder is seated, nobody can act as registrar. |
 | `{ "by": "keys", "addresses": [...], "threshold": n }` | 1 to 15 distinct addresses; `threshold` 1 to the number of addresses | Any `n` of the named keys, for example a transfer agent's. |
 
-### 2.3 `classes`
+### 2.3 `witness`
+
+The publication witness: the key that publishes the venture's records and lists each signature it
+publishes in a signed checkpoint. A signature counts from the later of its anchor and the first
+checkpoint that lists it, so a record kept private and shown later counts only from then
+([REGISTER.md](REGISTER.md) section 15). The field MUST be present, even as `null`.
+
+| Form | Fields | Rule |
+|---|---|---|
+| `null` | none | No witness: a signature counts from its anchor alone. |
+| `{ "address": Address, "grace_blocks": n }` | `grace_blocks`: 144 to 52,560 (`WITNESS_GRACE`: a day to a year) | The witness checkpoints at least every `grace_blocks`, even with nothing new. After a longer silence it stops counting: signatures it never listed count from their anchors, never from before the silence ran out, and its later checkpoints never count. |
+
+The witness is fixed for the venture's life: an amendment whose charter has a different `witness`
+is refused ("the witness is fixed for the venture's life and cannot be amended"). There is no way
+to change or add a witness in this version.
+
+### 2.4 `classes`
 
 1 to 8 share classes, ids distinct.
 
@@ -51,7 +67,7 @@ cannot block a vote.
 | `sunset` | `null` or `{ "after_blocks": Blocks, "then_votes_per_share": 0 to 1,000 }` | From the formation's declared height plus `after_blocks`, each share carries `then_votes_per_share` votes instead. |
 | `liquidation_rank` | 0 to 100 | Rank in a sale or dissolution; 0 is paid first; equal ranks share pro rata. Declared only. |
 
-### 2.4 `founders`
+### 2.5 `founders`
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -61,7 +77,7 @@ cannot block a vote.
 | `accelerate_on_removal_without_cause_bp` | bp | Share of the unvested time-based shares that vest at once when a founder is removed without cause. |
 | `vested_shares_survive_removal` | MUST be `true` | Fixed. Losing a seat never takes vested shares; it is stated so nobody wonders. |
 
-### 2.5 `decisions`
+### 2.6 `decisions`
 
 An object with exactly these 11 keys. Each value is a decision rule.
 
@@ -87,14 +103,14 @@ An object with exactly these 11 keys. Each value is a decision rule.
 A proposal's rule is fixed when the proposal enters the register: a later amendment does not
 change how an open vote is counted.
 
-### 2.6 `voting`
+### 2.7 `voting`
 
 | Field | Type | Meaning |
 |---|---|---|
 | `min_period_blocks` | 1 to 10,000,000 | A proposal's `closes` MUST be at least its declared height plus this, and the vote stays open until at least the block it took effect plus this, whatever its `closes` says. |
 | `unvested_votes` | boolean | `true`: every outstanding share votes. `false`: only vested shares vote. |
 
-### 2.7 `protections` (declared)
+### 2.8 `protections` (declared)
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -102,7 +118,7 @@ change how an open vote is counted.
 | `report_every_blocks` | Blocks | Founders post a signed `update` at least this often. 0: never required. |
 | `conflict_disclosure` | boolean | Conflicts of interest are disclosed before a vote that touches them. |
 
-### 2.8 `treasury` (declared)
+### 2.9 `treasury` (declared)
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -111,7 +127,7 @@ change how an open vote is counted.
 | `threshold` | 0 to 15 | 0 when there are no signers; otherwise 1 to the number of signers. |
 | `report_every_blocks` | Blocks | A treasury report is due at least this often. 0: none required. |
 
-### 2.9 `transfers` (declared)
+### 2.10 `transfers` (declared)
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -119,14 +135,14 @@ change how an open vote is counted.
 | `rofr_blocks` | Blocks | The company's right of first refusal window. |
 | `holders` | `"anyone"` or `"approved"` | Who may hold shares. |
 
-### 2.10 `exits` (declared)
+### 2.11 `exits` (declared)
 
 | Field | Type | Meaning |
 |---|---|---|
 | `drag_along_bp` | bp | Holders of more than this share of votes can require everyone to join a sale. 0: no drag-along. |
 | `tag_along` | boolean | Minority holders may join a sale of a controlling stake on the same terms. |
 
-### 2.11 `clauses`
+### 2.12 `clauses`
 
 0 to 50 of `{ "title": Text(1, 120), "text": Text(1, 4000) }`. Free text with no machine rule,
 always shown as not machine-checked.
@@ -137,6 +153,7 @@ always shown as not machine-checked.
 |---|---|---|
 | `version` | yes | Amendments are version + 1, checked when proposed and again when enacted. |
 | `registrar` | yes | Signatures required on `issue` and `rekey`. |
+| `witness` | yes | When each signature counts; checkpoints from any other key have no effect. An amendment cannot change it. |
 | `classes[].id`, `authorized` | yes | Every issuance names a class; outstanding never exceeds authorized at the time of an issue, nor when a late renewal restores a founder's cancelled shares. An amendment cannot drop a class with shares outstanding or authorize fewer than are outstanding. |
 | `classes[].votes_per_share`, `sunset` | yes | Voting weights and snapshots. |
 | `classes[].liquidation_rank` | no | Declared. |
@@ -149,19 +166,22 @@ always shown as not machine-checked.
 | `exits.*` | no | Declared. |
 | `clauses` | no | Free text. |
 
-Changing any charter field after formation needs an amendment. Running terms keep the end they
-had; a new `term_blocks` applies to terms that start after the amendment.
+Changing any charter field after formation needs an amendment, and `witness` cannot be changed at
+all. Running terms keep the end they had; a new `term_blocks` applies to terms that start after
+the amendment.
 
 ## 4. Defaults
 
-`defaultCharter()` is where a new venture starts. It is protective by default: terms that end,
-removal by owners, amendment harder than anything it could weaken, quarterly reports, no
-super-voting.
+`defaultCharter(witness?)` is where a new venture starts. It is protective by default: terms that
+end, removal by owners, amendment harder than anything it could weaken, quarterly reports, no
+super-voting. The app passes its host's witness address (the one `/api/witness` shows), so new
+drafts there name it; on a host with no witness key set, they name none.
 
 | Field | Default |
 |---|---|
 | `version` | 1 |
 | `registrar` | `{ "by": "founders", "threshold": "majority" }`: with two founders, both sign; with three, any two |
+| `witness` | Given a witness address: that address with a grace of 1,008 blocks (about a week, `WITNESS_GRACE_BLOCKS`). Otherwise `null`. |
 | `classes` | one class: `common`, "Common", 100,000,000 authorized, 1 vote per share, no sunset, rank 0 |
 | `founders.term_blocks` | 105,120 (about 2 years) |
 | `founders.renewal_window_blocks` | 4,032 (about 4 weeks) |
@@ -183,7 +203,8 @@ super-voting.
 `defaultVesting(start)` is the usual founder schedule: start at `start`, a 52,560-block cliff,
 210,240 blocks in all, 4,380-block (monthly) steps, no milestones.
 
-The default charter lints clean: no findings at all.
+The default charter with a witness lints clean: no findings at all. Without one it raises only
+`no_witness`.
 
 ## 5. Plain language
 
@@ -213,6 +234,7 @@ with founder consent.
 | Section | Path | When | Says |
 |---|---|---|---|
 | The register | `registrar` | always | Who keeps the register and how many must sign: "a majority of the seated founders", "any one seated founder", "any {n} seated founders", or "{m} named keys, {n} of which". |
+| The register | `witness` | always | With a witness: its key, that a signature counts from when it was both anchored and listed, the grace in words and blocks, and that the witness cannot be changed. Without one: that a signature counts from its anchor alone, so a record kept private can undo what others built on. |
 | Share classes | `classes[i]` | each class | Name, authorized count, votes per share; the sunset if any. |
 | Founders | `founders.term_blocks` | always | The term length. "It is not for life." |
 | Founders | `founders.renewal_window_blocks` | always | The window and the `founder_renew` rule. |
@@ -241,11 +263,12 @@ with founder consent.
 | Who decides what | `decisions.amend.note` | always | Every change is a vote shown as a redline. A fixed sentence. |
 | Other clauses | `clauses[i]` | each clause | "{title}: {text}", with `machine: false`. |
 
-The default charter renders as:
+The default charter renders as follows, with no witness (`defaultCharter()`):
 
 | Path | Text |
 |---|---|
 | `registrar` | The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow. |
+| `witness` | There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved. |
 | `classes[0]` | Common shares: up to 100,000,000 may exist, each with one vote. |
 | `founders.term_blocks` | A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life. |
 | `founders.renewal_window_blocks` | A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term. |
@@ -279,6 +302,13 @@ The default charter renders as:
 | `exits.dissolve` | To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata. |
 | `decisions.amend.note` | Every change to this charter is a vote, shown as a redline before anyone signs. |
 
+With a witness (`defaultCharter(address)`), the `witness` sentence reads instead: "Every signature
+is published through a witness, key {address}, which lists it in a signed checkpoint. A signature
+counts from when it was both anchored in Bitcoin and listed, so a record kept private and shown
+later counts only from then. If the witness goes about 1 week (1,008 blocks) without a checkpoint,
+it stops counting: signatures then count from their anchors alone, never from before that. The
+witness cannot be changed."
+
 **Redlines.** `redline(before, after)` pairs the two charters' sentences by `path` and marks each
 `added`, `removed`, `changed` (same path, different text) or `same`, with the section taken from
 the newer sentence when there is one. Because sentences are keyed by path, a change to
@@ -300,6 +330,7 @@ founders.
 
 | Code | Level | Path | Raised when |
 |---|---|---|---|
+| `no_witness` | danger | `witness` | `witness` is `null`: a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register. |
 | `amend_by_founders` | danger | `decisions.amend` | `amend` is `{ "by": "founders" }`: every protection is at the founders' discretion. |
 | `amend_weaker` | warn | `decisions.{k}` | `amend` is a vote, and some other vote rule has a higher threshold, or has founder consent that `amend` lacks. Whoever can amend can lower that rule first. Quorums are not compared. |
 | `founders_judge_themselves` | danger | `decisions.founder_remove` | `founder_remove` or `founder_remove_cause` is `{ "by": "founders" }`. |
@@ -323,9 +354,10 @@ founders.
 | `entrenched` | danger | `decisions.founder_remove` | Context given; `founder_remove` is a vote; `share` is at least 10,000 minus its threshold. Owners cannot remove a founder without founders' own votes. |
 | `founders_amend` | warn | `decisions.amend` | Context given; `amend` is a vote; `share` is above its threshold. Founders can amend alone. |
 
-Findings come out in this order: the amendment checks, the founder checks, the per-decision checks
+Findings come out in this order: the witness check, the amendment checks, the founder checks, the per-decision checks
 (in the order of the `decisions` object's keys), the class checks, then the rest as listed, then
 the two context checks.
 
 `protocol/vectors/charter.json` holds seven charters with their sentences and findings; together
-they raise every code above. It also holds one redline.
+they raise every code above. None names a witness, so the vectors pin only the no-witness form of
+the `witness` sentence. It also holds one redline.

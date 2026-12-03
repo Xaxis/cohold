@@ -79,6 +79,12 @@ function print(title: string, s: VentureState) {
     console.log(
       `  vote: ${p.body.title}: ${p.status}${p.status === "resolved" ? (p.passed ? ", passed" : ", failed") : ""} (yes ${n(p.tally.yes)}, no ${n(p.tally.no)}, abstain ${n(p.tally.abstain)} of ${n(p.tally.total)})`,
     );
+  const w = s.witness;
+  console.log(
+    !w
+      ? "  witness: none, so a record kept private and shown later can change this state"
+      : `  witness: ${w.address}, ${n(w.checkpoints)} checkpoint(s)${w.last === null ? "" : `, the last at ${n(w.last)}`}${w.silent_from === null ? "" : `, silent since ${n(w.silent_from)}`}${w.waiting ? `, ${n(w.waiting)} signature(s) waiting to be listed` : ""}${w.unpublished ? `; WARNING: it lists ${n(w.unpublished)} signature(s) these records do not include` : ""}`,
+  );
   for (const i of s.issues)
     console.log(`  refused: ${i.type} ${i.record.slice(0, 12)}: ${i.reason}`);
   console.log(`  state root: ${stateRootOf(s)}`);
@@ -106,7 +112,7 @@ try {
     fold(rep.records, { at, provisional: false }),
   );
   print(
-    "Counting signatures still waiting for an anchor:",
+    "Counting signatures still waiting for an anchor or the witness:",
     fold(rep.records, { at, provisional: true }),
   );
   process.exit(rep.problems.length ? 1 : 0);

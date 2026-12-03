@@ -18,6 +18,7 @@ import type {
   Address,
   BallotBody,
   Charter,
+  CheckpointBody,
   DecisionKey,
   DecisionRule,
   Entity,
@@ -179,6 +180,27 @@ export interface VentureState {
   entries: EntryState[];
   issues: Issue[];
   totals: { outstanding: number; votes: number };
+  /** The publication witness's chain as this fold counts it, or null when the charter names none. */
+  witness: WitnessState | null;
+}
+
+export interface WitnessState {
+  address: Address;
+  grace_blocks: number;
+  /** Checkpoints on the witness's chain that count at this height. */
+  checkpoints: number;
+  /** When the last of them counts from, or null before the first. */
+  last: Height | null;
+  /** Where the witness stopped counting, having been silent longer than its grace, or null. */
+  silent_from: Height | null;
+  /** Anchored signatures the witness has not listed yet, which count once it does. */
+  waiting: number;
+  /**
+   * Signatures the counted checkpoints list that are not among the records folded. A witness must
+   * publish what it lists: one it keeps hidden would count from its early listing once shown. An
+   * honest witness's bundle has none, so any here is a warning worth showing.
+   */
+  unpublished: number;
 }
 
 export class FoldError extends Error {
@@ -561,9 +583,163 @@ interface Pick {
   pending: boolean;
 }
 
+/**
+ * DECISIONS D16: when each signature counts under the charter's publication witness. The witness's
+ * checkpoints form one chain per venture, from its first (prev null). A signature listed on the
+ * chain counts from the later of its anchor and that checkpoint; one never listed waits for it.
+ * Two checkpoints after the same one are proof the witness equivocated: the earliest counts and the
+ * others are listed as issues. A witness silent for longer than its grace (counted from formation
+ * until its first checkpoint) stops counting where its grace ran out, and its later checkpoints do
+ * not count: signatures it never listed then count from their anchors, but never from before then.
+ * A gap between two checkpoints is a fact in any fold. The silence since the last one depends on
+ * how far ahead a fold looks, so only a confirmed fold judges it; a provisional fold counts
+ * signatures not listed yet as pending.
+ *
+ * Returns the records other than checkpoints, with their signatures' times adjusted.
+ */
+function witnessing(
+  records: readonly SignedRecord[],
+  venture: RecordId,
+  formation: FormationBody,
+  at: Height,
+  provisional: boolean,
+  issues: Issue[],
+): { records: SignedRecord[]; witness: WitnessState | null } {
+  const cw = formation.charter.witness;
+  const rest = records.filter((r) => r.body.type !== "checkpoint");
+  const checkpoints = records.filter((r) => r.body.type === "checkpoint");
+  if (!cw) {
+    for (const r of checkpoints)
+      issues.push({ record: r.id, type: "checkpoint", reason: "this venture names no witness" });
+    return { records: rest, witness: null };
+  }
+  // Each checkpoint's own time: its anchor, or in a provisional fold before it has one, the height
+  // it declares. A checkpoint names its predecessor by id, so a later checkpoint's anchor also
+  // proves every earlier one on its chain existed by then: a checkpoint counts from the earliest
+  // time among itself and its descendants. One proof that never completes delays its listings
+  // until the next checkpoint is anchored, and never ends the chain.
+  const byPrev = new Map<string, SignedRecord[]>();
+  const own = new Map<RecordId, number>();
+  for (const r of checkpoints) {
+    const b = r.body as CheckpointBody;
+    const why =
+      b.venture !== venture
+        ? "belongs to another venture"
+        : !r.signatures.has(cw.address)
+          ? "not signed by the venture's witness"
+          : null;
+    if (why) {
+      issues.push({ record: r.id, type: "checkpoint", reason: why });
+      continue;
+    }
+    const anchor = r.signatures.get(cw.address) ?? null;
+    own.set(
+      r.id,
+      anchor !== null && anchor <= at ? anchor : provisional && anchor === null ? b.height : INF,
+    );
+    const key = b.prev ?? "";
+    byPrev.set(key, [...(byPrev.get(key) ?? []), r]);
+  }
+  // Earliest time over each checkpoint's descendants, children before parents (no recursion: a
+  // chain can be thousands of checkpoints long).
+  const time = new Map<RecordId, number>();
+  const order: RecordId[] = [];
+  const stack: RecordId[] = (byPrev.get("") ?? []).map((r) => r.id);
+  const visited = new Set<RecordId>();
+  while (stack.length) {
+    const id = stack.pop() as RecordId;
+    if (visited.has(id)) continue;
+    visited.add(id);
+    order.push(id);
+    for (const c of byPrev.get(id) ?? []) stack.push(c.id);
+  }
+  for (const id of order.reverse()) {
+    let t = own.get(id) ?? INF;
+    for (const c of byPrev.get(id) ?? []) t = Math.min(t, time.get(c.id) ?? INF);
+    time.set(id, t);
+  }
+
+  const seenAt = new Map<string, Height>();
+  let cur = "";
+  let last = formation.height;
+  let count = 0;
+  let silent: Height | null = null;
+  for (;;) {
+    const next = (byPrev.get(cur) ?? [])
+      .map((r) => ({ r, t: time.get(r.id) ?? INF }))
+      .sort((x, y) => x.t - y.t || (x.r.id < y.r.id ? -1 : x.r.id > y.r.id ? 1 : 0));
+    const c = next[0];
+    if (!c || c.t > at) break;
+    const t = Math.max(c.t, last);
+    if (t - last > cw.grace_blocks) {
+      silent = last + cw.grace_blocks;
+      break;
+    }
+    for (const o of next.slice(1)) {
+      issues.push({
+        record: o.r.id,
+        type: "checkpoint",
+        reason:
+          "the witness signed another checkpoint after the same one, which proves it equivocated; the earliest counts",
+      });
+    }
+    for (const x of (c.r.body as CheckpointBody).seen) if (!seenAt.has(x)) seenAt.set(x, t);
+    last = t;
+    count++;
+    cur = c.r.id;
+  }
+  if (!provisional && silent === null && at - last > cw.grace_blocks)
+    silent = last + cw.grace_blocks;
+
+  let waiting = 0;
+  const adjusted = rest.map((r): SignedRecord => {
+    const sigs = new Map<Address, Height | null>();
+    for (const [a, h] of r.signatures) {
+      const t = seenAt.get(`${r.id}:${a}`);
+      if (h === null) sigs.set(a, null);
+      else if (t !== undefined) sigs.set(a, Math.max(h, t));
+      else if (silent !== null) sigs.set(a, Math.max(h, silent));
+      else if (h > at) sigs.set(a, h);
+      else {
+        sigs.set(a, null);
+        waiting++;
+      }
+    }
+    return { id: r.id, body: r.body, signatures: sigs };
+  });
+  const present = new Set(rest.flatMap((r) => [...r.signatures.keys()].map((a) => `${r.id}:${a}`)));
+  return {
+    records: adjusted,
+    witness: {
+      address: cw.address,
+      grace_blocks: cw.grace_blocks,
+      checkpoints: count,
+      last: count > 0 ? last : null,
+      silent_from: silent,
+      waiting,
+      unpublished: [...seenAt.keys()].filter((k) => !present.has(k)).length,
+    },
+  };
+}
+
 export function fold(input: readonly SignedRecord[], opts: FoldOptions): VentureState {
   const { at, provisional } = opts;
-  const records = mergeRecords(input);
+  const merged = mergeRecords(input);
+  const formations = merged.filter((r) => r.body.type === "formation");
+  if (formations.length !== 1)
+    throw new FoldError(
+      `expected exactly one formation record, found ${String(formations.length)}`,
+    );
+  const fr0 = formations[0] as SignedRecord;
+  const issues: Issue[] = [];
+  const { records, witness } = witnessing(
+    merged,
+    fr0.id,
+    fr0.body as FormationBody,
+    at,
+    provisional,
+    issues,
+  );
   const byId = new Map(records.map((r) => [r.id, r]));
 
   /**
@@ -613,15 +789,9 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
   }
 
   // --- formation ---
-  const formations = records.filter((r) => r.body.type === "formation");
-  if (formations.length !== 1)
-    throw new FoldError(
-      `expected exactly one formation record, found ${String(formations.length)}`,
-    );
-  const fr = formations[0] as SignedRecord;
+  const fr = byId.get(fr0.id) as SignedRecord;
   const formation = fr.body as FormationBody;
   const venture = fr.id;
-  const issues: Issue[] = [];
   const entries: EntryState[] = [];
 
   const recipients = (iss: Issuance[]) => [...new Set(iss.map((i) => i.holder))];
@@ -671,7 +841,7 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
       reason: null,
       signers: [...fr.signatures.keys()],
     });
-    return { ...state0(), head: venture };
+    return { ...state0(), head: venture, witness };
   }
 
   try {
@@ -717,7 +887,8 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
   const updates: VentureState["updates"] = [];
   for (const r of records) {
     const b = r.body;
-    if (b.type === "formation") continue;
+    // Checkpoints were taken out by witnessing().
+    if (b.type === "formation" || b.type === "checkpoint") continue;
     if (b.venture !== venture) {
       issues.push({ record: r.id, type: b.type, reason: "belongs to another venture" });
       continue;
@@ -887,6 +1058,8 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
     const c = w.charter;
     switch (a.type) {
       case "amend": {
+        if (canonicalJson(a.charter.witness) !== canonicalJson(c.witness))
+          reject("the witness is fixed for the venture's life and cannot be amended");
         if (a.charter.version !== c.version + 1)
           reject(
             enacting
@@ -1367,7 +1540,11 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
   }
   keptUpdates.sort((a, b) => b.body.height - a.body.height || (a.id < b.id ? -1 : 1));
 
-  return { ...freeze(w, keptUpdates, at, provisional, venture, entries, issues, formation), head };
+  return {
+    ...freeze(w, keptUpdates, at, provisional, venture, entries, issues, formation),
+    head,
+    witness,
+  };
 }
 
 function freeze(
@@ -1452,5 +1629,7 @@ function freeze(
     entries,
     issues,
     totals: { outstanding: totalOutstanding, votes: totalVotes },
+    // Filled in by fold(), which knows the witness's chain.
+    witness: null,
   };
 }

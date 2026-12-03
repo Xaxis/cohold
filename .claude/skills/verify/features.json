@@ -68,7 +68,9 @@
       "entry": "web/app/api/health/route.ts",
       "reach": "GET http://localhost:$PORT/api/health",
       "area": "health",
-      "tests": []
+      "tests": [
+        "web/test/canonical.test.ts"
+      ]
     },
     {
       "id": "api:GET /api/records/[id]",
@@ -76,6 +78,14 @@
       "entry": "web/app/api/records/[id]/route.ts",
       "reach": "GET http://localhost:$PORT/api/records/[id]",
       "area": "records",
+      "tests": []
+    },
+    {
+      "id": "api:GET /api/witness",
+      "kind": "api",
+      "entry": "web/app/api/witness/route.ts",
+      "reach": "GET http://localhost:$PORT/api/witness",
+      "area": "witness",
       "tests": []
     },
     {
@@ -372,7 +382,9 @@
       "entry": "web/app/key/page.tsx",
       "reach": "http://localhost:$PORT/key",
       "area": "key",
-      "tests": []
+      "tests": [
+        "web/test/canonical.test.ts"
+      ]
     },
     {
       "id": "page:/r/[id]",
@@ -388,7 +400,9 @@
       "entry": "web/app/signin/page.tsx",
       "reach": "http://localhost:$PORT/signin",
       "area": "signin",
-      "tests": []
+      "tests": [
+        "web/test/canonical.test.ts"
+      ]
     },
     {
       "id": "page:/v/[slug]",

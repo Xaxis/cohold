@@ -182,6 +182,8 @@ export async function createRecord(
   } catch (e) {
     throw new RecordError(400, e instanceof Error ? e.message : "not a valid record");
   }
+  if (body.type === "checkpoint")
+    throw new RecordError(403, "only a venture's witness writes its checkpoints");
   const id = recordId(body);
   const venture = body.type === "formation" ? id : body.venture;
   const room = await take([

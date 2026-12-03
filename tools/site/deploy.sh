@@ -130,6 +130,9 @@ if [[ $check_only == 0 ]]; then
   VALUE="https://$apex" set_env PUBLIC_ORIGIN
   VALUE="$(openssl rand -hex 32)" set_env CODE_SECRET
   VALUE="$(openssl rand -hex 24)" set_env CRON_SECRET
+  # The publication witness's key (DECISIONS D16). Made once and never replaced: charters name its
+  # address, and a new key would leave every one of them with a silent witness.
+  VALUE="$(openssl rand -hex 32)" set_env WITNESS_KEY
 fi
 
 # --- deploy -----------------------------------------------------------------------------------
@@ -241,6 +244,11 @@ for domain in "${live[@]}"; do
   health="$(curl -sS --max-time 30 "$url/api/health" || true)"
   [[ "$(jq -r '.ok // false' <<<"$health" 2>/dev/null)" == "true" ]] || fail "$url/api/health: ${health:-no answer}"
   echo "  ok  $url/signin (200) and $url/api/health (the database answers)"
+  checks=$((checks + 1))
+
+  witness="$(curl -sS --max-time 30 "$url/api/witness" | jq -r '.address // empty' 2>/dev/null || true)"
+  [[ "$witness" == bc1p* ]] || fail "$url/api/witness names no witness key (is WITNESS_KEY set?)"
+  echo "  ok  $url/api/witness ($witness)"
   checks=$((checks + 1))
 
   name="${domain//./-}"

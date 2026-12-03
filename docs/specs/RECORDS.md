@@ -10,9 +10,9 @@ something the reference code enforces.
 
 ## 1. In one page
 
-- A record is a JSON object called its **body**. There are nine types: `formation`, six register
-  entries (`issue`, `proposal`, `resolution`, `milestone`, `rekey`, `resign`) and two detached
-  statements (`ballot`, `update`).
+- A record is a JSON object called its **body**. There are ten types: `formation`, six register
+  entries (`issue`, `proposal`, `resolution`, `milestone`, `rekey`, `resign`) and three detached
+  statements (`ballot`, `update`, `checkpoint`).
 - A record's **bytes** are its canonical JSON (section 3) followed by one LF (`0x0a`).
 - A record's **id** is the SHA-256 of its bytes, as 64 lowercase hex characters. The venture's id
   is the id of its formation record.
@@ -20,7 +20,9 @@ something the reference code enforces.
   `application/vnd.cohold.record+json`, signed with BIP-322 by a Bitcoin address.
 - What gets **anchored** to Bitcoin is not the stamp id but the **signature digest**:
   `sha256("cohold-sig:v1\n" + stampId + "\n" + canonicalSig)`. A signature counts from the
-  first Bitcoin block that anchors its digest (section 9).
+  first Bitcoin block that anchors its digest (section 9). When the charter names a publication
+  witness, it counts from the later of that and the first witness checkpoint that lists it
+  ([REGISTER.md](REGISTER.md) section 15).
 - A **bundle** is everything a verifier needs: every body, every stamp, and an OpenTimestamps
   proof per digest. A verifier parses each body, recomputes its id, checks each stamp, checks each
   proof against block headers it trusts, then folds the records ([REGISTER.md](REGISTER.md)).
@@ -269,7 +271,8 @@ Which decision each action needs is a fold rule, not a parse rule ([REGISTER.md]
 
 ### 6.4 Detached statements
 
-These are not in the register chain and have no `prev`.
+These are not in the register chain. Ballots and updates have no `prev`; a checkpoint's `prev`
+names the witness's previous checkpoint, never a register entry.
 
 **ballot**: `{ "cohold": 1, "type": "ballot", "venture": hex id, "proposal": hex id, "voter":
 Address, "choice": "yes" | "no" | "abstain" }`. A ballot has no height field: its time is the
@@ -277,6 +280,21 @@ Bitcoin block that anchors its signature.
 
 **update**: `{ "cohold": 1, "type": "update", "venture": hex id, "title": Text(1, 200), "text":
 Text(1, 50000), "height": Height }`. A founder's signed report to owners.
+
+**checkpoint**: the signatures a publication witness has published for a venture since its
+previous checkpoint. Only the charter's witness signs it; how the fold uses it is in
+[REGISTER.md](REGISTER.md) section 15.
+
+| Field | Type | Rule |
+|---|---|---|
+| `cohold` | 1 | |
+| `type` | `"checkpoint"` | |
+| `venture` | hex id | The formation's id. |
+| `prev` | hex id or `null` | The witness's previous checkpoint for this venture; `null` for its first. |
+| `height` | Height | The tip the witness saw. |
+| `seen` | array of string | 0 to 10,000 signatures, each `<record id>:<address>`: a hex id, a colon and an address in the form section 5 accepts ("expected <record id>:<address>"). At most 200 characters each. Strictly ascending as strings, so sorted and each listed once ("must be sorted and listed once"). |
+
+A checkpoint lists signatures, not records, so each signer of a record is listed on their own.
 
 `protocol/vectors/records.json` has one record of each type and each action, with bytes and id.
 
@@ -450,7 +468,7 @@ A bundle is what a publisher serves for one venture.
 | `cohold_bundle` | 1. |
 | `venture` | The venture id. Informational: the verifier does not rely on it. |
 | `written_at_height` | The tip the publisher saw. Informational. |
-| `records` | Every record body as a JSON object, with the stamps collected on it. |
+| `records` | Every record body as a JSON object, with the stamps collected on it. A witness's checkpoints travel here like any other record. |
 | `anchors` | Signature digest to `{ proof, claimed_height }`. `claimed_height` may be `null` and is never trusted. |
 
 **How a verifier checks a bundle** (`verifyBundle`):

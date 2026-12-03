@@ -80,6 +80,13 @@ export function explain(c: Charter): Sentence[] {
       ? `The register of who owns what is kept by the founders: ${c.registrar.threshold === "majority" ? "a majority of the seated founders" : c.registrar.threshold === 1 ? "any one seated founder" : `any ${String(c.registrar.threshold)} seated founders`} must sign each change, and only a change these rules allow.`
       : `The register of who owns what is kept by ${String(c.registrar.addresses.length)} named key${c.registrar.addresses.length === 1 ? "" : "s"}, ${String(c.registrar.threshold)} of which must sign each change. They can record only changes these rules allow.`,
   );
+  add(
+    "registrar",
+    "witness",
+    c.witness
+      ? `Every signature is published through a witness, key ${c.witness.address}, which lists it in a signed checkpoint. A signature counts from when it was both anchored in Bitcoin and listed, so a record kept private and shown later counts only from then. If the witness goes ${blocksToWords(c.witness.grace_blocks)} (${num(c.witness.grace_blocks)} blocks) without a checkpoint, it stops counting: signatures then count from their anchors alone, never from before that. The witness cannot be changed.`
+      : "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
+  );
 
   for (const [i, k] of c.classes.entries()) {
     let t = `${k.name} shares: up to ${num(k.authorized)} may exist, each with ${k.votes_per_share === 0 ? "no vote" : k.votes_per_share === 1 ? "one vote" : `${String(k.votes_per_share)} votes`}`;

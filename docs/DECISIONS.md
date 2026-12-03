@@ -149,23 +149,46 @@ then lets the hidden record reopen a resolved vote or take a slot in the registe
 looks only at anchors can stop this: a challenge window, a fixed ballot set or a competing
 resolution can each be beaten by the same trick applied one level up.
 
-Decision: the next protocol version adds a publication witness. A witness signs and anchors a
-checkpoint every few blocks: the hash of every record id it holds for the venture, chained to its
-previous checkpoint. A record's effective height becomes the later of its own anchor and the first
-checkpoint that includes it. A record withheld and revealed late takes effect late, so a ballot
-revealed after the close does not count and an entry revealed after its slot was taken loses it.
+Decision: a publication witness, built into protocol version 1 (`docs/specs/REGISTER.md` section
+15). A signature counts from the later of its own anchor and the first witness checkpoint that
+lists it, so a record withheld and revealed late takes effect late: a ballot revealed after the
+close does not count, and an entry revealed after its slot was taken loses it.
 
-The witness can refuse to include a record (censorship), but it cannot forge, backdate or reorder
-anything: it holds no keys that sign records, and two conflicting checkpoint chains are proof of
-misbehavior anyone can show. To make refusal provable too, the witness hands a signed receipt to
-whoever submits a record, promising inclusion by a stated height.
+- **One witness, named in the charter, fixed for life.** `witness` is `null` or
+  `{ address, grace_blocks }`, and no amendment can change it. Charters made on cohold.space name
+  its witness key.
+- **Chained checkpoints that list signatures.** The witness signs `checkpoint` records, each naming
+  its previous one and listing the signatures it published since, as `<record id>:<address>`. A
+  checkpoint counts from the earliest anchor among itself and the checkpoints after it, which
+  commit to it by id, so one proof that never completes does not end the chain. It lists
+  signatures rather than record ids because a
+  record can be public while one of its signatures is not: listed by record id, a co-signer could
+  keep their signature back, anchored early in private, and later complete the public record at
+  that early time.
+- **The earliest branch counts.** Two checkpoints after the same one prove the witness
+  equivocated, and anyone can show it. The fold counts the earliest and lists the others as
+  issues.
+- **Heartbeat and grace.** The witness checkpoints at least every `grace_blocks` (144 to 52,560;
+  1,008 by default), even with nothing new; cohold.space does so every 144 blocks. After a longer
+  silence the witness stops counting for that venture for good: signatures count from their
+  anchors again, never from before the silence ran out, and its later checkpoints never count.
+- **Confirmed folds judge silence.** A gap between two checkpoints is a fact of the records and
+  counts in every fold. The silence since the last one depends on how far ahead a fold looks, so
+  only a confirmed fold judges it; a provisional fold shows signatures not listed yet as pending.
+- **No witness is allowed, and marked.** A charter with `witness: null` keeps the anchors-only
+  rule, and lint marks it danger (`no_witness`).
+- **Receipts are not built.** A signed receipt to whoever submits a record, promising it will be
+  listed by a stated height, would make a refusal provable. It is planned.
 
-Until then (protocol v1), cohold.space is the witness in practice: it accepts only register entries
-that extend the head it shows, and it stores only the anchors it submitted itself when a signature
-arrived, so a record revealed late gets a late anchor there. A verifier given records from anywhere
-else can still compute a different state, and by v1's rules it is right. The verifier and the
-threat model say so.
+The witness is trusted for two things: availability, meaning it publishes every signature it
+lists, and keeping one chain. It holds no key that signs records, so it cannot forge one. It can
+refuse to list a record. It cannot backdate one unseen: it would have to sign two checkpoints
+after the same one, which is lasting proof, or list a signature it keeps hidden, which every fold
+shows as `unpublished` for as long as the record stays hidden.
 
-Why: it is the smallest change that makes "the fold sees what everyone saw" true, without trusting
-the witness with anything but availability. Who the default witness is stays open
-(OPEN_QUESTIONS 11).
+This stays protocol version 1 (`"cohold": 1`): no real venture existed when it was built, and the
+one stored venture, the demo, is being formed again under it.
+
+Why: it is the smallest change that makes "the fold sees what everyone saw" true, while trusting
+the witness only to publish what it lists and keep one chain. Independent or multiple witnesses,
+changing a witness, and receipts stay open (OPEN_QUESTIONS 11).

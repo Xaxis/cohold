@@ -34,7 +34,7 @@ Files in `protocol/src/`:
 | `records.ts` | Record bytes and ids, the signature digest, which types are register entries. |
 | `bundle.ts` | `signRecord`, `stampMessage` (the exact text a signer approves), `checkSignature`, `verifyBundle`. |
 | `anchors.ts` | `otsAnchorCheck`: resolves a proof to a block height using a header source. |
-| `fold.ts` | The fold and `count` (tallies). |
+| `fold.ts` | The fold, the publication witness's chain (`witnessing`) and `count` (tallies). |
 | `vesting.ts` | Vesting by block height in integer arithmetic. |
 | `needs.ts` | Who must sign a record, worked out from the current state. |
 | `root.ts` | `summarize` and `stateRootOf`: the state root everyone compares. |
@@ -65,7 +65,8 @@ Files in `protocol/src/`:
  +-------------------------+
 ```
 
-A Vercel cron calls `/api/cron/anchors` every 10 minutes (`web/vercel.json`).
+A Vercel cron calls `/api/cron/anchors` every 10 minutes (`web/vercel.json`): it signs the
+publication witness's checkpoints and moves anchors along (section 9).
 
 ## 4. Records
 
@@ -75,11 +76,12 @@ A Vercel cron calls `/api/cron/anchors` every 10 minutes (`web/vercel.json`).
 |---|---|---|---|
 | Formation | `formation` | Starts the chain; its id is the venture id | Every founder and every first holder |
 | Register entries | `issue`, `proposal`, `resolution`, `milestone`, `rekey`, `resign` | Each names the entry before it (`prev`) | Issue: the registrar, each recipient, and every seated founder if founders authorize it. Proposal: one owner with votes or a seated founder. Resolution: anyone. Milestone: its named counterparty. Rekey: old key, new key and registrar. Resign: the founder. |
-| Detached | `ballot`, `update` | Name the venture (and a ballot its proposal), not a `prev` | Ballot: the voter. Update: a seated founder. |
+| Detached | `ballot`, `update`, `checkpoint` | Name the venture (a ballot its proposal; a checkpoint the witness's previous checkpoint), not a register entry | Ballot: the voter. Update: a seated founder. Checkpoint: the charter's witness alone; the server signs its own and refuses any sent to it (403). |
 
-The registrar is set in the charter: any `threshold` seated founders (default 1), or named keys.
-One gap between the two: the fold accepts an update from anyone who ever held a seat, not only a
-seated founder (`docs/THREAT_MODEL.md` T8).
+The registrar is set in the charter: `threshold` seated founders (by default a majority of them),
+or named keys. For a rekey of a seated founder, the key being moved does not count toward the
+registrar: the other seated founders supply it. An update counts only if a signer held a seated
+seat when Bitcoin dated it (`docs/THREAT_MODEL.md` T8 and T9).
 
 ### Bytes, ids, signatures
 
@@ -162,6 +164,8 @@ anchors happens before the fold (`verifyBundle`), so the fold itself is pure.
 in the confirmed view. A record is complete when the signatures it needs are anchored: the latest of
 the required individual signers, and the k-th earliest of each group. A register entry takes effect
 at the latest of its completion, the previous entry's effective height and its own declared height.
+When the charter names a witness, a signature's time is first raised to the witness checkpoint
+that lists it (`witnessing`, `docs/specs/REGISTER.md` section 15).
 
 **Steps.**
 
@@ -180,7 +184,8 @@ at the latest of its completion, the previous entry's effective height and its o
 **Output.** `VentureState`: the charter in force and its history, share classes, lots with vesting
 as of `at`, holders with votes and vote share, seats, proposals with ballots and tallies, updates,
 every register entry with its status (`applied`, `rejected`, `orphaned`, `pending`, `later`) and the
-reason, and the list of refused records.
+reason, the list of refused records, and the witness's chain as the fold counts it (`witness`, not
+in the state root).
 
 **State root.** `stateRootOf(state)` is the SHA-256 of the canonical JSON of `summarize(state)`:
 the venture id, `at`, the provisional flag, the head, the charter version, each class's counts, each
@@ -209,7 +214,8 @@ headers you trust, is independent of Cohold (`docs/THREAT_MODEL.md` section 4).
 ## 8. Storage
 
 Postgres, schema `cohold` (`web/db/migrations/0001_init.sql`, plus `0002_backing.sql` for patron
-backing).
+backing and `0003_witness.sql`, a unique index so the witness never stores two checkpoints after
+the same one). Checkpoints are rows in `records` like any other record.
 
 | Table | Holds | Canonical, derived, or app state |
 |---|---|---|
@@ -237,6 +243,11 @@ the current tip twice, provisional and confirmed. Nothing derived is stored.
                   -> submitAnchor(digest): submitToCalendars, 1 success within 8 s
                   -> anchors(digest, ots, 'pending')
  every 10 min     GET /api/cron/anchors (Bearer CRON_SECRET)
+                  -> checkpointAll: for each published venture whose charter names this host's
+                     witness, sign a checkpoint at the tip listing every signature on its
+                     published records not listed yet, chained to the last; with nothing new,
+                     only once 144 blocks have passed. Record and stamp go in one transaction,
+                     then submitAnchor(digest)
                   -> submitMissing(20): resubmit stamps whose digest has no anchors row yet
                   -> upgradeAnchors(40, 300): up to 40 pending proofs not checked in 5 minutes,
                      never-checked first
@@ -258,6 +269,14 @@ the current tip twice, provisional and confirmed. Nothing derived is stored.
   height written into new records (which must be within 12 blocks of it) and the "now" a venture
   is shown at.
 - A submission that fails is logged; the cron resubmits it on its next run.
+- **The witness** (`web/server/register/witness.ts`, `docs/DECISIONS.md` D16). Its key is the
+  `WITNESS_KEY` setting (64 hex); new drafts name its Taproot address in the charter, with a grace
+  of 1,008 blocks. Without the setting, new charters name no witness and the cron signs nothing.
+  The key must never change: charters name its address, and a new key would leave every one of
+  them with a silent witness. The heartbeat of 144 blocks sits well inside that grace, so a few
+  failed runs never silence it. A second checkpoint after the same one would be public proof of
+  equivocation, so the unique index in `0003_witness.sql` makes an overlapping run's insert do
+  nothing. A checkpoint is published the moment it is stored and anchored like any signature.
 
 ## 10. Public endpoints
 
@@ -268,6 +287,7 @@ the current tip twice, provisional and confirmed. Nothing derived is stored.
 | `/v/<slug>` | The venture page: cap table, seats, votes, updates, register, time travel, root check. | Folds in the browser from server-supplied signer lists. |
 | `/verify?v=<slug>` | The browser verifier. | Checks signatures and proofs against headers two explorers agree on. |
 | `GET /api/health` | Database reachable, and the build's commit. | |
+| `GET /api/witness` | This host's witness: `address` (`null` without `WITNESS_KEY`), `grace_blocks` (1,008) and `heartbeat_blocks` (144). | Cached 5 minutes. Charters made here name this address. |
 
 The bundle (`Bundle` in `protocol/src/bundle.ts`):
 
@@ -308,7 +328,7 @@ Signing in decides what a person may see and draft. Only signatures decide what 
 - **Sessions** (`web/server/auth/sessions.ts`): 32 random bytes in `__Host-cohold_session`
   (`HttpOnly`, `Secure`, `SameSite=Lax`); only the SHA-256 is stored; 14 days idle, 60 days at most.
 - **Gate** (`web/proxy.ts`): `/home`, `/drafts`, `/key` and `/new` need a session; every API needs
-  one except sign-in, cron, health, and reading a record, and the two public patron backing routes. Live
+  one except sign-in, cron, health, the witness, reading a record, and the two public patron backing routes. Live
   sessions are remembered for 30 seconds per instance; handlers check again.
 - **CSRF:** JSON POSTs must carry this site's `Origin` and must not be cross-site (`readBody` in
   `web/server/auth/flow.ts`); server actions are checked in the proxy too.
@@ -332,11 +352,13 @@ can be derived only on the host it was made on (`docs/THREAT_MODEL.md` T14).
 - **Deploy:** `tools/site/deploy.sh`. It archives the committed tree at HEAD (never the working
   tree), deploys it to the Vercel project `cohold` (root directory `web`, Node 24) with the commit as
   `COHOLD_BUILD`, and proves the live site serves that commit: build marker, security headers,
-  assets, a 404, `/signin`, `/api/health`, and screenshots of every sitemap page at three widths in
-  light and dark with an accessibility check. `www.cohold.space` redirects to `cohold.space`.
+  assets, a 404, `/signin`, `/api/health`, `/api/witness` naming a key, and screenshots of every
+  sitemap page at three widths in light and dark with an accessibility check. `www.cohold.space`
+  redirects to `cohold.space`.
 - **Settings:** production variables are created once and never printed: database URL, mail sender
   and key, orangecheck project key and secret, `PUBLIC_ORIGIN` (`https://cohold.space`), and
-  generated `CODE_SECRET` and `CRON_SECRET` (`web/server/env.ts` checks them all at first use).
+  generated `CODE_SECRET`, `CRON_SECRET` and `WITNESS_KEY` (`web/server/env.ts` checks them all at
+  first use). `deploy.sh` makes each only when it is missing, so `WITNESS_KEY` is never replaced.
 - **Database:** Supabase Postgres. The app connects through the transaction pooler (port 6543), at
   most 5 connections per instance, with TLS pinned to Supabase's root certificate
   (`web/server/db.ts`). Nothing sets session state on that pooler.
@@ -344,7 +366,7 @@ can be derived only on the host it was made on (`docs/THREAT_MODEL.md` T14).
   session pooler (port 5432) only; it refuses 6543. Each file runs once in its own transaction, then
   Supabase's API roles (`anon`, `authenticated`) lose all access to the `cohold` schema.
 - **Cron:** `web/vercel.json` schedules `/api/cron/anchors` every 10 minutes, authorized by
-  `CRON_SECRET`.
+  `CRON_SECRET`. It signs due witness checkpoints, then resubmits and upgrades anchors.
 - **Checks:** `pnpm test`, `pnpm typecheck`, `pnpm lint` (Biome plus `tools/check-text.ts`), and
   `node web/scripts/smoke.ts <origin> <name>` for the whole Phase 1 flow over HTTP.
 
@@ -376,8 +398,8 @@ settlement holds at most 927 backers with script-path inputs (1,730 with MuSig2 
 ### Nostr publication
 
 Every record and stamp, and the proofs, published as Nostr events so copies exist outside Cohold
-(`docs/OPEN_QUESTIONS.md` item 7). The fold does not change. Paired with publication commitments,
-it also closes the withheld-record gap (`docs/THREAT_MODEL.md` T5).
+(`docs/OPEN_QUESTIONS.md` item 7). The fold does not change. Withheld records are answered by the
+publication witness instead (`docs/THREAT_MODEL.md` T5).
 
 ### The private register (OC Lock)
 

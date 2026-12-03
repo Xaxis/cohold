@@ -11,6 +11,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -128,6 +129,351 @@
           "section": "registrar",
           "path": "registrar",
           "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
+          "machine": true
+        },
+        {
+          "section": "classes",
+          "path": "classes[0]",
+          "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.term_blocks",
+          "text": "A founder's seat lasts one term of 105,120 blocks (about 2 years). It is not for life.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.renewal_window_blocks",
+          "text": "A renewal vote can open 4,032 blocks (about 4 weeks) before a term ends. To renew, more than half of the votes cast must be yes, at least 33.34% of all votes must take part. If no renewal passes, the seat ends with the term.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove",
+          "text": "Owners can remove a founder without cause. For that, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "decisions.founder_remove_cause",
+          "text": "Owners can remove a founder for cause. For that, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.vested_shares_survive_removal",
+          "text": "Losing a seat never takes away shares that have already vested. Control and ownership are separate.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.on_leave",
+          "text": "When a founder's seat ends, their shares that have not vested yet are cancelled.",
+          "machine": true
+        },
+        {
+          "section": "founders",
+          "path": "founders.accelerate_on_removal_without_cause_bp",
+          "text": "A founder removed without cause vests 25% of their unvested shares at once.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.general",
+          "text": "For an ordinary resolution, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.issue",
+          "text": "For issuing new shares, more than half of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.spend",
+          "text": "For spending above the treasury limit, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend",
+          "text": "For changing this charter, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.founder_appoint",
+          "text": "For appointing a new founder, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.milestone",
+          "text": "For agreeing a milestone was met, more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.sale",
+          "text": "For selling or merging the company, more than two thirds of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.dissolve",
+          "text": "For dissolving the company, more than three quarters of the votes cast must be yes, at least half of all votes must take part.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.min_period_blocks",
+          "text": "Every vote stays open at least 1,008 blocks (about 1 week). A ballot counts when a Bitcoin block at or before the closing height anchors it.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.unvested_votes",
+          "text": "Shares vote from the day they are issued, vested or not.",
+          "machine": true
+        },
+        {
+          "section": "voting",
+          "path": "voting.snapshot",
+          "text": "Voting power is counted at the moment a proposal enters the register, so nobody can buy votes after seeing it.",
+          "machine": true
+        },
+        {
+          "section": "protections",
+          "path": "protections.preemptive_rights",
+          "text": "Before new shares go to anyone else, existing owners may buy their pro rata share on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.report_every_blocks",
+          "text": "Founders must post a signed update at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "protections",
+          "path": "protections.conflict_disclosure",
+          "text": "Anyone with a conflict of interest must disclose it before a vote it touches.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.signers",
+          "text": "There is no treasury yet. When there is, its keys and signing threshold are set by amendment.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.spend_vote_above_sats",
+          "text": "Spending more than 10,000,000 sats in one decision needs a vote: more than half of the votes cast must be yes, at least 33.34% of all votes must take part.",
+          "machine": false
+        },
+        {
+          "section": "treasury",
+          "path": "treasury.report_every_blocks",
+          "text": "A treasury report is due at least every 13,140 blocks (about 3 months).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.lockup_blocks",
+          "text": "Shares cannot change hands for 52,560 blocks (about 1 year) after they are issued, longer if the law requires.",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.rofr_blocks",
+          "text": "Before shares go to an outsider, the company may buy them on the same terms within 2,016 blocks (about 2 weeks).",
+          "machine": false
+        },
+        {
+          "section": "transfers",
+          "path": "transfers.holders",
+          "text": "Only holders the company has approved (for eligibility and the law) may hold shares.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.drag_along_bp",
+          "text": "If owners of more than three quarters of the votes agree to sell the company, everyone sells on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.tag_along",
+          "text": "If anyone sells a controlling stake, every other owner may sell alongside on the same terms.",
+          "machine": false
+        },
+        {
+          "section": "exits",
+          "path": "exits.dissolve",
+          "text": "To dissolve, more than three quarters of the votes cast must be yes, at least half of all votes must take part. Then debts are paid, then share classes by rank, then the rest pro rata.",
+          "machine": false
+        },
+        {
+          "section": "decisions",
+          "path": "decisions.amend.note",
+          "text": "Every change to this charter is a vote, shown as a redline before anyone signs.",
+          "machine": true
+        }
+      ],
+      "lint": [
+        {
+          "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        }
+      ]
+    },
+    {
+      "name": "the default charter with a host witness",
+      "charter": {
+        "version": 1,
+        "registrar": {
+          "by": "founders",
+          "threshold": "majority"
+        },
+        "witness": {
+          "address": "bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj",
+          "grace_blocks": 1008
+        },
+        "classes": [
+          {
+            "id": "common",
+            "name": "Common",
+            "authorized": 100000000,
+            "votes_per_share": 1,
+            "sunset": null,
+            "liquidation_rank": 0
+          }
+        ],
+        "founders": {
+          "term_blocks": 105120,
+          "renewal_window_blocks": 4032,
+          "on_leave": "cancel_unvested",
+          "accelerate_on_removal_without_cause_bp": 2500,
+          "vested_shares_survive_removal": true
+        },
+        "decisions": {
+          "general": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "spend": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "issue": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "amend": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_renew": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_remove": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "founder_remove_cause": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "founder_appoint": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "milestone": {
+            "by": "vote",
+            "threshold_bp": 5000,
+            "quorum_bp": 3334,
+            "founder_consent": false
+          },
+          "sale": {
+            "by": "vote",
+            "threshold_bp": 6666,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          },
+          "dissolve": {
+            "by": "vote",
+            "threshold_bp": 7500,
+            "quorum_bp": 5000,
+            "founder_consent": false
+          }
+        },
+        "voting": {
+          "min_period_blocks": 1008,
+          "unvested_votes": true
+        },
+        "protections": {
+          "preemptive_rights": true,
+          "report_every_blocks": 13140,
+          "conflict_disclosure": true
+        },
+        "treasury": {
+          "spend_vote_above_sats": 10000000,
+          "signers": [],
+          "threshold": 0,
+          "report_every_blocks": 13140
+        },
+        "transfers": {
+          "lockup_blocks": 52560,
+          "rofr_blocks": 2016,
+          "holders": "approved"
+        },
+        "exits": {
+          "drag_along_bp": 7500,
+          "tag_along": true
+        },
+        "clauses": []
+      },
+      "context": null,
+      "explain": [
+        {
+          "section": "registrar",
+          "path": "registrar",
+          "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "Every signature is published through a witness, key bc1pan4szzggtg9rudp5lt4tyr5aprjmflwg2wxy8zarue6gxjw47f0s7sdrjj, which lists it in a signed checkpoint. A signature counts from when it was both anchored in Bitcoin and listed, so a record kept private and shown later counts only from then. If the witness goes about 1 week (1,008 blocks) without a checkpoint, it stops counting: signatures then count from their anchors alone, never from before that. The witness cannot be changed.",
           "machine": true
         },
         {
@@ -333,6 +679,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -455,6 +802,12 @@
           "section": "registrar",
           "path": "registrar",
           "text": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
           "machine": true
         },
         {
@@ -653,6 +1006,12 @@
       "lint": [
         {
           "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        },
+        {
+          "level": "danger",
           "code": "entrenched",
           "path": "decisions.founder_remove",
           "text": "Founders hold 80% of the votes. Removing one needs more than two thirds yes, so owners cannot remove a founder without founders' own votes."
@@ -673,6 +1032,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -798,6 +1158,12 @@
           "machine": true
         },
         {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
+          "machine": true
+        },
+        {
           "section": "classes",
           "path": "classes[0]",
           "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
@@ -990,7 +1356,14 @@
           "machine": true
         }
       ],
-      "lint": []
+      "lint": [
+        {
+          "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        }
+      ]
     },
     {
       "name": "the default charter, founders are the only holders",
@@ -1000,6 +1373,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -1125,6 +1499,12 @@
           "machine": true
         },
         {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
+          "machine": true
+        },
+        {
           "section": "classes",
           "path": "classes[0]",
           "text": "Common shares: up to 100,000,000 may exist, each with one vote.",
@@ -1317,7 +1697,14 @@
           "machine": true
         }
       ],
-      "lint": []
+      "lint": [
+        {
+          "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        }
+      ]
     },
     {
       "name": "key registrar, three classes, a treasury, few protections",
@@ -1331,6 +1718,7 @@
           ],
           "threshold": 2
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -1476,6 +1864,12 @@
           "section": "registrar",
           "path": "registrar",
           "text": "The register of who owns what is kept by 2 named keys, 2 of which must sign each change. They can record only changes these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
           "machine": true
         },
         {
@@ -1685,6 +2079,12 @@
       ],
       "lint": [
         {
+          "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        },
+        {
           "level": "warn",
           "code": "amend_weaker",
           "path": "decisions.sale",
@@ -1700,6 +2100,7 @@
           "by": "founders",
           "threshold": 1
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -1823,6 +2224,12 @@
           "section": "registrar",
           "path": "registrar",
           "text": "The register of who owns what is kept by the founders: any one seated founder must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
           "machine": true
         },
         {
@@ -2045,6 +2452,12 @@
       "lint": [
         {
           "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        },
+        {
+          "level": "danger",
           "code": "amend_by_founders",
           "path": "decisions.amend",
           "text": "The founders alone can change this charter, so every owner protection in it is at their discretion."
@@ -2143,6 +2556,7 @@
           "by": "founders",
           "threshold": 2
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -2275,6 +2689,12 @@
           "section": "registrar",
           "path": "registrar",
           "text": "The register of who owns what is kept by the founders: any 2 seated founders must sign each change, and only a change these rules allow.",
+          "machine": true
+        },
+        {
+          "section": "registrar",
+          "path": "witness",
+          "text": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
           "machine": true
         },
         {
@@ -2484,6 +2904,12 @@
       ],
       "lint": [
         {
+          "level": "danger",
+          "code": "no_witness",
+          "path": "witness",
+          "text": "No witness publishes this venture's records, so a ballot or entry signed and anchored in private can be shown later and undo a resolved vote or take an entry's place in the register."
+        },
+        {
           "level": "warn",
           "code": "amend_weaker",
           "path": "decisions.founder_remove",
@@ -2555,6 +2981,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -2672,6 +3099,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -2795,6 +3223,13 @@
           "kind": "same",
           "before": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow.",
           "after": "The register of who owns what is kept by the founders: a majority of the seated founders must sign each change, and only a change these rules allow."
+        },
+        {
+          "path": "witness",
+          "section": "registrar",
+          "kind": "same",
+          "before": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved.",
+          "after": "There is no witness: a signature counts from its Bitcoin anchor alone, so a record signed and anchored in private can be shown later and undo what others built on, even a vote already resolved."
         },
         {
           "path": "classes[0]",

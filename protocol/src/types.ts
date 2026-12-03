@@ -107,10 +107,28 @@ export type Registrar =
   | { by: "founders"; threshold: number | "majority" }
   | { by: "keys"; addresses: Address[]; threshold: number };
 
+/**
+ * The publication witness (DECISIONS D16). It lists each signature it publishes in a signed,
+ * chained checkpoint, and a signature counts from the later of its own anchor and the first
+ * checkpoint that lists it. A record signed and anchored in private, then revealed later, so takes
+ * effect late instead of rewriting what others already built on.
+ */
+export interface Witness {
+  address: Address;
+  /**
+   * The witness checkpoints at least this often, even with nothing new. After a longer silence it
+   * no longer counts: signatures it never listed count from their anchors, but never from before
+   * the silence ran out.
+   */
+  grace_blocks: number;
+}
+
 export interface Charter {
   /** The charter's own version: 1 for the first adopted, +1 at each amendment. */
   version: number;
   registrar: Registrar;
+  /** null: no witness, and a signature counts from its anchor alone. Fixed for the venture's life. */
+  witness: Witness | null;
   classes: ShareClass[];
   founders: FounderPolicy;
   decisions: Record<DecisionKey, DecisionRule>;
@@ -299,7 +317,24 @@ export interface UpdateBody {
   height: Height;
 }
 
-export type DetachedBody = BallotBody | UpdateBody;
+/**
+ * A witness's checkpoint: the signatures it has published for a venture since its previous one.
+ * Signed by the charter's witness alone. Each witness keeps one chain per venture; two checkpoints
+ * after the same one are proof it equivocated.
+ */
+export interface CheckpointBody {
+  cohold: 1;
+  type: "checkpoint";
+  venture: RecordId;
+  /** The witness's previous checkpoint for this venture, or null for its first. */
+  prev: RecordId | null;
+  /** The tip the witness saw. */
+  height: Height;
+  /** Signatures first published since `prev`, each `<record id>:<address>`, sorted, once each. */
+  seen: string[];
+}
+
+export type DetachedBody = BallotBody | UpdateBody | CheckpointBody;
 export type RecordBody = FormationBody | RegisterBody | DetachedBody;
 export type RecordType = RecordBody["type"];
 

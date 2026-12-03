@@ -56,14 +56,25 @@ test("a bundle verifies end to end, and a forged signer is refused", async () =>
   assert.throws(() => fold(rep2.records, { at: 1_000_000, provisional: true }), /not signed by/);
 });
 
-test("the default charter explains every rule and lints clean", () => {
-  const c = defaultCharter();
+test("the default charter explains every rule and lints clean once a host witnesses it", () => {
+  const c = defaultCharter(BEN.address);
   const s = explain(c);
   assert.ok(s.length > 25);
   assert.ok(s.every((x) => x.text.length > 10 && !x.text.includes("undefined")));
+  assert.match(
+    s.find((x) => x.path === "witness")?.text ?? "",
+    new RegExp(`witness, key ${BEN.address}`),
+  );
   assert.deepEqual(
     lint(c).filter((f) => f.level !== "info"),
     [],
+  );
+  // With no witness, signing it needs the danger acknowledged.
+  assert.deepEqual(
+    lint(defaultCharter())
+      .filter((f) => f.level !== "info")
+      .map((f) => [f.level, f.code, f.path]),
+    [["danger", "no_witness", "witness"]],
   );
 });
 

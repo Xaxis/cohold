@@ -8,6 +8,7 @@ import type {
   Action,
   BallotBody,
   Charter,
+  CheckpointBody,
   DecisionKey,
   DecisionRule,
   Entity,
@@ -20,6 +21,7 @@ import type {
   ShareClass,
   Tally,
   Vesting,
+  Witness,
 } from "./types.ts";
 import { DECISIONS } from "./types.ts";
 
@@ -117,6 +119,21 @@ const height = (v: unknown, path: string) => int(v, path, 0, MAX_HEIGHT);
 const blocks = (v: unknown, path: string) => int(v, path, 0, MAX_HEIGHT);
 const shares = (v: unknown, path: string) => int(v, path, 1, MAX_SHARES);
 
+/** A witness may go quiet for a day at the least and a year at the most before it stops counting. */
+export const WITNESS_GRACE = { min: 144, max: 52_560 } as const;
+
+function witness(v: unknown, path: string): Witness | null {
+  if (v === null) return null;
+  const o = obj(v, path, ["address", "grace_blocks"]);
+  return {
+    address: address(o.address, `${path}.address`),
+    grace_blocks: int(o.grace_blocks, `${path}.grace_blocks`, WITNESS_GRACE.min, WITNESS_GRACE.max),
+  };
+}
+
+/** A checkpoint lists signatures as `<record id>:<address>`. */
+const SEEN = /^([0-9a-f]{64}):(.+)$/;
+
 function shareClass(v: unknown, path: string): ShareClass {
   const o = obj(v, path, [
     "id",
@@ -207,6 +224,7 @@ export function parseCharter(v: unknown, path = "charter"): Charter {
   const o = obj(v, path, [
     "version",
     "registrar",
+    "witness",
     "classes",
     "founders",
     "decisions",
@@ -289,6 +307,7 @@ export function parseCharter(v: unknown, path = "charter"): Charter {
   return {
     version: int(o.version, `${path}.version`, 1, 1_000_000),
     registrar: registrar(o.registrar, `${path}.registrar`),
+    witness: witness(o.witness, `${path}.witness`),
     classes,
     founders: {
       term_blocks,
@@ -661,6 +680,29 @@ export function parseBody(v: unknown): RecordBody {
         text: str(o.text, "body.text", 50_000, 1),
         height: height(o.height, "body.height"),
       };
+    }
+    case "checkpoint": {
+      const o = obj(v, "body", ["cohold", "type", "venture", "prev", "height", "seen"]);
+      const seen = arr(o.seen, "body.seen", 10_000).map((x, i) => {
+        const at = `body.seen[${String(i)}]`;
+        const m = SEEN.exec(str(x, at, 200, 1));
+        if (!m) throw new ParseError(at, "expected <record id>:<address>");
+        address(m[2] as string, at);
+        return m[0];
+      });
+      for (let i = 1; i < seen.length; i++) {
+        if ((seen[i - 1] as string) >= (seen[i] as string))
+          throw new ParseError(`body.seen[${String(i)}]`, "must be sorted and listed once");
+      }
+      const b: CheckpointBody = {
+        cohold: 1,
+        type: "checkpoint",
+        venture: hex64(o.venture, "body.venture"),
+        prev: o.prev === null ? null : hex64(o.prev, "body.prev"),
+        height: height(o.height, "body.height"),
+        seen,
+      };
+      return b;
     }
     default:
       throw new ParseError("body.type", "unknown record type");

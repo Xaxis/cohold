@@ -37,6 +37,7 @@ import { stateRootOf, summarize } from "../src/root.ts";
 import type {
   BallotBody,
   Charter,
+  CheckpointBody,
   DecisionRule,
   FormationBody,
   Height,
@@ -70,9 +71,13 @@ import {
   H0,
   issuance,
   type Key,
+  key,
   SIGNED_AT,
   twoFounders,
 } from "../test/kit.ts";
+
+/** The publication witness in witness.json and records.json. */
+const WIT = key("Witness", 9);
 
 const OUT = new URL("../vectors/", import.meta.url);
 const TERM = 2 * BLOCKS_PER_YEAR;
@@ -431,6 +436,17 @@ function recordBodies(): { name: string; body: RecordBody }[] {
     },
     { name: "resign", body: b.RS },
     { name: "update", body: b.U1 },
+    {
+      name: "checkpoint",
+      body: {
+        cohold: 1,
+        type: "checkpoint",
+        venture: v,
+        prev: null,
+        height: H0 + 2,
+        seen: [`${v}:${ADA.address}`, `${v}:${BEN.address}`].sort(),
+      } satisfies CheckpointBody,
+    },
   ];
 }
 
@@ -1520,6 +1536,7 @@ function charterCases() {
   });
   const list: [string, Charter, LintContext | null][] = [
     ["the default charter", defaultCharter(), null],
+    ["the default charter with a host witness", defaultCharter(WIT.address), null],
     [
       "the default charter, founders holding 80% among 5 holders",
       defaultCharter(),
@@ -1883,6 +1900,7 @@ function brief(s: VentureState) {
       ballots: p.ballots,
     })),
     updates: s.updates.map((u) => ({ id: u.id, author: u.author, anchored: u.anchored })),
+    witness: s.witness,
   });
 }
 
@@ -3211,6 +3229,154 @@ function rules() {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// witness.json
+// ---------------------------------------------------------------------------------------------
+
+function witnessCases() {
+  const list: Scenario[] = [];
+  const closes = H0 + 10 + BLOCKS_PER_WEEK;
+  const sigsOf = (...rs: SignedRecord[]) =>
+    rs.flatMap((r) => [...r.signatures.keys()].map((a) => `${r.id}:${a}`)).sort();
+  const cp = (v: RecordId, prev: SignedRecord | null, height: Height, seen: SignedRecord[]) =>
+    asSigned(
+      {
+        cohold: 1,
+        type: "checkpoint",
+        venture: v,
+        prev: prev?.id ?? null,
+        height,
+        seen: sigsOf(...seen),
+      } satisfies CheckpointBody,
+      [WIT],
+      height,
+    );
+  const T = { yes: 6_000_000, no: 0, abstain: 0, total: 10_000_000, passed: true };
+  const rollback = (charter: Charter) => {
+    const f = twoFounders(charter);
+    const p = asSigned(prop(f.id, f.id, H0 + 10, {}), [ADA], H0 + 10);
+    const yes = asSigned(ballotOf(f.id, p.id, ADA, "yes"), [ADA], H0 + 20);
+    const hidden = asSigned(ballotOf(f.id, p.id, BEN, "no"), [BEN], H0 + 30);
+    const r = asSigned(
+      {
+        cohold: 1,
+        type: "resolution",
+        venture: f.id,
+        prev: p.id,
+        height: closes + 1,
+        proposal: p.id,
+        basis: "deadline",
+        ballots: [yes.id],
+        tally: T,
+      } satisfies ResolutionBody,
+      [ADA],
+      closes + 1,
+    );
+    return { ...f, p, yes, hidden, r };
+  };
+  {
+    const x = rollback(defaultCharter());
+    list.push({
+      name: "no witness: a ballot anchored before the close but revealed after the resolution undoes it",
+      records: [x.rec, x.p, x.yes, x.r, x.hidden],
+      folds: [[closes + 100, false]],
+      want: /(?=.*"status":"rejected")(?=.*"status":"closed")/,
+    });
+  }
+  {
+    const x = rollback(defaultCharter(WIT.address));
+    const c1 = cp(x.id, null, H0 + 2, [x.rec]);
+    const c2 = cp(x.id, c1, H0 + 11, [x.p]);
+    const c3 = cp(x.id, c2, H0 + 21, [x.yes]);
+    const c4 = cp(x.id, c3, closes + 2, [x.r]);
+    const c5 = cp(x.id, c4, closes + 50, [x.hidden]);
+    list.push({
+      name: "witness: the same ballot counts from the checkpoint that first lists it, after the close, so the resolution stands",
+      records: [x.rec, x.p, x.yes, x.r, x.hidden, c1, c2, c3, c4, c5],
+      folds: [
+        [H0 + 15, false],
+        [closes + 100, false],
+      ],
+      want: /"status":"resolved".*"checkpoints":5/,
+    });
+  }
+  {
+    const f = twoFounders(defaultCharter(WIT.address));
+    const published = asSigned(prop(f.id, f.id, H0 + 10, {}), [ADA], H0 + 10);
+    const rival = asSigned(prop(f.id, f.id, H0 + 5, { title: "A rival plan" }), [BEN], H0 + 5);
+    const c1 = cp(f.id, null, H0 + 2, [f.rec]);
+    const c2 = cp(f.id, c1, H0 + 11, [published]);
+    const c3 = cp(f.id, c2, H0 + 300, [rival]);
+    list.push({
+      name: "witness: an entry anchored first but published later does not take the slot",
+      records: [f.rec, published, rival, c1, c2, c3],
+      folds: [[H0 + 400, false]],
+      want: /another entry took this place|"status":"orphaned"/,
+    });
+  }
+  {
+    const f = twoFounders(defaultCharter(WIT.address));
+    const c1 = cp(f.id, null, H0 + 2, [f.rec]);
+    const p = asSigned(prop(f.id, f.id, H0 + 500, {}), [ADA], H0 + 500);
+    const late = cp(f.id, c1, H0 + 1200, [p]);
+    list.push({
+      name: "witness silent past its grace: signatures it never listed count from their anchors, never before the silence ran out, and its later checkpoints do not count",
+      records: [f.rec, p, c1, late],
+      folds: [
+        [H0 + 900, false],
+        [H0 + 1100, false],
+        [H0 + 1300, false],
+        [H0 + 50_000, true],
+      ],
+      want: /"silent_from":901010/,
+    });
+  }
+  {
+    const f = twoFounders(defaultCharter(WIT.address));
+    const p = asSigned(prop(f.id, f.id, H0 + 10, {}), [ADA], H0 + 10);
+    const c1 = cp(f.id, null, H0 + 2, [f.rec]);
+    const honest = cp(f.id, c1, H0 + 20, []);
+    const forged = cp(f.id, c1, H0 + 30, [p]);
+    const impostor = asSigned(
+      { ...(forged.body as CheckpointBody), height: H0 + 25 },
+      [ADA],
+      H0 + 25,
+    );
+    list.push({
+      name: "witness equivocates: the earliest of two checkpoints after the same one counts, the other is proof; a checkpoint by anyone else has no effect",
+      records: [f.rec, p, c1, honest, forged, impostor],
+      folds: [[H0 + 100, false]],
+      want: /equivocated.*not signed by the venture's witness|not signed by the venture's witness.*equivocated/,
+    });
+  }
+  {
+    const f = twoFounders(defaultCharter(WIT.address));
+    const p = asSigned(prop(f.id, f.id, H0 + 10, {}), [ADA], H0 + 10);
+    const c1 = cp(f.id, null, H0 + 2, [f.rec]);
+    const stuck = asSigned(cp(f.id, c1, H0 + 11, [p]).body as CheckpointBody, [WIT], null);
+    const c3 = cp(f.id, stuck, H0 + 60, []);
+    const high = asSigned(
+      { ...(cp(f.id, c3, H0 + 90, []).body as CheckpointBody) },
+      [WIT],
+      H0 + 80,
+    );
+    list.push({
+      name: "a checkpoint whose proof never completes counts from its next anchored descendant; one anchored below its declared height counts from its anchor",
+      records: [f.rec, p, c1, stuck, c3, high],
+      folds: [
+        [H0 + 50, false],
+        [H0 + 100, false],
+      ],
+      want: /"checkpoints":4,"last":900080/,
+    });
+  }
+  runScenarios(
+    "witness",
+    `The publication witness (DECISIONS D16, REGISTER.md section 15): a signature counts from the later of its anchor and the first checkpoint on the witness's chain that lists it. ${SCENARIO_FORMAT} Each state also has \`witness\`: the chain as the fold counts it.`,
+    list,
+  );
+}
+
 if (import.meta.main) {
   mkdirSync(OUT, { recursive: true });
   canonicalCases();
@@ -3224,4 +3390,5 @@ if (import.meta.main) {
   refusals();
   seats();
   rules();
+  witnessCases();
 }

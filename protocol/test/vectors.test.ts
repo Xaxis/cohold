@@ -48,6 +48,7 @@ const FILES = [
   "stamps",
   "venture",
   "vesting",
+  "witness",
 ];
 const load = <T>(name: string): T =>
   JSON.parse(readFileSync(new URL(`${name}.json`, DIR), "utf8")) as T;
@@ -415,7 +416,7 @@ describe("venture.json", async () => {
   }
 });
 
-for (const file of ["refusals", "seats", "rules"]) {
+for (const file of ["refusals", "seats", "rules", "witness"]) {
   describe(`${file}.json`, () => {
     const v = load<{
       bodies: Record<string, RecordBody>;

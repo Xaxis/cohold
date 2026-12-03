@@ -25,8 +25,9 @@ including the registrar threshold. How a record completes (the `k`-th smallest a
 group), how an entry's effective height follows, how forks resolve, and how confirmed and
 provisional folds differ. Validation and enactment for each entry type, founder seats (terms,
 lapses, renewal, removal, key changes), vesting arithmetic, vote snapshots, ballots and the
-effective close, counting rules, resolutions, updates, and the state root. It ends with the open
-issues found while writing these specs.
+effective close, counting rules, resolutions, updates, the state root, and the publication
+witness: how its checkpoints chain, when a signature counts once listed, equivocation and
+silence. It ends with the open issues found while writing these specs.
 
 ## Vectors
 
@@ -42,9 +43,9 @@ error and its path), and whether the input was already canonical, including a lo
 key (refused). A `js_only` list covers values only a JavaScript caller can pass, such as
 `undefined`, `NaN`, a `Date`, a sparse array (refused) and an object without a prototype.
 
-**records.json (19).** One record of every type and every action, each with its body, the exact
-record text (canonical JSON plus LF), its SHA-256 and its id. The first is the formation; the
-others belong to its venture.
+**records.json (20).** One record of every type and every action, a witness checkpoint included,
+each with its body, the exact record text (canonical JSON plus LF), its SHA-256 and its id. The
+first is the formation; the others belong to its venture.
 
 **parse.json (91).** Refusals by the record parser. Each case names a base record in
 records.json, a path to change or drop, and the error path and message expected. An `addresses`
@@ -64,10 +65,11 @@ chosen heights: 52 checks in all.
 vote or missed by one, deadline against consent, founder consent, founders-only rules, and
 weights large enough to need exact arithmetic.
 
-**charter.json (8).** Seven charters with their plain-language sentences and lint findings,
-from the default (which raises nothing) to a founder-friendly charter that raises most codes.
-Between them they raise every lint code and every form of the registrar sentence. One redline
-shows three changes and a new clause.
+**charter.json (9).** Eight charters with their plain-language sentences and lint findings,
+from the default to a founder-friendly charter that raises most codes. The default with a host
+witness raises nothing and gives the witness sentence; the others name none, so each raises
+`no_witness` and gives the sentence's no-witness form. Between them they raise every lint code and every form of the registrar
+sentence. One redline shows three changes and a new clause.
 
 **venture.json (10).** A small venture end to end, as a bundle with real stamps and real
 OpenTimestamps proofs anchored to fixture block headers. Ten folds walk it through formation, a
@@ -90,4 +92,17 @@ wrong: the register is the same whatever order the records arrive in, copies of 
 an entry without its signatures has no effect, a provisional projection never moves when records
 took effect, ballots follow their anchors and their holders across key changes, a founder with
 no votes still gives consent, and actions are checked again when a resolution enacts them. The
-vector test also folds every scenario's records in reverse order and expects the same root.
+vector test folds every scenario in refusals.json, seats.json, rules.json and witness.json in
+reverse order and in eight seeded random orders, and expects the same root each time.
+
+**witness.json (11).** Six scenarios of the publication witness. Without a witness, a ballot
+anchored before the close but shown after the resolution undoes it; with one, the same ballot
+counts from the checkpoint that first lists it, after the close, so the resolution stands. An
+entry anchored first but published later does not take the slot. A witness silent past its grace
+stops counting: signatures it never listed count from their anchors, never from before the
+silence ran out, and its later checkpoints do not count, even in a provisional fold far ahead. A
+witness that signs two checkpoints after the same one has the earliest counted and the other
+listed as proof, and a checkpoint signed by another key has no effect. A checkpoint whose proof
+never completes counts from its next anchored descendant, and one anchored below the height it
+declares counts from its anchor. Each state also carries
+`witness`: the chain as the fold counts it.

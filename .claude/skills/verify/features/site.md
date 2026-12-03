@@ -3,7 +3,7 @@
 The landing and explainer pages, the plumbing a host needs, and the job that keeps
 OpenTimestamps proofs moving.
 
-<!-- covers: page:/, page:/how, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors -->
+<!-- covers: page:/, page:/how, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
 
 ## Sub-features
 
@@ -12,8 +12,12 @@ OpenTimestamps proofs moving.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per
-  `web/vercel.json`) resubmits stamps whose first calendar submission failed, upgrades
-  pending proofs, and hourly sweeps expired sign-in rows.
+  `web/vercel.json`) signs the witness checkpoints that are due (`web/server/register/witness.ts`),
+  resubmits stamps whose first calendar submission failed, upgrades pending proofs, and hourly
+  sweeps expired sign-in rows.
+- witness: `/api/witness` answers this host's publication witness (D16):
+  `{"address":"bc1p...","grace_blocks":1008,"heartbeat_blocks":144}`, or `"address":null` when
+  `WITNESS_KEY` is unset (new charters then name no witness, and lint marks them danger).
 
 ## How to reach it
 
@@ -26,7 +30,7 @@ Static: `pnpm typecheck`, `pnpm lint`.
 Runtime:
 
 ```sh
-for u in / /how /api/health /robots.txt /sitemap.xml /manifest.webmanifest /no-such; do
+for u in / /how /api/health /api/witness /robots.txt /sitemap.xml /manifest.webmanifest /no-such; do
   printf "%s " $u; curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT$u; done
 curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT/api/cron/anchors          # 401
 S="$(grep '^CRON_SECRET=' .env | cut -d= -f2- | tr -d '"')"
@@ -35,11 +39,17 @@ curl -s -H "authorization: Bearer $S" localhost:$PORT/api/cron/anchors
 
 Proves it when: every page answers 200 and `/no-such` 404; the cron answers 401 without the
 secret, and with it a body like
-`{"submitted":{"submitted":0,"failed":0},"anchors":{"checked":5,"confirmed":0},"swept":...}`.
+`{"checkpoints":{"ventures":0,"signed":0},"submitted":{"submitted":0,"failed":0},"anchors":{"checked":5,"confirmed":0},"swept":...}`.
+`curl -s localhost:$PORT/api/witness` names a `bc1p` address when `WITNESS_KEY` is set
+(`web/.env.local` has a local one; production's is made once by `deploy.sh`).
 
 ## Gotchas
 
-- Never print `CRON_SECRET`; read it into a variable as above.
+- Never print `CRON_SECRET` or `WITNESS_KEY`; read them into a variable as above.
+- Never change production's `WITNESS_KEY`: every charter made there names its address, and a new
+  key leaves them all with a silent witness. The local key and production's differ, so each cron
+  only checkpoints the ventures that name its own key.
+- The local cron also upgrades production's pending proofs (shared database); that is safe.
 - Pages answer only on the host in `PUBLIC_ORIGIN` (`web/server/canonical.ts`); any other host
   gets a 308 there, so a local run must set `PUBLIC_ORIGIN` to its own origin, port included.
   APIs answer on every host.

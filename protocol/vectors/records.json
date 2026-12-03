@@ -31,6 +31,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -192,8 +193,8 @@
           }
         ]
       },
-      "text": "{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":105120,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":1,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true}},\"cohold\":1,\"entity\":null,\"founders\":[{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"role\":\"Founder\"},{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"role\":\"Founder\"}],\"height\":900000,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"register_ref\":\"\",\"shares\":6000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"register_ref\":\"\",\"shares\":4000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[{\"deadline\":1005120,\"id\":\"launch\",\"resolver\":{\"address\":\"bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj\",\"by\":\"signature\"},\"shares\":1000000,\"title\":\"Public launch\"}],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"register_ref\":\"\",\"shares\":1000000,\"vesting\":null}],\"name\":\"Acme Labs\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"type\":\"formation\"}\n",
-      "id": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971"
+      "text": "{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":105120,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":1,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true},\"witness\":null},\"cohold\":1,\"entity\":null,\"founders\":[{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"role\":\"Founder\"},{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"role\":\"Founder\"}],\"height\":900000,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"register_ref\":\"\",\"shares\":6000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"register_ref\":\"\",\"shares\":4000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[{\"deadline\":1005120,\"id\":\"launch\",\"resolver\":{\"address\":\"bc1pjvtc2mkj9vmfneuj7w9dsqle70a040ms5tyfswhhz4vjyskznj5ql45vlj\",\"by\":\"signature\"},\"shares\":1000000,\"title\":\"Public launch\"}],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"register_ref\":\"\",\"shares\":1000000,\"vesting\":null}],\"name\":\"Acme Labs\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"type\":\"formation\"}\n",
+      "id": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5"
     },
     {
       "name": "issue authorized by a resolution",
@@ -201,10 +202,10 @@
       "body": {
         "cohold": 1,
         "type": "issue",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "3b4919c772ca582ed9922608ae9c6c89b02e8731b0c126afd8f4935c637d9cd8",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "21e7ac86244395479bb6c3a75bee8038ebcfdc427f70b239dc81bbbf80d56a76",
         "height": 901103,
-        "authority": "3b4919c772ca582ed9922608ae9c6c89b02e8731b0c126afd8f4935c637d9cd8",
+        "authority": "21e7ac86244395479bb6c3a75bee8038ebcfdc427f70b239dc81bbbf80d56a76",
         "issuances": [
           {
             "holder": "bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s",
@@ -222,8 +223,8 @@
           }
         ]
       },
-      "text": "{\"authority\":\"3b4919c772ca582ed9922608ae9c6c89b02e8731b0c126afd8f4935c637d9cd8\",\"cohold\":1,\"height\":901103,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s\",\"name\":\"Eve\",\"register_ref\":\"\",\"shares\":500000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":901000}}],\"prev\":\"3b4919c772ca582ed9922608ae9c6c89b02e8731b0c126afd8f4935c637d9cd8\",\"type\":\"issue\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "735cf105f67cbc0415685c0fa4996536643cba14a8295de4a05b99202fc726c9"
+      "text": "{\"authority\":\"21e7ac86244395479bb6c3a75bee8038ebcfdc427f70b239dc81bbbf80d56a76\",\"cohold\":1,\"height\":901103,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s\",\"name\":\"Eve\",\"register_ref\":\"\",\"shares\":500000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":901000}}],\"prev\":\"21e7ac86244395479bb6c3a75bee8038ebcfdc427f70b239dc81bbbf80d56a76\",\"type\":\"issue\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "859024882c37fb9d778ae315e03d60da1e900f3b78ca351d99680ed98dffe38a"
     },
     {
       "name": "issue authorized by the founders",
@@ -231,8 +232,8 @@
       "body": {
         "cohold": 1,
         "type": "issue",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900005,
         "authority": "founders",
         "issuances": [
@@ -246,8 +247,8 @@
           }
         ]
       },
-      "text": "{\"authority\":\"founders\",\"cohold\":1,\"height\":900005,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"register_ref\":\"\",\"shares\":250000,\"vesting\":null}],\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"type\":\"issue\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "71bef2c3b88b0110769f73d6d8c62a412f03d50c18854a6cf6147477dfcad775"
+      "text": "{\"authority\":\"founders\",\"cohold\":1,\"height\":900005,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"register_ref\":\"\",\"shares\":250000,\"vesting\":null}],\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"type\":\"issue\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "41f4bbdef18a7f3de27fb76679735cf3142e74013d12b54a32407233ad029520"
     },
     {
       "name": "proposal with an issue action",
@@ -255,8 +256,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900010,
         "decision": "issue",
         "title": "Hire Eve",
@@ -282,8 +283,8 @@
         },
         "closes": 901100
       },
-      "text": "{\"action\":{\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s\",\"name\":\"Eve\",\"register_ref\":\"\",\"shares\":500000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":901000}}],\"type\":\"issue\"},\"closes\":901100,\"cohold\":1,\"decision\":\"issue\",\"height\":900010,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Grant Eve 500,000 common shares on the standard four-year schedule.\",\"title\":\"Hire Eve\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a"
+      "text": "{\"action\":{\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1paecncecu260mkwvsr63lw5v4s496v9gfn2en56hv4f0d2w2j97fsmfm28s\",\"name\":\"Eve\",\"register_ref\":\"\",\"shares\":500000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":901000}}],\"type\":\"issue\"},\"closes\":901100,\"cohold\":1,\"decision\":\"issue\",\"height\":900010,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Grant Eve 500,000 common shares on the standard four-year schedule.\",\"title\":\"Hire Eve\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31"
     },
     {
       "name": "proposal with no action",
@@ -291,8 +292,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "f28731d8cebb661b024278586495831d97053f96e4bd1d86928b73a5c6ed0f0f",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "6cf50958da9af9e9f33ecfaae3947ea15869bb8fae800aace11a820a124ecd9e",
         "height": 980000,
         "decision": "general",
         "title": "Open a second office",
@@ -300,8 +301,8 @@
         "action": null,
         "closes": 981100
       },
-      "text": "{\"action\":null,\"closes\":981100,\"cohold\":1,\"decision\":\"general\",\"height\":980000,\"prev\":\"f28731d8cebb661b024278586495831d97053f96e4bd1d86928b73a5c6ed0f0f\",\"text\":\"\",\"title\":\"Open a second office\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "4ccae9bbf780a3264c4ff494aa4a56d82ec26c6c2a7ac59aaa8802d25465c875"
+      "text": "{\"action\":null,\"closes\":981100,\"cohold\":1,\"decision\":\"general\",\"height\":980000,\"prev\":\"6cf50958da9af9e9f33ecfaae3947ea15869bb8fae800aace11a820a124ecd9e\",\"text\":\"\",\"title\":\"Open a second office\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "ab1fa86d6209eff09e3cb38769dd6bdb15a10b93d66f90d5785623cb648ff699"
     },
     {
       "name": "proposal to amend",
@@ -309,8 +310,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "amend",
         "title": "A amend proposal",
@@ -323,6 +324,7 @@
               "by": "founders",
               "threshold": "majority"
             },
+            "witness": null,
             "classes": [
               {
                 "id": "common",
@@ -437,8 +439,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":157680,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":2,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true}},\"type\":\"amend\"},\"closes\":901028,\"cohold\":1,\"decision\":\"amend\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A amend proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "e9f5ca5871466328bd7230f5113dec1201c5975b09b2abe0e423322ab6adc3b3"
+      "text": "{\"action\":{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":157680,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":2,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true},\"witness\":null},\"type\":\"amend\"},\"closes\":901028,\"cohold\":1,\"decision\":\"amend\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A amend proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "4ad94c9d298f157aa269642ae1275c23d66e2af6051c491d45369f68e1915a4d"
     },
     {
       "name": "proposal to remove a founder",
@@ -446,8 +448,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "founder_remove",
         "title": "A founder_remove proposal",
@@ -458,8 +460,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"type\":\"remove_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_remove\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_remove proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "7920c3f14ac0dda838f713ea682564d5871b545601b4409ab4e79e82c5e1e4a1"
+      "text": "{\"action\":{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"type\":\"remove_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_remove\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_remove proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "b1c14b0a399c92a45a5385315fbe3ea9548160fe22e1ae80e4840edb24456c67"
     },
     {
       "name": "proposal to remove a founder for cause",
@@ -467,8 +469,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "founder_remove_cause",
         "title": "A founder_remove_cause proposal",
@@ -479,8 +481,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"type\":\"remove_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_remove_cause\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_remove_cause proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "df794b848c38dba92e8fef5233663976c2db1c89114eb65b50d68965bf0e6075"
+      "text": "{\"action\":{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"type\":\"remove_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_remove_cause\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_remove_cause proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "c64a5d225786b093e7a9775112239e98c2dd2e301b408b5d1872c2ac71146e7f"
     },
     {
       "name": "proposal to appoint a founder",
@@ -488,8 +490,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "founder_appoint",
         "title": "A founder_appoint proposal",
@@ -504,8 +506,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"founder\":{\"address\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"role\":\"CTO\"},\"type\":\"appoint_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_appoint\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_appoint proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "18c14190142de9fbe7d41693cab3891e8bd0e00234180c6509c672e80524ba30"
+      "text": "{\"action\":{\"founder\":{\"address\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"name\":\"Cy\",\"role\":\"CTO\"},\"type\":\"appoint_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_appoint\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_appoint proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "b8e7374dc1dcac66ff4eb7722ae1c1f2c76c206e1f14873cbd2662fe4308d5ef"
     },
     {
       "name": "proposal to renew a founder",
@@ -513,8 +515,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "founder_renew",
         "title": "A founder_renew proposal",
@@ -526,8 +528,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"term\":2,\"type\":\"renew_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_renew\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_renew proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "fcd98e8e06e2c8330d7054a329fbc9a70afdd1e988858f74b468efba5471cdf4"
+      "text": "{\"action\":{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"term\":2,\"type\":\"renew_founder\"},\"closes\":901028,\"cohold\":1,\"decision\":\"founder_renew\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A founder_renew proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "f1ab42348b5fa0cbdf0621df65303592a77aae3199920467ffffd4178d28f8df"
     },
     {
       "name": "proposal to agree a milestone",
@@ -535,21 +537,21 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "milestone",
         "title": "A milestone proposal",
         "text": "Why this is a good idea.",
         "action": {
           "type": "milestone",
-          "lot": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971:1",
+          "lot": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:1",
           "milestone": "launch"
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"lot\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971:1\",\"milestone\":\"launch\",\"type\":\"milestone\"},\"closes\":901028,\"cohold\":1,\"decision\":\"milestone\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A milestone proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "66e164c6e3e48b0144227e08a56c9626cf66ce6d96935c14190ceec6bd72c040"
+      "text": "{\"action\":{\"lot\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:1\",\"milestone\":\"launch\",\"type\":\"milestone\"},\"closes\":901028,\"cohold\":1,\"decision\":\"milestone\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A milestone proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "a44c9294811cdc92f86a142404146885b18ed518211dc40b10eed1da758a4e29"
     },
     {
       "name": "proposal to spend",
@@ -557,8 +559,8 @@
       "body": {
         "cohold": 1,
         "type": "proposal",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900020,
         "decision": "spend",
         "title": "A spend proposal",
@@ -571,8 +573,8 @@
         },
         "closes": 901028
       },
-      "text": "{\"action\":{\"purpose\":\"A year of office rent.\",\"sats\":25000000,\"to\":\"bc1q treasury payout to the landlord\",\"type\":\"spend\"},\"closes\":901028,\"cohold\":1,\"decision\":\"spend\",\"height\":900020,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"text\":\"Why this is a good idea.\",\"title\":\"A spend proposal\",\"type\":\"proposal\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "f6fc9b6dc17ddc5e8658191f1b3b52f894fc19192b54bb3cdeefa2f9859fdf7c"
+      "text": "{\"action\":{\"purpose\":\"A year of office rent.\",\"sats\":25000000,\"to\":\"bc1q treasury payout to the landlord\",\"type\":\"spend\"},\"closes\":901028,\"cohold\":1,\"decision\":\"spend\",\"height\":900020,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"text\":\"Why this is a good idea.\",\"title\":\"A spend proposal\",\"type\":\"proposal\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "4a1fcf8de9bd62f6faaf4fe66af90e433f7fd7b156b4061a7e20e55d0d9d419a"
     },
     {
       "name": "ballot",
@@ -580,13 +582,13 @@
       "body": {
         "cohold": 1,
         "type": "ballot",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "proposal": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "proposal": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "voter": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
         "choice": "yes"
       },
-      "text": "{\"choice\":\"yes\",\"cohold\":1,\"proposal\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"type\":\"ballot\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"voter\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\"}\n",
-      "id": "9cfb4677f6b3ce7e00ceb318aa757ed7da7c63b8ed54ed2c4668b31db4b2e36b"
+      "text": "{\"choice\":\"yes\",\"cohold\":1,\"proposal\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"type\":\"ballot\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"voter\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\"}\n",
+      "id": "ffd169a8882d1ae4714f37b2ae24cc474d2df9644fe17139b4964c16df74b38d"
     },
     {
       "name": "resolution",
@@ -594,15 +596,15 @@
       "body": {
         "cohold": 1,
         "type": "resolution",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "height": 901101,
-        "proposal": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "proposal": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "basis": "deadline",
         "ballots": [
-          "9cfb4677f6b3ce7e00ceb318aa757ed7da7c63b8ed54ed2c4668b31db4b2e36b",
-          "d61906f96eb6739f87a5d5b4aa4d5ef4fd81338531c6c9158b87cdbe315f4b10",
-          "f81c80f1b45804be13b246cf1071e151d703f71ae463d0ec3b8e9efd17319410"
+          "7209cf26f95815504dffb33abb17358a785f8d242384a0d3f647816f0d0a38ce",
+          "d4cfd9ed46e4cd21f60cc87c651fe3b4fcf9c39e79f83977bad239402dc1891f",
+          "ffd169a8882d1ae4714f37b2ae24cc474d2df9644fe17139b4964c16df74b38d"
         ],
         "tally": {
           "yes": 7000000,
@@ -612,8 +614,8 @@
           "passed": true
         }
       },
-      "text": "{\"ballots\":[\"9cfb4677f6b3ce7e00ceb318aa757ed7da7c63b8ed54ed2c4668b31db4b2e36b\",\"d61906f96eb6739f87a5d5b4aa4d5ef4fd81338531c6c9158b87cdbe315f4b10\",\"f81c80f1b45804be13b246cf1071e151d703f71ae463d0ec3b8e9efd17319410\"],\"basis\":\"deadline\",\"cohold\":1,\"height\":901101,\"prev\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"proposal\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"tally\":{\"abstain\":0,\"no\":4000000,\"passed\":true,\"total\":11000000,\"yes\":7000000},\"type\":\"resolution\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "3b4919c772ca582ed9922608ae9c6c89b02e8731b0c126afd8f4935c637d9cd8"
+      "text": "{\"ballots\":[\"7209cf26f95815504dffb33abb17358a785f8d242384a0d3f647816f0d0a38ce\",\"d4cfd9ed46e4cd21f60cc87c651fe3b4fcf9c39e79f83977bad239402dc1891f\",\"ffd169a8882d1ae4714f37b2ae24cc474d2df9644fe17139b4964c16df74b38d\"],\"basis\":\"deadline\",\"cohold\":1,\"height\":901101,\"prev\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"proposal\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"tally\":{\"abstain\":0,\"no\":4000000,\"passed\":true,\"total\":11000000,\"yes\":7000000},\"type\":\"resolution\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "21e7ac86244395479bb6c3a75bee8038ebcfdc427f70b239dc81bbbf80d56a76"
     },
     {
       "name": "consent resolution",
@@ -621,13 +623,13 @@
       "body": {
         "cohold": 1,
         "type": "resolution",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "height": 901101,
-        "proposal": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "proposal": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "basis": "consent",
         "ballots": [
-          "9cfb4677f6b3ce7e00ceb318aa757ed7da7c63b8ed54ed2c4668b31db4b2e36b"
+          "ffd169a8882d1ae4714f37b2ae24cc474d2df9644fe17139b4964c16df74b38d"
         ],
         "tally": {
           "yes": 7000000,
@@ -637,8 +639,8 @@
           "passed": true
         }
       },
-      "text": "{\"ballots\":[\"9cfb4677f6b3ce7e00ceb318aa757ed7da7c63b8ed54ed2c4668b31db4b2e36b\"],\"basis\":\"consent\",\"cohold\":1,\"height\":901101,\"prev\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"proposal\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"tally\":{\"abstain\":0,\"no\":4000000,\"passed\":true,\"total\":11000000,\"yes\":7000000},\"type\":\"resolution\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "2f028fcdba50f7ca9f52a0f646bb2cd45b5e11666a204cd515c7f101658439d8"
+      "text": "{\"ballots\":[\"ffd169a8882d1ae4714f37b2ae24cc474d2df9644fe17139b4964c16df74b38d\"],\"basis\":\"consent\",\"cohold\":1,\"height\":901101,\"prev\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"proposal\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"tally\":{\"abstain\":0,\"no\":4000000,\"passed\":true,\"total\":11000000,\"yes\":7000000},\"type\":\"resolution\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "ec73019cf80b2a49cb01e404e886cf30a4e1bc3077998340a5e468fc6aad2a1c"
     },
     {
       "name": "milestone",
@@ -646,15 +648,15 @@
       "body": {
         "cohold": 1,
         "type": "milestone",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "735cf105f67cbc0415685c0fa4996536643cba14a8295de4a05b99202fc726c9",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "859024882c37fb9d778ae315e03d60da1e900f3b78ca351d99680ed98dffe38a",
         "height": 905000,
-        "lot": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971:1",
+        "lot": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:1",
         "milestone": "launch",
         "evidence": "Launched to the public at block 905000."
       },
-      "text": "{\"cohold\":1,\"evidence\":\"Launched to the public at block 905000.\",\"height\":905000,\"lot\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971:1\",\"milestone\":\"launch\",\"prev\":\"735cf105f67cbc0415685c0fa4996536643cba14a8295de4a05b99202fc726c9\",\"type\":\"milestone\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "41c83dc51160c5daa11ecb2db4bdb6f9034ed16d413ccb01370e61063998232f"
+      "text": "{\"cohold\":1,\"evidence\":\"Launched to the public at block 905000.\",\"height\":905000,\"lot\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:1\",\"milestone\":\"launch\",\"prev\":\"859024882c37fb9d778ae315e03d60da1e900f3b78ca351d99680ed98dffe38a\",\"type\":\"milestone\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "753603f8c7cb8ce4757bc3050a475c0737a2fddbf7886417219e6e0b0711b504"
     },
     {
       "name": "rekey",
@@ -662,14 +664,14 @@
       "body": {
         "cohold": 1,
         "type": "rekey",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "height": 900030,
         "from": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
         "to": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k"
       },
-      "text": "{\"cohold\":1,\"from\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"height\":900030,\"prev\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"to\":\"bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\",\"type\":\"rekey\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "238c9e9817327f04432c0db114556de1c728e8f915a5bfa3853431dcd5f02e5a"
+      "text": "{\"cohold\":1,\"from\":\"bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs\",\"height\":900030,\"prev\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"to\":\"bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\",\"type\":\"rekey\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "93ed5756b609a92235e63d4f3731fdab889d874a2106f0e48c01716ce7107009"
     },
     {
       "name": "resign",
@@ -677,13 +679,13 @@
       "body": {
         "cohold": 1,
         "type": "resign",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "prev": "41c83dc51160c5daa11ecb2db4bdb6f9034ed16d413ccb01370e61063998232f",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": "753603f8c7cb8ce4757bc3050a475c0737a2fddbf7886417219e6e0b0711b504",
         "height": 970000,
         "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg"
       },
-      "text": "{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"cohold\":1,\"height\":970000,\"prev\":\"41c83dc51160c5daa11ecb2db4bdb6f9034ed16d413ccb01370e61063998232f\",\"type\":\"resign\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "f28731d8cebb661b024278586495831d97053f96e4bd1d86928b73a5c6ed0f0f"
+      "text": "{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"cohold\":1,\"height\":970000,\"prev\":\"753603f8c7cb8ce4757bc3050a475c0737a2fddbf7886417219e6e0b0711b504\",\"type\":\"resign\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "6cf50958da9af9e9f33ecfaae3947ea15869bb8fae800aace11a820a124ecd9e"
     },
     {
       "name": "update",
@@ -691,13 +693,30 @@
       "body": {
         "cohold": 1,
         "type": "update",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
         "title": "First month",
         "text": "We shipped the private beta and hired Eve.",
         "height": 904380
       },
-      "text": "{\"cohold\":1,\"height\":904380,\"text\":\"We shipped the private beta and hired Eve.\",\"title\":\"First month\",\"type\":\"update\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\"}\n",
-      "id": "5af3f2b155a775c2f860220929a4ede3cfb288681ce3e2063d27b4dd517d6ed8"
+      "text": "{\"cohold\":1,\"height\":904380,\"text\":\"We shipped the private beta and hired Eve.\",\"title\":\"First month\",\"type\":\"update\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "b5b1165af29fab125f429d66c27f04db3871e8a08f83723f3e2a7db0fc927ccc"
+    },
+    {
+      "name": "checkpoint",
+      "type": "checkpoint",
+      "body": {
+        "cohold": 1,
+        "type": "checkpoint",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "prev": null,
+        "height": 900002,
+        "seen": [
+          "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
+          "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9"
+        ]
+      },
+      "text": "{\"cohold\":1,\"height\":900002,\"prev\":null,\"seen\":[\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5:bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\"],\"type\":\"checkpoint\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\"}\n",
+      "id": "5dd9bdd3711573ad92bee1a1d28306faf6af1b27b980f05fb121649da933307b"
     }
   ]
 }

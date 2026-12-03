@@ -284,6 +284,14 @@ export function RecordSummary({
       );
     case "resign":
       return <p style={{ margin: 0 }}>{nameOf(s, body.address)} resigns their founder seat.</p>;
+    case "checkpoint":
+      return (
+        <p style={{ margin: 0 }}>
+          The witness lists {fmt(body.seen.length)} signature{body.seen.length === 1 ? "" : "s"}{" "}
+          published since {body.prev ? "its previous checkpoint" : "the venture formed"}, as of
+          block {fmt(body.height)}.
+        </p>
+      );
     case "update":
       return (
         <div>

@@ -66,6 +66,7 @@
           "by": "founders",
           "threshold": "majority"
         },
+        "witness": null,
         "classes": [
           {
             "id": "common",
@@ -208,23 +209,23 @@
         }
       ]
     },
-    "text": "{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":105120,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":1,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true}},\"cohold\":1,\"entity\":null,\"founders\":[{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"role\":\"Founder\"},{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"role\":\"Founder\"}],\"height\":900000,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"register_ref\":\"\",\"shares\":6000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"register_ref\":\"\",\"shares\":4000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}}],\"name\":\"Acme Labs\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"type\":\"formation\"}\n",
-    "id": "6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572"
+    "text": "{\"charter\":{\"classes\":[{\"authorized\":100000000,\"id\":\"common\",\"liquidation_rank\":0,\"name\":\"Common\",\"sunset\":null,\"votes_per_share\":1}],\"clauses\":[],\"decisions\":{\"amend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"dissolve\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":7500},\"founder_appoint\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_remove\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"founder_remove_cause\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"founder_renew\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"general\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"issue\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":5000},\"milestone\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000},\"sale\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":5000,\"threshold_bp\":6666},\"spend\":{\"by\":\"vote\",\"founder_consent\":false,\"quorum_bp\":3334,\"threshold_bp\":5000}},\"exits\":{\"drag_along_bp\":7500,\"tag_along\":true},\"founders\":{\"accelerate_on_removal_without_cause_bp\":2500,\"on_leave\":\"cancel_unvested\",\"renewal_window_blocks\":4032,\"term_blocks\":105120,\"vested_shares_survive_removal\":true},\"protections\":{\"conflict_disclosure\":true,\"preemptive_rights\":true,\"report_every_blocks\":13140},\"registrar\":{\"by\":\"founders\",\"threshold\":\"majority\"},\"transfers\":{\"holders\":\"approved\",\"lockup_blocks\":52560,\"rofr_blocks\":2016},\"treasury\":{\"report_every_blocks\":13140,\"signers\":[],\"spend_vote_above_sats\":10000000,\"threshold\":0},\"version\":1,\"voting\":{\"min_period_blocks\":1008,\"unvested_votes\":true},\"witness\":null},\"cohold\":1,\"entity\":null,\"founders\":[{\"address\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"role\":\"Founder\"},{\"address\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"role\":\"Founder\"}],\"height\":900000,\"issuances\":[{\"class\":\"common\",\"holder\":\"bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\",\"name\":\"Ada\",\"register_ref\":\"\",\"shares\":6000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}},{\"class\":\"common\",\"holder\":\"bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\",\"name\":\"Ben\",\"register_ref\":\"\",\"shares\":4000000,\"vesting\":{\"cliff_blocks\":52560,\"duration_blocks\":210240,\"milestones\":[],\"period_blocks\":4380,\"start\":900000}}],\"name\":\"Acme Labs\",\"nonce\":\"00112233445566778899aabbccddeeff\",\"type\":\"formation\"}\n",
+    "id": "963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735"
   },
   "signatures": [
     {
       "signer": "Ada",
       "address": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
       "signed_at": "2026-12-01T00:00:00Z",
-      "message": "oc-stamp:v1\naddress: bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\ncontent_hash: sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572\ncontent_length: 2610\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
-      "stamp_id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+      "message": "oc-stamp:v1\naddress: bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9\ncontent_hash: sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735\ncontent_length: 2625\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+      "stamp_id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -238,25 +239,25 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
-      "canonical_sig": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+      "canonical_sig": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "digest": "a75743ce00ec16c59cfbc22897120e811a9d15a9e27102a49cb265f337cd36fc"
     },
     {
       "signer": "Ben",
       "address": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
       "signed_at": "2026-12-01T00:00:00Z",
-      "message": "oc-stamp:v1\naddress: bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\ncontent_hash: sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572\ncontent_length: 2610\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
-      "stamp_id": "ed4d9659051ef7a47bfba4e89068a22fbea0e26233d7982546110d954a994a2d",
+      "message": "oc-stamp:v1\naddress: bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg\ncontent_hash: sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735\ncontent_length: 2625\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+      "stamp_id": "46bf70c2ecd7b5b6e976b49bccba0e30981caf6410be022a10da45dc52815c6b",
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "ed4d9659051ef7a47bfba4e89068a22fbea0e26233d7982546110d954a994a2d",
+        "id": "46bf70c2ecd7b5b6e976b49bccba0e30981caf6410be022a10da45dc52815c6b",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -270,11 +271,11 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pet7ep3czdu9k4wvdlz2fp5p8x2yp7t6ttyqg2c6cmh0lgeuu9lasmp9hsg",
-          "value": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0"
+          "value": "AUD/R26tzkzcqGjbN5TCIicWkbCiJVJI3uuKcUt/5Y1vA/dA87bbJZ32vEKTycbbhX2ycL70Kf6Qa0sw4loyTRB/"
         }
       },
-      "canonical_sig": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0",
-      "digest": "924be65c6b053bc2debd604c0039a9555f65c39d0af37faccb4e4de85855b308"
+      "canonical_sig": "AUD/R26tzkzcqGjbN5TCIicWkbCiJVJI3uuKcUt/5Y1vA/dA87bbJZ32vEKTycbbhX2ycL70Kf6Qa0sw4loyTRB/",
+      "digest": "a749547a59ee58c23955b305732824d4394b15d3fa5632b2aeb2677500ebdb2e"
     }
   ],
   "p2wpkh": {
@@ -282,25 +283,25 @@
       "body": {
         "cohold": 1,
         "type": "ballot",
-        "venture": "0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971",
-        "proposal": "b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a",
+        "venture": "a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5",
+        "proposal": "52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31",
         "voter": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
         "choice": "yes"
       },
-      "text": "{\"choice\":\"yes\",\"cohold\":1,\"proposal\":\"b8cfa811cd14dc1b28cb647d6e0813d974d372291201a9847983aead2b10bf9a\",\"type\":\"ballot\",\"venture\":\"0551599827675013b83a6a9aa32a39d95ca6c164c35b074fa2477aa836651971\",\"voter\":\"bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\"}\n",
-      "id": "614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8"
+      "text": "{\"choice\":\"yes\",\"cohold\":1,\"proposal\":\"52074ef0f34904267c22e091f8a9a2e030c589851bc9e56348ffea4e4dcf4a31\",\"type\":\"ballot\",\"venture\":\"a1a33c2ebe0ea6a409b7898307f3d3f30f80a1b8013775573d7afb20979585e5\",\"voter\":\"bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\"}\n",
+      "id": "a8adb5fa69f8d03a5b138682c9a3da6bbaeea9dd64446375fb3bfd2d1ceb3999"
     },
     "signer": "Fay",
     "address": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
     "signed_at": "2026-12-01T00:00:00Z",
-    "message": "oc-stamp:v1\naddress: bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\ncontent_hash: sha256:614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8\ncontent_length: 252\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
-    "stamp_id": "322b589db50ed6b47e61a6b42ef26ee64b15ffa7367f6ff3b9c8b5c14f17ac62",
+    "message": "oc-stamp:v1\naddress: bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k\ncontent_hash: sha256:a8adb5fa69f8d03a5b138682c9a3da6bbaeea9dd64446375fb3bfd2d1ceb3999\ncontent_length: 252\ncontent_mime: application/vnd.cohold.record+json\nsigned_at: 2026-12-01T00:00:00Z",
+    "stamp_id": "9dcd26c945bd7d6a18018f3d514ef22ec3c934e1c22abb2286a4910207031b71",
     "envelope": {
       "v": 1,
       "kind": "stamp",
-      "id": "322b589db50ed6b47e61a6b42ef26ee64b15ffa7367f6ff3b9c8b5c14f17ac62",
+      "id": "9dcd26c945bd7d6a18018f3d514ef22ec3c934e1c22abb2286a4910207031b71",
       "content": {
-        "hash": "sha256:614a890dd515cebde0511601e49f72026f17b46eda0fc03eff10ffdb6e6692d8",
+        "hash": "sha256:a8adb5fa69f8d03a5b138682c9a3da6bbaeea9dd64446375fb3bfd2d1ceb3999",
         "length": 252,
         "mime": "application/vnd.cohold.record+json",
         "ref": null
@@ -315,30 +316,30 @@
       "sig": {
         "alg": "bip322",
         "pubkey": "bc1q0ldfeupqc9k2eaffep7cm6yml3ct3jwtwzqt7k",
-        "value": "AkcwRAIgaa9YZIXcdRrNtFDsQhbuKe6CbPcQT0LwTrbhGoZ9eSYCIAxCbskXh5UPtjGeJFvorkOJKuSk862vubMfgYMPdUCJASED//l71XVe7qQgRToUNVI104L2Ry+FaKGLLwV6FGApdVY="
+        "value": "AkgwRQIhAMEomuwS8XKp6yKuHuqRTWvlB5AIdYS2obfZcUDSvaFyAiA7WzhVhiD5DnKkMG/a1ahT1nwLUPCO9qT2TL9HEH2iYAEhA//5e9V1Xu6kIEU6FDVSNdOC9kcvhWihiy8FehRgKXVW"
       }
     },
-    "canonical_sig": "AkcwRAIgaa9YZIXcdRrNtFDsQhbuKe6CbPcQT0LwTrbhGoZ9eSYCIAxCbskXh5UPtjGeJFvorkOJKuSk862vubMfgYMPdUCJASED//l71XVe7qQgRToUNVI104L2Ry+FaKGLLwV6FGApdVY=",
-    "digest": "8718318cd328d51d60fca6c42d20e8641ad30ec20001574b710e81d54746add1"
+    "canonical_sig": "AkgwRQIhAMEomuwS8XKp6yKuHuqRTWvlB5AIdYS2obfZcUDSvaFyAiA7WzhVhiD5DnKkMG/a1ahT1nwLUPCO9qT2TL9HEH2iYAEhA//5e9V1Xu6kIEU6FDVSNdOC9kcvhWihiy8FehRgKXVW",
+    "digest": "25fc07d927a5a05bfec1483fa0acbeaaeecc721eb670a24120bf3f77e8f650a3"
   },
   "encodings": [
     {
       "name": "as signed",
-      "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+      "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "canonical": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "digest": "a75743ce00ec16c59cfbc22897120e811a9d15a9e27102a49cb265f337cd36fc"
     },
     {
       "name": "with the BIP-322 smp prefix",
-      "value": "smpAUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+      "value": "smpAUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "canonical": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "digest": "a75743ce00ec16c59cfbc22897120e811a9d15a9e27102a49cb265f337cd36fc"
     },
     {
       "name": "URL-safe base64 without padding",
-      "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN_fP89TSCs0IgV",
-      "canonical": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV",
-      "digest": "123c8f9b62a14ff189e668e3b548d4f3c88f7473597941417a6f4b65af224545"
+      "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL_efb2sl7W6Ps2b7_Gzwz-LCqntwmq7Zjl0Bq-nmW",
+      "canonical": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW",
+      "digest": "a75743ce00ec16c59cfbc22897120e811a9d15a9e27102a49cb265f337cd36fc"
     }
   ],
   "refusals": [
@@ -369,6 +370,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -514,10 +516,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -531,10 +533,10 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
-      "reason": "E_BAD_CONTENT: content hash (sha256:5f98da518506d3dc56b29355f08f131f3f9b870f51dea2a6340f32c76be161ab) does not match envelope.content.hash (sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572)"
+      "reason": "E_BAD_CONTENT: content hash (sha256:75b27992fd4e124f78be64953af02ca97228991437c23160fc7140cb1a72a92e) does not match envelope.content.hash (sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735)"
     },
     {
       "name": "not stamped as a Cohold record",
@@ -563,6 +565,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -708,10 +711,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/json",
           "ref": null
         },
@@ -725,7 +728,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
       "reason": "not stamped as a Cohold record"
@@ -757,6 +760,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -902,10 +906,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -919,10 +923,10 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pgxxyvcmdncdxs06cudd5yvmwwahaesaj6n3eu7st7x4sw9hrchaqjy33gs",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
-      "reason": "E_BAD_ID: reconstructed id (73a48225d05414c70bd667579fc31f39d0c76e3a7fdc0a67d3660f95aabcdf47) does not match envelope.id (11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de)"
+      "reason": "E_BAD_ID: reconstructed id (e5456df8dd084fbb97cb1b6c491ac4ce0a8e9b641c84e6677448adfd180ff769) does not match envelope.id (d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb)"
     },
     {
       "name": "another stamp's signature",
@@ -951,6 +955,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -1096,10 +1101,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -1113,7 +1118,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCeFS/3ZUc1w2iemORQaHwvOWwo96JAG3ub4fKTaA5Hiwwx7QsoJuJ5tO7QmiM2h9lUzoLw6aMgsn4qxp7NyFd0"
+          "value": "AUD/R26tzkzcqGjbN5TCIicWkbCiJVJI3uuKcUt/5Y1vA/dA87bbJZ32vEKTycbbhX2ycL70Kf6Qa0sw4loyTRB/"
         }
       },
       "reason": "E_BAD_SIG: BIP-322 signature did not verify"
@@ -1145,6 +1150,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -1290,10 +1296,10 @@
       "envelope": {
         "v": 2,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -1307,7 +1313,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
       "reason": "E_UNSUPPORTED_VERSION: envelope version 2 not supported by this implementation"
@@ -1339,6 +1345,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -1484,10 +1491,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "1df76a8687920fc4aaf5d2b82e95d7ade738ab909daffe033ad63b2898711ca5",
+        "id": "90d4284f2fc6d09b153ba0242f1b88fa82801c14c7481ce80a019ccf1dfb29aa",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2611,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2626,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -1501,7 +1508,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUBZRbC8y/Q5yJOrOgASdD9XaKsQWXzBcGuYF/VIt1sQk0YAePFF6OgWzBmV7I8vweDHIhrTRt7mzR55M8e+odIr"
+          "value": "AUBQivgClm46ZeqG/KLSZEcvtJZXH2W24ApTzAotDdRE8Zy5eeCGCWTflMDEnrn7JL2OAhzoswduT/I5zLResYPy"
         }
       },
       "reason": "the stamp's content length does not match the record"
@@ -1533,6 +1540,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -1678,10 +1686,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "a8b8d87ed810e75a360709c29a5e96eb5769704b85f68deb3c42c8dac48ed0e0",
+        "id": "085dfe08ecb1d03f31e065ebea4a8636ed6a7947b2b233635a5d73956948e1fb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -1695,7 +1703,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "tb1pr896td3mmjl5vc57mutumgfmeet8hyzy9w6zr6hg5vhrtppevlpskes7f5",
-          "value": "AUC8F0EQxYlWQoi4AmppHpOvyAMlzpYEIFt4VpK3sm0hyFsG+cb6CX7ZFvkzX+dqPLQjpL+5SFHrGpZGnB/AOKVG"
+          "value": "AUDqq8R9I0mFGvSnwHspCd2YGZJVCpFLRwVSpvQSsNRhG2A5cQ7KtGrtwNEP/vb215wE8y8R+LC7q3169wDp1x5a"
         }
       },
       "reason": "the signer is not a mainnet Bitcoin address"
@@ -1727,6 +1735,7 @@
             "by": "founders",
             "threshold": "majority"
           },
+          "witness": null,
           "classes": [
             {
               "id": "common",
@@ -1872,10 +1881,10 @@
       "envelope": {
         "v": 1,
         "kind": "stamp",
-        "id": "11fefc5a695c10e1aa16d4a09dea611a6a45719e388d036cf633e559cb5861de",
+        "id": "d17a672146b292ff8daf74c75dc02959aa0249fde5e401bb4974d77b2fbd5ceb",
         "content": {
-          "hash": "sha256:6a971928c5eeff05fdc97e706b0396a319a48dec2f7178eb73dad298f6deb572",
-          "length": 2610,
+          "hash": "sha256:963006a01edbf86a97416a1d7bfcc15b10fe9b3124a05f67113a6fbaf8a7f735",
+          "length": 2625,
           "mime": "application/vnd.cohold.record+json",
           "ref": null
         },
@@ -1889,7 +1898,7 @@
         "sig": {
           "alg": "bip322",
           "pubkey": "bc1pmfr3p9j00pfxjh0zmgp99y8zftmd3s5pmedqhyptwy6lm87hf5sspknck9",
-          "value": "AUCOjPfeNj3IX3r5j7UjPvcCiaEfJFLd2EOape7VO0xHlIjDSqjCVEuZzKqslAGN9aFgpgDwsrN/fP89TSCs0IgV"
+          "value": "AUAaBNJ4biyqldIc58XcPMOTa5luwNBCj3VO7uAutSkcgGUL/efb2sl7W6Ps2b7/Gzwz+LCqntwmq7Zjl0Bq+nmW"
         }
       },
       "reason": "E_MALFORMED: envelope.signed_at must be YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DDTHH:MM:SS.sssZ (SPEC §0)"

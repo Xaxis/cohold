@@ -34,6 +34,50 @@ const TYPE_WORDS: Record<string, string> = {
   resign: "Founder resigned",
 };
 
+/**
+ * Who publishes this venture's records (DECISIONS D16): a signature counts from when it was both
+ * anchored and listed by the witness, so nothing kept private can later change this page.
+ */
+function Witness({ s }: { s: VentureState }) {
+  const w = s.witness;
+  if (!w)
+    return (
+      <p style={{ margin: 0 }}>
+        <span className="pill warn">no witness</span> A record signed in private could be shown
+        later and change this page.
+      </p>
+    );
+  return (
+    <p style={{ margin: 0 }}>
+      Witness <span className="hash">{short(w.address, 8)}</span>:{" "}
+      {w.silent_from !== null ? (
+        <>
+          <span className="pill warn">silent</span> since block {fmt(w.silent_from)}, so signatures
+          now count from their anchors alone.
+        </>
+      ) : w.last === null ? (
+        "no checkpoint yet."
+      ) : (
+        <>
+          {fmt(w.checkpoints)} checkpoint{w.checkpoints === 1 ? "" : "s"}, the last at block{" "}
+          {fmt(w.last)}.
+        </>
+      )}
+      {w.waiting > 0
+        ? ` ${fmt(w.waiting)} signature${w.waiting === 1 ? " is" : "s are"} anchored and waiting to be listed.`
+        : ""}
+      {w.unpublished > 0 ? (
+        <>
+          {" "}
+          <span className="pill danger">unpublished</span> It lists {fmt(w.unpublished)} signature
+          {w.unpublished === 1 ? "" : "s"} it has not published; if shown later, they would count
+          from that listing.
+        </>
+      ) : null}
+    </p>
+  );
+}
+
 function Clocks({ s, at }: { s: VentureState; at: number }) {
   const items: { h: number; what: string }[] = [];
   for (const l of s.lots) {
@@ -192,7 +236,8 @@ export function VentureLive({
         ) : pending ? (
           <p className="note warn small">
             {pending} entr{pending === 1 ? "y is" : "ies are"} signed but still waiting for a
-            Bitcoin anchor. They show here provisionally.
+            Bitcoin anchor{s.witness ? " or for the witness to list them" : ""}. They show here
+            provisionally.
           </p>
         ) : null}
 
@@ -424,6 +469,7 @@ export function VentureLive({
                   <span className="pill danger">differs from Cohold&apos;s</span>
                 )}
               </p>
+              <Witness s={s} />
               <p style={{ margin: 0 }}>
                 <Link href={`/verify?v=${slug}`}>Verify every signature and anchor</Link> ·{" "}
                 <a href={`/v/${slug}/bundle.json`}>Download the records</a>

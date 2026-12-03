@@ -69,6 +69,9 @@ export function needsFor(s: VentureState | null, body: RecordBody): Needs {
       return { all: [body.voter], groups: [] };
     case "update":
       return { all: [], groups: [{ of: seated, k: 1, label: "a seated founder" }] };
+    case "checkpoint":
+      if (!s.charter.witness) throw new Error("this venture names no witness");
+      return { all: [s.charter.witness.address], groups: [] };
   }
 }
 

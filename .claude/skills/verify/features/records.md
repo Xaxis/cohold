@@ -14,6 +14,9 @@ the rules say it needs, then published.
 - stamp: `POST /api/records/<id>/stamps {"envelope"}` adds one OC Stamp (BIP-322); the
   digest goes to OpenTimestamps; the record publishes once its needs are met.
 - read: `GET /api/records/<id>` answers `{id, venture, body, ...}` (open).
+- checkpoints: only the host's witness writes them (cron); `POST /api/records` with a checkpoint
+  body answers 403. `/r/<id>` shows one as "A witness checkpoint" listing how many signatures it
+  covers.
 - signing page: `/r/<id>` shows what the record does, the charter (formation) or the
   redline (amendment), lint findings, and a sign panel. Danger findings need a tick before
   signing. "Exactly what your key signs" shows the stamp message and the record bytes.
@@ -37,7 +40,8 @@ curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT/r/$V    # 200
 
 Creating and signing: the smoke run creates and signs a formation, a proposal, two
 ballots and a resolution (more with `SMOKE_ACT=1`). Proves it when every step passes and
-the final bundle verifies with no problems.
+the final bundle verifies with no problems. With `CRON_SECRET` in the environment it also runs
+the cron and prints `witness: 1 checkpoint(s) list all N signatures; a second run signed none`.
 
 ## Gotchas
 

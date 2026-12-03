@@ -1,6 +1,6 @@
 # Threat model
 
-As of 2026-12-01, for Phase 1 including the fixes listed here (first written against a74ae02).
+As of 2026-12-03, for Phase 1 including the fixes listed here (first written against a74ae02).
 Patron backing has a short section of its own. Phase 2, raising from outside investors, is not
 built; section 7 covers what it adds. Keep this file in step with `protocol/`: any change to who
 must sign what, or to how time is counted, changes this model.
@@ -27,11 +27,16 @@ That promise rests on five things:
 4. The fold in `protocol/src/fold.ts`, the same code on the server, in the browser and in the CLI.
 5. Having all the records. The fold is only as complete as the bundle it is given.
 
+For a venture whose charter names a publication witness, it also rests on that witness publishing
+every signature it lists and keeping one chain of checkpoints (T5).
+
 The largest open risks, most severe first:
 
-1. **Withheld records (T5).** A record signed and anchored in private, then revealed later, rewrites
-   history in any verifier that is given it. One voter can undo a recorded result and every
-   register entry after it. The plan is publication witnesses (`docs/DECISIONS.md` D16).
+1. **Withheld records (T5).** A record signed and anchored in private, then revealed later,
+   rewrites history in any verifier that is given it, unless the charter names a publication
+   witness (`docs/DECISIONS.md` D16). With one, the record counts only from when the witness
+   lists it. Without one, one voter can undo a recorded result and every register entry after it.
+   Charters made on cohold.space name its witness by default.
 2. **The web build holds the keys (T13).** A malicious build can sign anything a passkey can sign,
    and one passkey read reveals that key for good.
 3. **No recovery (T10, T14).** A lost key, or a lost domain, means shares can never move on the
@@ -44,7 +49,8 @@ The largest open risks, most severe first:
 6. **A lone founder is the registrar (T9).** In a one-founder venture, or under a charter that
    chooses threshold 1, one stolen founder key can move that founder's shares and seat for good.
 
-Fixed since a74ae02: short vote windows (T3), late consent ballots (T4), one founder key as the
+Fixed since a74ae02: withheld records in ventures with a witness (T5), short vote windows (T3),
+late consent ballots (T4), one founder key as the
 registrar and the rekey dodge (T8, T9), unchecked headers in the server, browser and CLI (T16),
 lost anchor submissions (T17),
 most record spam (T20), invitations reopening drafts (T18), updates from former founders and two
@@ -73,6 +79,7 @@ Phase 2 adds investors' sats. Cohold never holds them (section 7).
 | Owners (holders) | Propose, vote by shares, record results, accept shares, ask to move to a new key. | Issue shares or change keys without the registrar. | Their own keys. |
 | Registrar | Record issues and key changes (`registrar` in the charter). | Issue without authority. Block a proposal, ballot or resolution. | Recording ownership changes that the rules allow, promptly. |
 | Cohold operator | Store records, collect signatures, submit anchors, decide which records are published, serve the app code, hold emails and sessions. | Forge a signature or an anchor. Change a record without changing its id. Make an honest CLI accept a wrong tally. | Availability, completeness of the bundle, timely anchoring, serving honest code. |
+| Publication witness (cohold.space's witness key by default) | Sign checkpoints listing the signatures it publishes. Refuse or delay listing a record. Fall silent. | Sign records. Make a signature count before its own anchor. Backdate a listing without either signing two checkpoints after the same one or listing a signature it has not published (T5). | Publishing every signature it lists, keeping one chain, checkpointing within its grace. |
 | A malicious or compromised web build | Anything the app's JavaScript can do while a person approves a passkey prompt (T13). | Use a passkey from another site. | Nothing. This is the threat. |
 | Explorers (mempool.space, blockstream.info) | Answer the chain tip and the header at a height, or refuse to. | Change Bitcoin. Forge a header without mining it. | Tips, though the server takes the lower of two. For headers, only which block sits at a height, and by default both must agree; the CLI trusts its one source for that (T16). |
 | OpenTimestamps calendars | Commit digests to Bitcoin, or fail to. | Backdate a commitment. | Committing on time (T17). |
@@ -187,8 +194,10 @@ after the close and did not count.
   where `enact` opens the proposal in `protocol/src/fold.ts`. Ballots, deadline resolutions and
   consent resolutions all count against that close. The reproduction is now the test "a vote stays
   open the full minimum period from its anchor, whatever height it claims".
-- The period counts from the anchor, not from when others could see the proposal. A proposal
-  anchored in private and revealed later (T5) arrives with part of its period already gone.
+- With a witness, the period counts from when the proposal was both anchored and listed, so one
+  kept private and shown later still gets its full period. Without one it counts from the anchor,
+  not from when others could see the proposal, and a proposal anchored in private and revealed
+  later (T5) arrives with part of its period already gone.
 - The period is as long as the charter says. Lint warns below 144 blocks.
 
 #### T4. Ballot equivocation and timing
@@ -206,6 +215,8 @@ after the close and did not count.
   refused. Anyone may sign it; nobody can shade it.
 - A consent resolution may list only counting ballots anchored at or before the close.
 - The vote page warns that anchoring takes an hour or two (`Vote.tsx`).
+- With a witness, a ballot's time in all of the above is the later of its anchor and the
+  checkpoint that lists it (T5).
 
 **What remains.**
 
@@ -220,10 +231,15 @@ after the close and did not count.
   signed. Fixed: the vote page now says so and advises voting once, and the fold's note on the
   losing ballot names the rule. Neither has a test.
 - Anchoring time is outside the voter's control (T17). A voter who signs near the close may miss it.
+  With a witness a ballot needs two anchors by the close: its own, and that of the checkpoint
+  that lists it. cohold.space signs that checkpoint at the next cron run, up to 10 minutes after
+  the ballot is published, so its anchor can land a block or more later than the ballot's.
 - A consent resolution may list ballots not yet anchored. The confirmed view refuses it until they
   are anchored, and for good if one anchors after the close. Its validity can still change as
   anchors arrive.
-- Before the close, ballots can exist that nobody else has seen (T5).
+- Before the close, ballots can exist that nobody else has seen. With a witness, one counts only
+  if the witness listed it by the close, so it cannot surface later and change the result; without
+  one, it can (T5).
 
 #### T5. Withheld records revealed later
 
@@ -240,23 +256,57 @@ OpenTimestamps calendar, keep it, and reveal it later with its early proof.
   Revealed later, its earlier anchor wins that slot in the register and orphans everything built on
   the other entry.
 
-**Defense today.** cohold.space never sees the early proof. `createRecord` refuses register entries
-that do not extend the current head (HTTP 409) and ballots for a vote that has closed, and Cohold
-stores only proofs from its own calendar submission (`submitAnchor`), so a late record gets a late
-anchor there.
+**Defense** (`docs/DECISIONS.md` D16, `witnessing()` in `protocol/src/fold.ts`,
+`docs/specs/REGISTER.md` section 15). The charter names a publication witness. It lists each
+signature it publishes in a signed checkpoint chained to its previous one, and a signature counts
+from the later of its own anchor and the first checkpoint that lists it. A record kept private
+counts only from when it is shown and listed: a ballot shown after the close does not count, and
+an entry shown after its slot was filled is orphaned. cohold.space is the witness for every
+charter made there (`WITNESS_KEY`; `/api/witness` gives its address). Its cron signs a checkpoint
+for each such venture whenever signatures are published, and every 144 blocks with nothing new
+(`checkpointAll` in `web/server/register/witness.ts`). The server's own checks stay:
+`createRecord` refuses register entries that do not extend the current head (HTTP 409), ballots
+for a vote that has closed, and any checkpoint sent to it (HTTP 403). D16 says why rules that look
+only at anchors, such as a fixed ballot set or a challenge window, cannot close this.
 
-**What remains.** Open. That defense makes Cohold the judge of which records exist and when:
-exactly the trust the design sets out to remove. A verifier given the hidden record and its own
-proof computes a different state, and by the protocol's rules it is right.
+**What remains.**
 
-**Plan** (`docs/DECISIONS.md` D16, a protocol change, not built). Publication witnesses. A witness
-signs and anchors a checkpoint every few blocks: the hash of every record id it holds for the
-venture, chained to its previous checkpoint. A record's effective height becomes the later of its
-own anchor and the first checkpoint that includes it, so a record withheld and revealed late takes
-effect late. A witness can refuse to include a record, but cannot forge, backdate or reorder one,
-and it gives each submitter a signed receipt so a refusal is provable. D16 says why rules that look
-only at anchors, such as a fixed ballot set or a challenge window, cannot close this. Who the
-default witness is stays open (`docs/OPEN_QUESTIONS.md` item 11).
+- Fixed: the ballot rollback and the register fork, for a venture whose charter names a witness.
+  Tests in `protocol/test/witness.test.ts`: "with a witness, the same ballot counts only from when
+  it was published: too late" and "a register entry kept private and revealed late does not take
+  the slot it was signed for". The test "without a witness, a ballot kept private and revealed
+  late undoes a resolved vote" keeps the old reproduction.
+- A charter with `witness: null` is open to both attacks in full. Lint marks it danger
+  (`no_witness`), and the venture page, `/verify` and the CLI say there is no witness.
+- The witness must publish every signature it lists. One that colludes with a signer can list a
+  hidden ballot early and publish it later; the ballot then counts from that listing. While the
+  ballot stays hidden, every fold shows it as `unpublished`, and the venture page, `/verify` and
+  the CLI warn. Once it is shown, nothing in the records proves it was hidden. Test: "a witness
+  that lists a signature it keeps hidden shows as unpublished until it is shown".
+- The witness must keep one chain. Two checkpoints after the same one are public proof it
+  equivocated, but the fold still counts the earliest branch, so a branch signed and anchored early
+  in private wins when shown. Test: "two checkpoints after the same one prove equivocation: the
+  earliest counts". A unique index (`web/db/migrations/0003_witness.sql`) keeps cohold.space's
+  overlapping cron runs from signing two.
+- A witness can refuse to list a record, holding it back until it lists it or falls silent.
+  Nothing proves a refusal: signed receipts (D16) are planned, not built.
+- A witness silent for longer than its grace (1,008 blocks by default) stops counting for that
+  venture for good. Signatures then count from their anchors, never from before the silence ran
+  out, so the venture is back on anchors-only rules from there. Tests: "a silent witness stops
+  counting, and never lets a record count from before that" and "a witness that never checkpoints
+  is silent from formation plus its grace". No witness can be named in its place ("an amendment
+  cannot change the witness").
+- Fixed: one checkpoint that could not count used to end the chain, since every later one hangs
+  from it: a proof that never completed, or an anchor below the height the checkpoint declared (a
+  tip read too high, T16). Now a checkpoint counts from the earliest anchor among itself and its
+  descendants, which commit to it by id, and its declared height never refuses it. Tests: "a
+  checkpoint whose proof never completes delays its listings, and the chain goes on" and "a
+  checkpoint counts from its anchor, whatever height it declares".
+- A provisional fold shows a signature the witness has not listed yet as pending, dated by its
+  record's height, and does not judge the silence since the last checkpoint.
+
+**Next steps.** Signed receipts, so a refusal is provable; a way to change the witness or name
+more than one (`docs/OPEN_QUESTIONS.md` item 11).
 
 #### T6. Snapshot manipulation
 
@@ -282,8 +332,9 @@ default witness is stays open (`docs/OPEN_QUESTIONS.md` item 11).
   remove that founder.
 - A holder who moves to a new key after the snapshot still votes that proposal with the old key, so
   a thief holding the old key can too (T9).
-- A proposal anchored in private and revealed later (T5) takes its snapshot from its early anchor,
-  which nobody saw coming.
+- Without a witness, a proposal anchored in private and revealed later (T5) takes its snapshot
+  from its early anchor, which nobody saw coming. With one, it takes effect, and takes its
+  snapshot, only once the witness lists it.
 
 ### Power
 
@@ -344,7 +395,8 @@ registrar cannot stop a vote, a removal, or an amendment that replaces the regis
   needs the founder's own consent is dangerous too"), and the signing page lints the new charter in
   an amendment like a formation's.
 - Lint warns; it never blocks. A charter that entrenches founders is valid if everyone signs it.
-- A founder who votes can roll back a removal result with a withheld ballot (T5).
+- Without a witness, a founder who votes can roll back a removal result with a withheld ballot
+  (T5). With one, that ballot counts only from when it is listed, after the result.
 
 #### T9. Key compromise and rekey
 
@@ -450,14 +502,22 @@ quietly leave records out.
   as good as the original.
 - Some omissions show: a resolution listing a hidden ballot is refused, and entries built on a
   hidden entry are not applied.
+- In a venture with a witness, the witness's checkpoints are a signed, anchored list of the
+  signatures it published. A bundle that leaves out a listed signature shows it as `unpublished`
+  (T5).
 
 **What remains.**
 
 - Only Cohold publishes. Nothing copies records anywhere else (Nostr publication is planned, not
   built: `docs/OPEN_QUESTIONS.md` item 7), and nobody is prompted to keep a copy.
 - Cohold can hide a record without a trace when nothing later depends on it: a ballot before the
-  result is recorded, the newest register entries, an update. A bundle carries no signed or
-  anchored statement of what it contains.
+  result is recorded, the newest register entries, an update. As the witness, it does so by never
+  listing the record; only a record it has listed and then left out shows. Without a witness, a
+  bundle carries no signed or anchored statement of what it contains.
+- If Cohold goes dark, its witness falls silent too. After the grace (1,008 blocks, about a week,
+  by default), every venture it witnessed is back on anchors-only rules from that point, so a
+  record kept private across it can again be shown late and count. Nobody can take over as
+  witness: the charter fixes it.
 - Cohold decides what is published (`published_at` and `withdrawn_at` in `cohold.records`), can
   refuse a record (`createRecord`), and can decline to anchor a signature so a ballot misses its
   close. Signers cannot submit a proof of their own today.
@@ -467,9 +527,9 @@ quietly leave records out.
 - Continuing a venture without Cohold needs another tool to collect signatures and publish. The
   fold does not care who publishes, but no such tool exists.
 
-**Fix.** Nostr publication of every record and stamp; publication witnesses with signed receipts
-(T5, `docs/DECISIONS.md` D16); accepting a signer's own OpenTimestamps proof for their digest;
-prompting every member to keep their bundle.
+**Fix.** Nostr publication of every record and stamp; signed witness receipts and a way to name a
+new witness (T5, `docs/DECISIONS.md` D16); accepting a signer's own OpenTimestamps proof for their
+digest; prompting every member to keep their bundle.
 
 ### Clients and keys
 
@@ -641,6 +701,9 @@ lose a commitment.
   voter.
 - The cron takes 40 proofs a run, never-checked ones first, so a flood of new stamps delays
   confirmation of older ones (T20).
+- A witness checkpoint is a signature like any other and needs its own anchor. One whose proof
+  never completes counts from the next checkpoint's anchor instead (T5), so its listings are late
+  by up to a day, the heartbeat; if every proof stops completing, the witness falls silent.
 
 ### Accounts
 
@@ -824,7 +887,9 @@ Points that touch this model:
   raise terms. A hostile server could say it falsely, so backers' wallets and the agent must check
   for themselves.
 - **Withheld records would touch money.** Raise terms, locks, the close record and issuances would
-  join the register. Fix T5 first (`docs/DECISIONS.md` D16).
+  join the register. A venture that raises should need a witness, and what T5 still leaves open
+  (receipts, a witness that hides what it lists) should be settled first (`docs/DECISIONS.md`
+  D16).
 - **Sybils self-funding a minimum.** Eligibility checks, related-party disclosure and a public close
   record (SETTLEMENT.md section 8).
 - **Who writes the register.** The research recommends one party with exclusive control of ledger

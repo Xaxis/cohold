@@ -14,6 +14,7 @@ import { randomId, randomToken, sha256 } from "./crypto";
 import { pg } from "./db";
 import { env } from "./env";
 import { createRecord, RecordError, withdrawRecord } from "./register/store";
+import { witnessAddress } from "./register/witness";
 
 export interface Draft {
   id: string;
@@ -26,7 +27,12 @@ export interface Draft {
 
 export async function createDraft(v: Viewer): Promise<string> {
   const id = `d_${randomId(12)}`;
-  const data = newDraft({ person_id: v.personId, name: v.name, address: v.addresses[0] ?? null });
+  const data = newDraft({
+    person_id: v.personId,
+    name: v.name,
+    address: v.addresses[0] ?? null,
+    witness: witnessAddress(),
+  });
   await pg()`insert into cohold.drafts (id, owner_id, data) values (${id}, ${v.personId}, ${pg().json(data)})`;
   return id;
 }
