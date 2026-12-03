@@ -8,8 +8,9 @@ Scripts that drive, ship and check the whole app.
 
 - smoke: `web/scripts/smoke.ts` drives the whole signed flow over HTTP with real keys.
 - deploy: `tools/site/deploy.sh` archives HEAD, deploys to the Vercel project `cohold`,
-  sets its environment, and proves the deploy live: the build marker, headers, assets,
-  404, sign-in, health, then page shots.
+  sets its environment, and proves the deploy live on `cohold.space`: the build marker, headers,
+  assets, 404, sign-in, health, page shots, then `www` and the `vercel.app` alias redirecting
+  pages there (308, path and query kept) while their APIs still answer.
 - migrate: `pnpm --filter @cohold/web migrate` applies `web/db/migrations/*.sql` through
   `MIGRATE_DATABASE_URL` (the session pooler, port 5432).
 - flow: `tools/site/flow.ts --url <origin> [--out <dir>]` drives the real UI in Chromium with a

@@ -181,6 +181,14 @@ for domain in "${domains[@]}"; do
 done
 [[ -n "${live[0]:-}" ]] || fail "no production domain is reachable yet"
 
+# Once the apex answers, pages live only there (web/server/canonical.ts): passkeys and device keys
+# belong to the host they were made on. Every other production host must redirect to it.
+aliases=()
+if [[ " ${live[*]} " == *" $apex "* ]]; then
+  for domain in "${live[@]}"; do [[ "$domain" == "$apex" ]] || aliases+=("$domain"); done
+  live=("$apex")
+fi
+
 shots="${TMPDIR:-/tmp}/cohold-site-$sha"
 mkdir -p "$shots"
 find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'cohold-site-*' ! -path "$shots" -mmin +1440 \
@@ -241,6 +249,17 @@ for domain in "${live[@]}"; do
     fail "the pages' shots on $url (tools/site/shots.ts; shots in $shots/$name)"
   fi
   echo "  ok  every page answers as it should, no sideways scroll at 390 px, axe clean; shots in $shots/$name"
+  checks=$((checks + 1))
+done
+
+for domain in "${aliases[@]}"; do
+  code="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code} %{redirect_url}' "https://$domain/v/x?at=1" || true)"
+  [[ "$code" == "308 https://$apex/v/x?at=1" ]] ||
+    fail "https://$domain/v/x?at=1 answers '$code', not a 308 to https://$apex/v/x?at=1"
+  health="$(curl -sS --max-time 30 "https://$domain/api/health" || true)"
+  [[ "$(jq -r '.ok // false' <<<"$health" 2>/dev/null)" == "true" ]] ||
+    fail "https://$domain/api/health should still answer there: ${health:-no answer}"
+  echo "  ok  https://$domain/ (pages 308 to https://$apex, keeping path and query; APIs answer)"
   checks=$((checks + 1))
 done
 

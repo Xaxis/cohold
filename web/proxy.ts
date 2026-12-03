@@ -6,9 +6,13 @@
  * - A server action must come from this site's own origin, on top of Next's own check.
  * - Every portal page gets a strict content security policy with a fresh nonce: only scripts Next
  *   itself renders run, so text a member typed cannot execute.
+ * - Pages are served only on the host in PUBLIC_ORIGIN; any other host (the vercel.app alias, a
+ *   deployment URL) redirects there. A passkey belongs to the host it was made on and a device key
+ *   to that host's storage, so a key made anywhere else could never sign on Cohold.
  */
 import { type NextRequest, NextResponse } from "next/server";
 import { COOKIE, findSession } from "./server/auth/sessions";
+import { canonicalUrl } from "./server/canonical";
 import { sha256 } from "./server/crypto";
 
 /** Pages that need a session. Everything else is public. */
@@ -69,6 +73,14 @@ function sameOrigin(req: NextRequest): boolean {
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  const home = canonicalUrl(
+    req.method,
+    req.nextUrl,
+    req.headers.get("host"),
+    process.env.PUBLIC_ORIGIN,
+  );
+  if (home) return NextResponse.redirect(home, 308);
 
   if (req.method === "POST" && req.headers.has("next-action") && !sameOrigin(req)) {
     return NextResponse.json(

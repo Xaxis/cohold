@@ -527,8 +527,8 @@ where the PRF input is `sha256("cohold/v1/prf")` (`web/lib/keys.ts`). The passke
 
 - A key made on one host cannot be derived on another. Keys made on `localhost:4710`, on a preview
   URL or on the project's `*.vercel.app` production alias are different keys from those made on
-  `cohold.space`, and cannot be recovered there. (`www.cohold.space` redirects to the apex, which
-  avoids one split.)
+  `cohold.space`, and cannot be recovered there. `www.cohold.space` and the `vercel.app` alias
+  redirect to the apex, so in production only local and preview runs make such keys.
 - If `cohold.space` is ever lost or renamed, no passkey key can be derived anywhere.
 - Synced passkeys (iCloud Keychain, Google Password Manager) give the same key on a person's other
   devices. A passkey on a hardware security key, or one that does not sync, is lost with its device.
@@ -545,8 +545,10 @@ the page offers a device key instead.
 - There is no export or backup for passkey keys; the key page tells people there is nothing to
   write down. With no recovery record (T10), losing the passkey or the domain loses the shares on
   the register.
-- The app does not refuse to make keys on a host other than the one in `PUBLIC_ORIGIN`. It should,
-  or the `vercel.app` alias should redirect to `cohold.space`.
+- Fixed: pages answer only on the host in `PUBLIC_ORIGIN`. The `vercel.app` alias and deployment
+  URLs redirect every page to `cohold.space` before any key can be made there
+  (`web/server/canonical.ts`, `web/test/canonical.test.ts`), and each deploy checks the redirect.
+  APIs still answer on any host; none of them makes keys.
 - People should be pushed to add a second key: another passkey on another platform, or a wallet key.
 - Never point a `cohold.space` subdomain at a host Cohold does not control.
 

@@ -40,4 +40,7 @@ secret, and with it a body like
 ## Gotchas
 
 - Never print `CRON_SECRET`; read it into a variable as above.
+- Pages answer only on the host in `PUBLIC_ORIGIN` (`web/server/canonical.ts`); any other host
+  gets a 308 there, so a local run must set `PUBLIC_ORIGIN` to its own origin, port included.
+  APIs answer on every host.
 - The cron writes upgraded proofs to the shared database; that is its job and safe to run.
