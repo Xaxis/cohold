@@ -1,15 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Mark } from "@/components/Mark";
+import { Nav } from "@/components/Nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getViewer } from "@/server/auth/viewer";
 import "./globals.css";
 
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+const serif = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
+const sans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+  axes: ["wdth"],
+});
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["400", "500"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_ORIGIN ?? "https://cohold.space"),
@@ -21,8 +38,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#121316" },
+    { media: "(prefers-color-scheme: light)", color: "#f1ede2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f19" },
   ],
 };
 
@@ -54,22 +71,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="top">
           <div className="wrap">
             <Link href="/" className="brand" aria-label="Cohold home">
-              <Mark size={26} />
+              <Mark size={28} />
               Cohold
             </Link>
             <nav className="nav" aria-label="Main">
-              <Link href="/ventures" className="wide">
-                Ventures
-              </Link>
-              <Link href="/verify">Verify</Link>
-              <Link href="/how" className="wide">
-                How it works
-              </Link>
-              {viewer ? (
-                <Link href="/home">Your ventures</Link>
-              ) : (
-                <Link href="/signin">Sign in</Link>
-              )}
+              <Nav signedIn={!!viewer} />
               <ThemeToggle />
             </nav>
           </div>
@@ -85,16 +91,68 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         ) : null}
         <main id="main">{children}</main>
         <footer className="foot">
+          <div className="engraved" />
           <div className="wrap">
-            <span>
-              Cohold never holds your keys or your money. Every record here is signed by its owners
-              and anchored to Bitcoin.
-            </span>
-            <span className="row">
-              <Link href="/verify">Verify a venture</Link>
-              <Link href="/how">How it works</Link>
-              <a href="https://github.com/Xaxis/cohold">Source (MIT)</a>
-            </span>
+            <div className="cols">
+              <div>
+                <Link href="/" className="brand" aria-label="Cohold home">
+                  <Mark size={26} />
+                  Cohold
+                </Link>
+                <p style={{ marginTop: 14, maxWidth: "30em" }}>
+                  Cohold never holds your keys or your money. Every record here is signed by its
+                  owners and anchored to Bitcoin, so the register outlives the site that shows it.
+                </p>
+              </div>
+              <nav aria-label="Ventures">
+                <h2>Ventures</h2>
+                <ul>
+                  <li>
+                    <Link href="/ventures">Browse ventures</Link>
+                  </li>
+                  <li>
+                    <Link href={viewer ? "/home" : "/signin?next=/home"}>Start a venture</Link>
+                  </li>
+                  <li>
+                    <Link href="/v/demo-co">The demo venture</Link>
+                  </li>
+                </ul>
+              </nav>
+              <nav aria-label="Check">
+                <h2>Check</h2>
+                <ul>
+                  <li>
+                    <Link href="/verify">Verify a venture</Link>
+                  </li>
+                  <li>
+                    <Link href="/how">How it works</Link>
+                  </li>
+                  <li>
+                    <a href="/api/witness">The witness key</a>
+                  </li>
+                </ul>
+              </nav>
+              <nav aria-label="Source">
+                <h2>Source</h2>
+                <ul>
+                  <li>
+                    <a href="https://github.com/Xaxis/cohold">Code (MIT)</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/Xaxis/cohold/tree/main/docs/specs">Specs</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/Xaxis/cohold/blob/main/docs/THREAT_MODEL.md">
+                      Threat model
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+            <div className="fine">
+              <span>Records: canonical JSON · OC Stamps over BIP-322 · OpenTimestamps</span>
+              <span>build {(process.env.COHOLD_BUILD ?? "dev").slice(0, 7)}</span>
+            </div>
           </div>
         </footer>
       </body>

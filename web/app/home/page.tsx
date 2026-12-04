@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Seal } from "@/components/Seal";
 import { requireViewer } from "@/server/auth/viewer";
 import { myDrafts } from "@/server/drafts";
 import { venturesOf, waitingOn } from "@/server/ventures";
@@ -29,7 +30,7 @@ export default async function Home() {
   ]);
   return (
     <div className="wrap stack">
-      <div className="spread">
+      <div className="spread" style={{ alignItems: "end", marginBottom: 12 }}>
         <div>
           <p className="kicker">Signed in as {v.name || v.email || "you"}</p>
           <h1 style={{ margin: 0 }}>Your ventures</h1>
@@ -46,14 +47,17 @@ export default async function Home() {
         </p>
       ) : null}
       {waiting.length ? (
-        <section className="card">
+        <section className="card" style={{ borderColor: "var(--seal)" }}>
           <h2>Waiting for your signature</h2>
           <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {waiting.map((w) => (
-              <li key={w.id} className="spread">
-                <span>
-                  <strong>{ASK[w.type] ?? w.type}</strong>{" "}
-                  {w.name ? <span className="muted">· {w.name}</span> : null}
+              <li key={w.id} className="spread" style={{ alignItems: "center" }}>
+                <span className="row" style={{ gap: 12 }}>
+                  <Seal hex={w.id} size={32} />
+                  <span>
+                    <strong>{ASK[w.type] ?? w.type}</strong>{" "}
+                    {w.name ? <span className="muted">· {w.name}</span> : null}
+                  </span>
                 </span>
                 <Link className="btn small seal" href={`/r/${w.id}`}>
                   Review
@@ -69,15 +73,18 @@ export default async function Home() {
           {ventures.length ? (
             <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {ventures.map((x) => (
-                <li key={x.id}>
-                  <Link href={`/v/${x.slug}`}>
-                    <strong>{x.name}</strong>
-                  </Link>
-                  {x.tagline ? (
-                    <p className="small muted" style={{ margin: 0 }}>
-                      {x.tagline}
-                    </p>
-                  ) : null}
+                <li key={x.id} className="row" style={{ gap: 14, flexWrap: "nowrap" }}>
+                  <Seal hex={x.id} size={48} />
+                  <span>
+                    <Link href={`/v/${x.slug}`}>
+                      <strong>{x.name}</strong>
+                    </Link>
+                    {x.tagline ? (
+                      <span className="small muted" style={{ display: "block" }}>
+                        {x.tagline}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>

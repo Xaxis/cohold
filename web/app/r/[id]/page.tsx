@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { CharterText } from "@/components/CharterText";
 import { short } from "@/components/format";
 import { RecordSummary } from "@/components/RecordSummary";
+import { Seal } from "@/components/Seal";
 import { getViewer } from "@/server/auth/viewer";
 import { tipHeight } from "@/server/chain";
 import { pg } from "@/server/db";
@@ -93,56 +94,60 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         ) : (
           "Record"
         )}{" "}
-        · {TITLES[r.body.type]}
+        · {r.body.type}
       </p>
       <div className="grid side">
-        <div className="stack">
-          <h1>{TITLES[r.body.type]}</h1>
-          <section className="card">
-            <RecordSummary body={r.body} s={state} tip={tip} />
-          </section>
-          {grantFindings.length ? (
-            <section className="card stack">
-              {grantFindings.map((f) => (
-                <p key={f.path} className="note small warn" style={{ margin: 0 }}>
-                  {f.text}
-                </p>
-              ))}
-            </section>
-          ) : null}
+        <article className="sheet stack">
+          <header className="cert-head">
+            <Seal hex={r.id} size={132} label={r.body.type.toUpperCase()} />
+            <div style={{ minWidth: 0 }}>
+              <h1 style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)" }}>{TITLES[r.body.type]}</h1>
+              <p className="small muted" style={{ margin: 0 }}>
+                Record <span className="hash">{r.id}</span>
+              </p>
+            </div>
+          </header>
+          <RecordSummary body={r.body} s={state} tip={tip} />
+          {grantFindings.map((f) => (
+            <p key={f.path} className="note small warn" style={{ margin: "16px 0 0" }}>
+              {f.text}
+            </p>
+          ))}
           {b.type === "formation" ? (
-            <section className="card">
-              <p className="kicker">The charter you are signing</p>
+            <section aria-labelledby="signing-charter" style={{ marginTop: 32 }}>
+              <h2 id="signing-charter" className="label" style={{ marginBottom: 18 }}>
+                The charter you are signing
+              </h2>
               <CharterText charter={b.charter} findings={findings} />
             </section>
           ) : null}
-        </div>
-        <aside className="stack" style={{ position: "sticky", top: 76 }}>
-          <section className="card stack">
-            <div className="spread">
-              <h2 style={{ margin: 0 }}>Signatures</h2>
+        </article>
+        <aside className="stack" style={{ position: "sticky", top: 84 }}>
+          <section className="card">
+            <div className="spread" style={{ marginBottom: 6 }}>
+              <h2 style={{ margin: 0, fontSize: "1.4rem" }}>Signatures</h2>
               <span className={`pill ${r.published_at ? "ok" : "seal"}`}>
                 {r.published_at ? "Complete" : "Collecting"}
               </span>
             </div>
-            <ul className="stack small" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            <ul className="plain">
               {r.stamps.map((s) => (
-                <li key={s.digest} className="spread">
-                  <span>{label(s.address)}</span>
+                <li key={s.digest} className="sigline">
+                  <span className="name">{label(s.address)}</span>
                   <span className={`pill ${s.anchor ? "ok" : ""}`}>
                     {s.anchor ? `anchored · ${String(s.anchor)}` : "signed · anchoring"}
                   </span>
                 </li>
               ))}
               {left?.addresses.map((a) => (
-                <li key={a} className="spread">
-                  <span>{label(a)}</span>
+                <li key={a} className="sigline">
+                  <span className="name muted">{label(a)}</span>
                   <span className="pill warn">not yet</span>
                 </li>
               ))}
               {left?.groups.map((g) => (
-                <li key={g.label} className="spread">
-                  <span>
+                <li key={g.label} className="sigline">
+                  <span className="name muted">
                     {g.k > 1 ? `${String(g.k)} of ` : ""}
                     {g.label}
                   </span>
@@ -165,9 +170,6 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               <Link href={`/signin?next=/r/${r.id}`}>Sign in</Link> to sign this.
             </p>
           )}
-          <p className="small muted">
-            Record <span className="hash">{r.id}</span>
-          </p>
         </aside>
       </div>
     </div>

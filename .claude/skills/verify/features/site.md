@@ -7,7 +7,13 @@ OpenTimestamps proofs moving.
 
 ## Sub-features
 
-- landing: `/` ("Own what you back. Govern what you own.").
+- landing: `/` ("Own what you back. Govern what you own."): the demo venture's seal turning in
+  the hero (the newest listed venture's when there is no `demo-co`, a fixed one with no database),
+  the default charter as a sheet, an illustrated block ruler, the vault band comparing two
+  state-root seals, and the four steps.
+- design system: tokens and every component in `web/app/globals.css` (paper by day, the vault by
+  night, `.vault` forces the night palette on a band); seals from `web/lib/seal.ts` drawn by
+  `web/components/Seal.tsx`; the mark in `web/components/Mark.tsx` and `web/app/icon.svg`.
 - how: `/how` ("Ownership as signed records"): who must sign what, and how time is counted.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
@@ -44,6 +50,10 @@ secret, and with it a body like
 (`web/.env.local` has a local one; production's is made once by `deploy.sh`).
 
 ## Gotchas
+
+- A turning seal must stay a stack of `<svg>` elements turned by CSS (`.seal-stack`). Turning the
+  `<g>` bands inside one SVG redraws thousands of segments every frame: SwiftShader screenshots
+  then time out, and phones burn battery.
 
 - Never print `CRON_SECRET` or `WITNESS_KEY`; read them into a variable as above.
 - Never change production's `WITNESS_KEY`: every charter made there names its address, and a new

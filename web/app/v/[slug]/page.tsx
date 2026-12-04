@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fmt } from "@/components/format";
+import { Seal } from "@/components/Seal";
 import { getViewer } from "@/server/auth/viewer";
 import { type Supporter, supportersOf, unconfirmedGifts } from "@/server/backing";
 import { ventureView } from "@/server/register/store";
@@ -65,6 +66,7 @@ export default async function VenturePage({
     supportersOf(v.id),
     founder ? unconfirmedGifts(v.id) : Promise.resolve([]),
   ]);
+  const seated = s.seats.filter((x) => x.status === "seated").length;
   return (
     <>
       <div className="wrap">
@@ -74,19 +76,49 @@ export default async function VenturePage({
             signature anchors to Bitcoin within a few hours.
           </p>
         ) : null}
-        <p className="kicker">Venture</p>
-        <h1 style={{ marginBottom: 6 }}>{v.name}</h1>
-        {v.tagline ? <p className="lede">{v.tagline}</p> : null}
-        <p className="small muted">
-          {s.entity
-            ? `${s.entity.legal_name} · ${s.entity.jurisdiction} · `
-            : "No legal entity named yet · "}
-          formed at block {fmt(s.formed)} · {s.seats.filter((x) => x.status === "seated").length}{" "}
-          founder(s) · {s.holders.length} owner(s)
-        </p>
+        <header className="v-head">
+          <Seal hex={v.id} size={200} label={v.name.toUpperCase()} title={`${v.name}'s seal`} />
+          <div>
+            <p className="kicker">Venture · formed at block {fmt(s.formed)}</p>
+            <h1>{v.name}</h1>
+            {v.tagline ? <p className="lede">{v.tagline}</p> : null}
+            <dl className="facts">
+              <div>
+                <dt>Entity</dt>
+                <dd>
+                  {s.entity ? `${s.entity.legal_name}, ${s.entity.jurisdiction}` : "None named yet"}
+                </dd>
+              </div>
+              <div>
+                <dt>Shares</dt>
+                <dd>{fmt(s.totals.outstanding)}</dd>
+              </div>
+              <div>
+                <dt>Owners</dt>
+                <dd>{fmt(s.holders.length)}</dd>
+              </div>
+              <div>
+                <dt>Founders seated</dt>
+                <dd>{fmt(seated)}</dd>
+              </div>
+              <div>
+                <dt>Charter</dt>
+                <dd>
+                  version {s.charter.version}
+                  {s.charters.length > 1 ? `, amended ${String(s.charters.length - 1)}×` : ""}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </header>
       </div>
-      <VentureLive slug={v.slug} records={records} tip={view.tip} serverRoot={view.root} />
-      <div className="wrap" style={{ marginTop: 16 }}>
+      <VentureLive
+        slug={v.slug}
+        name={v.name}
+        records={records}
+        tip={view.tip}
+        serverRoot={view.root}
+      >
         <Backing
           slug={v.slug}
           name={v.name}
@@ -105,7 +137,7 @@ export default async function VenturePage({
           founder={founder}
           unconfirmed={unconfirmed.map(wire)}
         />
-      </div>
+      </VentureLive>
     </>
   );
 }

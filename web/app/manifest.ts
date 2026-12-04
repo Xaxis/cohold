@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Own what you back. Govern what you own. Verify all of it.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f5f0",
-    theme_color: "#17181b",
+    background_color: "#f1ede2",
+    theme_color: "#0a0f19",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

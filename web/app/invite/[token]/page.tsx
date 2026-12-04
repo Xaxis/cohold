@@ -33,11 +33,11 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             {owner?.name || "A founder"} invited you to found it with them. Below is the charter as
             it stands: the rules everyone, founders included, would sign up to.
           </p>
-          <section className="card">
+          <section className="sheet">
             <CharterText charter={d.charter} findings={lint(d.charter)} />
           </section>
         </div>
-        <aside className="card stack" style={{ position: "sticky", top: 76 }}>
+        <aside className="card stack" style={{ position: "sticky", top: 84 }}>
           <h2 style={{ margin: 0 }}>Join</h2>
           {info.accepted_at && info.person_id !== viewer?.personId ? (
             <p className="small" style={{ margin: 0 }}>

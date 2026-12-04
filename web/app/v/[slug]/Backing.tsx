@@ -52,19 +52,26 @@ declare global {
  */
 export function Backing(p: Props) {
   return (
-    <section className="card stack" aria-labelledby="back-h">
-      <h2 id="back-h">Back {p.name}</h2>
-      <p className="small muted" style={{ margin: 0 }}>
-        A gift, not an investment: it buys no shares, no votes and no claim on the venture. It goes
-        straight to the founders&apos; Lightning wallet. Cohold never holds it.
-      </p>
-      {p.lightning ? (
-        <GiftForm slug={p.slug} />
-      ) : (
-        <p style={{ margin: 0 }}>{p.name} takes no gifts yet.</p>
-      )}
-      <Supporters list={p.supporters} cosign={p.cosign} />
-      {p.founder ? <FounderTools {...p} /> : null}
+    <section aria-labelledby="back-h" id="back">
+      <header>
+        <span className="idx">09</span>
+        <h2 id="back-h">Back {p.name}</h2>
+        <p>
+          A gift, not an investment: it buys no shares, no votes and no claim on the venture. It
+          goes straight to the founders&apos; Lightning wallet. Cohold never holds it.
+        </p>
+      </header>
+      <div className="stack">
+        {p.lightning ? (
+          <GiftForm slug={p.slug} />
+        ) : (
+          <p className="muted" style={{ margin: 0 }}>
+            {p.name} takes no gifts yet.
+          </p>
+        )}
+        <Supporters list={p.supporters} cosign={p.cosign} />
+        {p.founder ? <FounderTools {...p} /> : null}
+      </div>
     </section>
   );
 }

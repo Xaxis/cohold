@@ -204,7 +204,7 @@ async function passkeyKey(f: Founder): Promise<string> {
   await page.goto(`${base}/key`);
   const keys = section(page, "Your signing keys").getByRole("listitem");
   await see(page, keys, "signing key listed on /key");
-  const rows = (await keys.allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+  const rows = (await keys.allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
   check(rows.length === 1, `${f.name} should have one signing key, not: ${rows.join("; ")}`);
   const [, kind, address] = /^(\w+) (bc1p[a-z0-9]{58})\b/.exec(rows[0] ?? "") ?? [];
   check(

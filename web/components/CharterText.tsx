@@ -28,10 +28,17 @@ export function CharterText({
   let n = 0;
   return (
     <div className="charter">
+      {lines ? null : (
+        <p className="legend" style={{ marginBottom: "1.6em" }}>
+          Cohold&apos;s code enforces every clause except those marked
+          <i className="open" />
+          kept by the company.
+        </p>
+      )}
       {sections.map((sec) => (
         <section key={sec} aria-labelledby={`sec-${sec}`}>
           <h3 id={`sec-${sec}`}>{SECTION_TITLES[sec]}</h3>
-          <ol start={n + 1}>
+          <ol>
             {(lines ?? sentences)
               .filter((x) => x.section === sec)
               .map((x) => {
@@ -40,6 +47,7 @@ export function CharterText({
                   const r = x as (typeof lines)[number];
                   return (
                     <li key={`${r.path}-${String(n)}`} id={`c-${r.path}`}>
+                      <span className="n">{n}</span>
                       {r.kind === "same" ? r.after : null}
                       {r.kind !== "same" && r.before ? (
                         <del className="clause-del">{r.before}</del>
@@ -55,27 +63,25 @@ export function CharterText({
                 const f = near(s.path);
                 return (
                   <li key={`${s.path}-${String(n)}`} id={`c-${s.path}`}>
+                    <span className="n">{n}</span>
                     {s.text}
+                    {!s.machine && s.section !== "clauses" ? (
+                      <span className="kept" title="Cohold does not enforce this one yet">
+                        <span className="sr-only">
+                          Kept by the company: Cohold does not enforce this one yet.
+                        </span>
+                        <span aria-hidden="true">Kept by the company</span>
+                      </span>
+                    ) : null}
                     {machine && s.machine ? (
                       <code className="muted" style={{ display: "block", fontSize: "0.72rem" }}>
                         {s.path}
                       </code>
                     ) : null}
-                    {!s.machine && s.section !== "clauses" ? (
-                      <span className="muted small" style={{ display: "block" }}>
-                        Kept by the company: Cohold does not enforce this one yet.
-                      </span>
-                    ) : null}
                     {f.map((x) => (
                       <span
                         key={x.code}
-                        className={`note ${x.level === "danger" ? "danger" : x.level === "warn" ? "warn" : ""}`}
-                        style={{
-                          display: "block",
-                          marginTop: 6,
-                          fontFamily: "var(--sans)",
-                          fontSize: "0.86rem",
-                        }}
+                        className={`note finding ${x.level === "danger" ? "danger" : x.level === "warn" ? "warn" : ""}`}
                       >
                         <strong>
                           {x.level === "danger" ? "Danger" : x.level === "warn" ? "Check" : "Note"}:

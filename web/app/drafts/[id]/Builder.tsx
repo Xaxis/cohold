@@ -501,7 +501,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
 
       <aside
         className="stack"
-        style={{ position: "sticky", top: 76, maxHeight: "calc(100vh - 92px)", overflowY: "auto" }}
+        style={{ position: "sticky", top: 84, maxHeight: "calc(100vh - 100px)", overflowY: "auto" }}
         aria-label="The charter as it reads"
       >
         <section className="card stack">
@@ -549,7 +549,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
             </p>
           ) : null}
         </section>
-        <section className="card">
+        <section className="sheet">
           <p className="kicker">The charter, as it reads</p>
           <CharterText charter={d.charter} findings={findings} />
         </section>

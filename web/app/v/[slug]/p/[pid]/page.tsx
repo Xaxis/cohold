@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { fmt, pctOf, short, whenBlock } from "@/components/format";
 import { RecordSummary } from "@/components/RecordSummary";
 import { ScrollX } from "@/components/ScrollX";
+import { Seal } from "@/components/Seal";
 import { passingWords, resolutionFor } from "@/lib/resolve";
 import { getViewer } from "@/server/auth/viewer";
 import { ballotProblem, trialBallot, ventureView } from "@/server/register/store";
@@ -62,6 +63,15 @@ export default async function ProposalPage({
           issuances: p.body.action.issuances,
         }
       : null;
+  const quorum = p.rule.by === "founders" ? 0 : p.rule.quorum_bp;
+  const verdict =
+    p.status === "resolved"
+      ? p.passed
+        ? "Passed"
+        : "Did not pass"
+      : t.passed
+        ? "Passing now"
+        : "Not passing yet";
   return (
     <div className="wrap">
       <p className="kicker">
@@ -69,44 +79,67 @@ export default async function ProposalPage({
       </p>
       <div className="grid side">
         <div className="stack">
-          <h1>{p.body.title}</h1>
-          <section className="card">
+          <article className="sheet">
+            <header className="cert-head">
+              <Seal hex={p.id} size={120} label="PROPOSAL" />
+              <div style={{ minWidth: 0 }}>
+                <h1 style={{ fontSize: "clamp(1.9rem, 3.6vw, 3rem)" }}>{p.body.title}</h1>
+                <p className="small muted" style={{ margin: 0 }}>
+                  Record <span className="hash">{p.id}</span>
+                </p>
+              </div>
+            </header>
             <RecordSummary body={p.body} s={s} tip={view.tip} />
-          </section>
-          <section className="card stack">
+          </article>
+          <section className="card stack" aria-labelledby="count-h">
             <div className="spread">
-              <h2 style={{ margin: 0 }}>The count</h2>
+              <h2 id="count-h" style={{ margin: 0 }}>
+                The count
+              </h2>
               <span
                 className={`pill ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : t.passed ? "ok" : "seal"}`}
               >
-                {p.status === "resolved"
-                  ? p.passed
-                    ? "Passed"
-                    : "Did not pass"
-                  : t.passed
-                    ? "Passing now"
-                    : "Not passing yet"}
+                {verdict}
               </span>
             </div>
-            <div className="bar" aria-hidden="true">
+            <dl className="facts">
+              <div>
+                <dt>Yes</dt>
+                <dd>{fmt(t.yes)}</dd>
+              </div>
+              <div>
+                <dt>No</dt>
+                <dd>{fmt(t.no)}</dd>
+              </div>
+              <div>
+                <dt>Abstain</dt>
+                <dd>{fmt(t.abstain)}</dd>
+              </div>
+              <div>
+                <dt>Not cast</dt>
+                <dd>{fmt(t.total - cast)}</dd>
+              </div>
+            </dl>
+            <div className="tally" aria-hidden="true" style={{ height: 16, marginTop: 26 }}>
               <span className="yes" style={{ width: pctOf(t.yes, t.total) }} />
               <span className="no" style={{ width: pctOf(t.no, t.total) }} />
               <span className="abstain" style={{ width: pctOf(t.abstain, t.total) }} />
+              {quorum > 0 ? (
+                <span
+                  className={`line${quorum > 8000 ? " end" : ""}`}
+                  style={{ left: `${String(quorum / 100)}%` }}
+                  data-label={`quorum ${String(quorum / 100)}%`}
+                />
+              ) : null}
             </div>
-            <p className="small num" style={{ margin: 0 }}>
-              Yes {fmt(t.yes)} · No {fmt(t.no)} · Abstain {fmt(t.abstain)} · Not cast{" "}
-              {fmt(t.total - cast)} of {fmt(t.total)} votes
-            </p>
-            <p className="small" style={{ margin: 0 }}>
-              {passingWords(p)}
-            </p>
+            <p style={{ margin: 0 }}>{passingWords(p)}</p>
             <p className="small muted" style={{ margin: 0 }}>
               Votes are weighted by shares held just before this vote opened, at block{" "}
               {fmt(p.opened)}. Voting {open ? "closes" : "closed"} {whenBlock(p.closes, view.tip)}.
             </p>
           </section>
-          <section className="card">
-            <h2>Ballots</h2>
+          <section className="card" aria-labelledby="ballots-h">
+            <h2 id="ballots-h">Ballots</h2>
             {p.ballots.length ? (
               <ScrollX label="Ballots table">
                 <table>
@@ -121,16 +154,29 @@ export default async function ProposalPage({
                   <tbody>
                     {p.ballots.map((b) => (
                       <tr key={b.id}>
-                        <td>{nameOf(b.voter)}</td>
-                        <td>{b.choice}</td>
-                        <td className="r num">{fmt(b.weight)}</td>
+                        <td>
+                          <strong>{nameOf(b.voter)}</strong>
+                        </td>
+                        <td>
+                          <span
+                            className={`pill ${b.choice === "yes" ? "ok" : b.choice === "no" ? "danger" : ""}`}
+                          >
+                            {b.choice}
+                          </span>
+                        </td>
+                        <td className="r figure" style={{ fontSize: "1.2rem" }}>
+                          {fmt(b.weight)}
+                        </td>
                         <td className="small">
                           {b.counted ? (
-                            <span className="pill ok">counts</span>
+                            <span className="muted">counts</span>
                           ) : (
                             <span className="pill warn">{b.note ?? "not counted"}</span>
                           )}{" "}
-                          <Link href={`/r/${b.id}`}>{b.id.slice(0, 8)}</Link>
+                          ·{" "}
+                          <Link className="hash" href={`/r/${b.id}`}>
+                            {b.id.slice(0, 8)}
+                          </Link>
                         </td>
                       </tr>
                     ))}
@@ -138,11 +184,13 @@ export default async function ProposalPage({
                 </table>
               </ScrollX>
             ) : (
-              <p className="muted small">No ballots yet.</p>
+              <p className="muted small" style={{ margin: 0 }}>
+                No ballots yet.
+              </p>
             )}
           </section>
         </div>
-        <aside className="stack">
+        <aside className="stack" style={{ position: "sticky", top: 84 }}>
           {viewer ? (
             <Vote
               venture={v.id}

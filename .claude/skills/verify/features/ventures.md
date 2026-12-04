@@ -7,10 +7,16 @@ folded from signed records; plus the pages to propose, vote and act as a founder
 
 ## Sub-features
 
-- page: `/v/<slug>` shows owners (table), seats with term ends, clocks (next vote close,
-  next update due), the charter in plain words, votes, updates and backing.
-- time travel: a range slider on the venture page ("Time travel") refolds the register at
-  any block since formation; clocks and the cap table follow it.
+- page: `/v/<slug>` opens with the venture's seal (drawn from its formation id by
+  `web/lib/seal.ts`) and a row of facts, then a ledger of numbered sections, each a `<section>`
+  with its `<h2>`: 01 "Who owns it" (an ownership strip and the owners table), 02 "On the clock"
+  (what falls due next), 03 "Votes" (tally bars with the quorum line), 04 "Founders" (term bars,
+  renewal window hatched), 05 "Updates", 06 "The charter" (a sheet), 07 "Register" (each record
+  with its own small seal), 08 "Check it yourself" (the browser's root and Cohold's, as seals and
+  as `p.hash`, "matches Cohold's", the witness line), 09 "Back <name>".
+- time travel: the block ruler under the header (`web/components/Ruler.tsx`, sticky) is a range
+  input labelled "As of" laid over the venture's life in blocks: records it signed, clocks due,
+  votes, now. Moving it refolds the register at any block since formation; the sections follow.
 - bundle: `/v/<slug>/bundle.json` is every record with its stamps and anchors
   (`cohold_bundle`, `venture`, `written_at_height`, `records`, `anchors`); anyone can fold it.
 - propose: `/v/<slug>/propose` opens a vote (general, issue, amend with a redline, founder
@@ -23,8 +29,8 @@ folded from signed records; plus the pages to propose, vote and act as a founder
 ## How to reach it
 
 - `/ventures`, then a venture; the venture page links to propose, each vote and "Post or act".
-- Keyboard on `/v/<slug>` (outside form fields): `[` and `]` move time travel a month back or
-  forward, `{` and `}` a year, `n` returns to now.
+- Keyboard, with the ruler focused (Tab to it; the keys do nothing elsewhere, WCAG 2.1.4):
+  arrows move a day, `[` and `]` a month, `{` and `}` a year, `n` returns to now.
 
 ## How to check it
 
@@ -51,3 +57,5 @@ fold agree, and the smoke run ends without an error.
   provisional view counts them, the confirmed view does not.
 - `/v/<slug>/act` answers 404 to anyone who is not a seated founder.
 - The bundle is served `no-store`; a cached copy once hid a new proposal.
+- Status chips (`.pill`) are uppercased by CSS. Read them with `textContent`, never
+  `innerText`, which returns "PASSKEY" for "passkey" (`tools/site/flow.ts` reads /key that way).

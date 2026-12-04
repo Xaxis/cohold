@@ -16,7 +16,9 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { CharterText } from "@/components/CharterText";
 import { dateOfBlock, fmt, pctOf, short, whenBlock } from "@/components/format";
+import { Ruler, type RulerMark } from "@/components/Ruler";
 import { ScrollX } from "@/components/ScrollX";
+import { Seal } from "@/components/Seal";
 
 export interface WireRecord {
   id: string;
@@ -33,6 +35,9 @@ const TYPE_WORDS: Record<string, string> = {
   rekey: "Key changed",
   resign: "Founder resigned",
 };
+
+/** One colour per owner, the same in the strip, the table and the legend. */
+const tone = (i: number) => `o${String(i % 6)}`;
 
 /**
  * Who publishes this venture's records (DECISIONS D16): a signature counts from when it was both
@@ -78,8 +83,15 @@ function Witness({ s }: { s: VentureState }) {
   );
 }
 
-function Clocks({ s, at }: { s: VentureState; at: number }) {
-  const items: { h: number; what: string }[] = [];
+interface Due {
+  h: number;
+  what: string;
+  kind: "clk" | "vote";
+}
+
+/** What falls due after block `at`, soonest first: vesting, terms, renewals, votes, updates. */
+function clocksOf(s: VentureState, at: number): Due[] {
+  const items: Due[] = [];
   for (const l of s.lots) {
     if (!l.vesting || l.now.unvested === 0) continue;
     const facts = { ...l, resolved: new Map(Object.entries(l.resolved)) };
@@ -88,52 +100,45 @@ function Clocks({ s, at }: { s: VentureState; at: number }) {
     const cliff = l.vesting.start + l.vesting.cliff_blocks;
     items.push({
       h: next,
+      kind: "clk",
       what: next === cliff ? `${l.name}'s cliff: first shares vest` : `${l.name}: next shares vest`,
     });
     const end = l.vesting.start + l.vesting.duration_blocks;
-    if (end > next) items.push({ h: end, what: `${l.name}: fully vested` });
+    if (end > next) items.push({ h: end, kind: "clk", what: `${l.name}: fully vested` });
   }
   for (const seat of s.seats) {
     if (seat.status !== "seated") continue;
     const open = seat.term_end - s.charter.founders.renewal_window_blocks;
-    if (open > at) items.push({ h: open, what: `Renewal vote can open for ${seat.name}` });
-    items.push({ h: seat.term_end, what: `${seat.name}'s term ends unless renewed` });
+    if (open > at)
+      items.push({ h: open, kind: "vote", what: `Renewal vote can open for ${seat.name}` });
+    items.push({ h: seat.term_end, kind: "clk", what: `${seat.name}'s term ends unless renewed` });
   }
   for (const p of s.proposals)
-    if (p.status === "open") items.push({ h: p.closes, what: `Vote closes: ${p.body.title}` });
+    if (p.status === "open")
+      items.push({ h: p.closes, kind: "vote", what: `Vote closes: ${p.body.title}` });
   const every = s.charter.protections.report_every_blocks;
   if (every > 0 && s.seats.some((x) => x.status === "seated")) {
     const last = Math.max(s.formed, ...s.updates.map((u) => u.body.height));
-    items.push({ h: last + every, what: "The founders' next signed update is due" });
+    items.push({ h: last + every, kind: "clk", what: "The founders' next signed update is due" });
   }
-  items.sort((a, b) => a.h - b.h);
-  if (!items.length) return <p className="muted small">No clocks running.</p>;
-  return (
-    <ol className="timeline">
-      {items.slice(0, 8).map((x, i) => (
-        <li key={`${x.what}-${String(x.h)}`} className={i === 0 ? "next" : ""}>
-          <div className="clock">
-            <span className="what">{x.what}</span>
-            <span className="when">
-              {whenBlock(x.h, at)} · ~{dateOfBlock(x.h, at)}
-            </span>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
+  return items.filter((x) => x.h > at).sort((a, b) => a.h - b.h);
 }
 
 export function VentureLive({
   slug,
+  name,
   records,
   tip,
   serverRoot,
+  children,
 }: {
   slug: string;
+  name: string;
   records: WireRecord[];
   tip: number;
   serverRoot: string;
+  /** The last section of the ledger (backing), drawn on the server. */
+  children?: React.ReactNode;
 }) {
   const signed: SignedRecord[] = useMemo(
     () => records.map((r) => ({ id: r.id, body: r.body, signatures: new Map(r.sigs) })),
@@ -172,107 +177,151 @@ export function VentureLive({
       return { s: null, error: e instanceof Error ? e.message : String(e) };
     }
   }, [signed, at, tip]);
-  const rootNow = useMemo(() => {
+  // The venture as of the tip: the root this browser checks, and the marks on the ruler, which
+  // stay put while the cursor travels.
+  const now = useMemo(() => {
     try {
-      return stateRootOf(fold(signed, { at: tip, provisional: true }));
+      return fold(signed, { at: tip, provisional: true });
     } catch {
-      return "";
+      return null;
     }
   }, [signed, tip]);
+  const rootNow = useMemo(() => (now ? stateRootOf(now) : ""), [now]);
+  const marks: RulerMark[] = useMemo(() => {
+    if (!now) return [];
+    const done = now.entries
+      .filter((e) => e.status === "applied" && e.effective !== null)
+      .map((e): RulerMark => ({ h: e.effective ?? 0, kind: "ev" }));
+    const due = clocksOf(now, tip).map((c): RulerMark => ({ h: c.h, kind: c.kind }));
+    // Two things due at one block are one mark.
+    return [...new Map([...done, ...due].map((m) => [`${m.kind}-${String(m.h)}`, m])).values()];
+  }, [now, tip]);
 
   if (!s) return <p className="note danger">This register doesn&apos;t fold: {error}</p>;
   const future = at > tip;
   const past = at < tip;
   const pending = s.entries.filter((e) => e.provisional || e.status === "pending").length;
+  const clocks = clocksOf(s, at);
+  const total = s.holders.reduce((n, h) => n + h.outstanding, 0);
+  const term = s.charter.founders.term_blocks;
+  const renewal = s.charter.founders.renewal_window_blocks;
+  const clauses = s.charter.clauses.length;
   return (
-    <div className="stack">
+    <>
       <section className="travel" aria-label="Time travel">
-        <div className="wrap row">
-          <label htmlFor="at" className="small" style={{ margin: 0, whiteSpace: "nowrap" }}>
-            As of
-          </label>
-          <input
-            id="at"
-            type="range"
-            min={min}
-            max={max}
-            step={144}
-            value={at}
-            onChange={(e) => setAt(Number(e.target.value))}
-            onKeyDown={onKey}
-            aria-keyshortcuts="[ ] { } n"
-            aria-describedby="at-keys"
-            aria-valuetext={`block ${fmt(at)}, about ${dateOfBlock(at, tip)}`}
-          />
-          <output htmlFor="at" aria-live="polite">
-            block {fmt(at)} · {dateOfBlock(at, tip)}
-          </output>
-          <button
-            type="button"
-            className="btn small"
-            onClick={() => setAt(tip)}
-            disabled={at === tip}
-          >
-            Now
-          </button>
+        <div className="wrap bar-row">
+          <label htmlFor="at">As of</label>
+          <div className="ruler">
+            <Ruler min={min} max={max} tip={tip} marks={marks} />
+            <input
+              id="at"
+              type="range"
+              min={min}
+              max={max}
+              step={144}
+              value={at}
+              onChange={(e) => setAt(Number(e.target.value))}
+              onKeyDown={onKey}
+              aria-label="As of"
+              aria-keyshortcuts="[ ] { } n"
+              aria-describedby="at-keys"
+              aria-valuetext={`block ${fmt(at)}, about ${dateOfBlock(at, tip)}`}
+            />
+          </div>
+          <div className="row" style={{ flexWrap: "nowrap", gap: 14 }}>
+            <output htmlFor="at" aria-live="polite">
+              <b>block {fmt(at)}</b> <span>{dateOfBlock(at, tip)}</span>
+            </output>
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => setAt(tip)}
+              disabled={at === tip}
+            >
+              Now
+            </button>
+          </div>
           <span id="at-keys" className="sr-only">
             Arrow keys move a day. Square brackets move a month, curly braces a year, n returns to
             now.
           </span>
         </div>
       </section>
-      <div className="wrap stack">
+
+      <div className="wrap">
         {future ? (
-          <p className="note seal small">
+          <p className="note seal small" style={{ marginTop: 20 }}>
             A projection {blocksToWords(at - tip)} ahead, if nothing else is signed: vesting runs
-            on, terms lapse, votes close. Choose Now, or press <kbd>n</kbd> on the slider, to come
+            on, terms lapse, votes close. Choose Now, or press <kbd>n</kbd> on the ruler, to come
             back.
           </p>
         ) : past ? (
-          <p className="note small">
-            The register as Bitcoin had confirmed it at block {fmt(at)}. <kbd>[</kbd> <kbd>]</kbd>{" "}
-            move a month, <kbd>{"{"}</kbd> <kbd>{"}"}</kbd> a year.
+          <p className="note small" style={{ marginTop: 20 }}>
+            The register as Bitcoin had confirmed it at block {fmt(at)}. On the ruler, <kbd>[</kbd>{" "}
+            <kbd>]</kbd> move a month and <kbd>{"{"}</kbd> <kbd>{"}"}</kbd> a year.
           </p>
         ) : pending ? (
-          <p className="note warn small">
+          <p className="note warn small" style={{ marginTop: 20 }}>
             {pending} entr{pending === 1 ? "y is" : "ies are"} signed but still waiting for a
             Bitcoin anchor{s.witness ? " or for the witness to list them" : ""}. They show here
             provisionally.
           </p>
         ) : null}
 
-        <div className="grid side">
-          <div className="stack">
-            <section className="card">
-              <div className="spread">
-                <h2>Who owns it</h2>
-                <span className="small muted num">
-                  {fmt(s.totals.outstanding)} shares · {fmt(s.totals.votes)} votes
-                </span>
-              </div>
+        <div className="ledger">
+          <section aria-labelledby="own-h" id="owners">
+            <header>
+              <span className="idx">01</span>
+              <h2 id="own-h">Who owns it</h2>
+              <p className="num">
+                {fmt(s.totals.outstanding)} shares
+                <br />
+                {fmt(s.totals.votes)} votes
+              </p>
+            </header>
+            <div>
+              {total > 0 ? (
+                <div className="strip" aria-hidden="true">
+                  {s.holders.map((h, i) => (
+                    <span
+                      key={h.address}
+                      className={tone(i)}
+                      style={{ flexGrow: h.outstanding }}
+                      title={`${h.names[0] ?? ""}: ${fmt(h.outstanding)} shares`}
+                    >
+                      <i style={{ width: pctOf(h.vested, h.outstanding) }} />
+                    </span>
+                  ))}
+                </div>
+              ) : null}
               <ScrollX label="Owners table">
-                <table>
+                <table className="owners">
                   <thead>
                     <tr>
                       <th>Owner</th>
                       <th className="r">Shares</th>
-                      <th style={{ width: "34%" }}>Vested</th>
+                      <th style={{ width: "30%" }}>Vested</th>
                       <th className="r">Votes</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {s.holders.map((h) => (
+                    {s.holders.map((h, i) => (
                       <tr key={h.address}>
                         <td>
-                          {h.names[0]}
-                          {s.seats.some((x) => x.address === h.address && x.status === "seated") ? (
-                            <span className="pill" style={{ marginLeft: 6 }}>
-                              founder
-                            </span>
-                          ) : null}
-                          <div className="hash">{short(h.address, 8)}</div>
+                          <span className="who">
+                            <span className={`sw ${tone(i)}`} aria-hidden="true" />
+                            <strong>{h.names[0]}</strong>
+                            {s.seats.some(
+                              (x) => x.address === h.address && x.status === "seated",
+                            ) ? (
+                              <span className="pill">founder</span>
+                            ) : null}
+                          </span>
+                          <span className="hash" style={{ display: "block", marginTop: 2 }}>
+                            {short(h.address, 8)}
+                          </span>
                         </td>
-                        <td className="r num">{fmt(h.outstanding)}</td>
+                        <td className="r figure">{fmt(h.outstanding)}</td>
                         <td>
                           <div
                             className="bar"
@@ -288,37 +337,72 @@ export function VentureLive({
                             {fmt(h.vested)} vested ({pctOf(h.vested, h.outstanding, 0)})
                           </span>
                         </td>
-                        <td className="r num">{pctOf(h.votes_bp, 10_000, 2)}</td>
+                        <td className="r pct">{pctOf(h.votes_bp, 10_000, 2)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </ScrollX>
+              {s.holders.length === 0 ? (
+                <p className="muted small">No one holds shares at this block.</p>
+              ) : null}
               {s.lots.some((l) => l.now.cancelled > 0 || l.now.forfeited > 0) ? (
                 <p className="small muted" style={{ marginTop: 10 }}>
                   {fmt(s.lots.reduce((n, l) => n + l.now.cancelled + l.now.forfeited, 0))} shares
                   were cancelled or forfeited under the charter.
                 </p>
               ) : null}
-            </section>
+            </div>
+          </section>
 
-            <section className="card">
-              <div className="spread">
-                <h2>Votes</h2>
-                <Link className="btn small" href={`/v/${slug}/propose`}>
-                  Propose a vote
-                </Link>
-              </div>
+          <section aria-labelledby="clock-h" id="clocks">
+            <header>
+              <span className="idx">02</span>
+              <h2 id="clock-h">On the clock</h2>
+              <p>What falls due next, counted in Bitcoin blocks from the cursor.</p>
+            </header>
+            <div>
+              {clocks.length ? (
+                <ol className="next-up plain">
+                  {clocks.slice(0, 6).map((c) => (
+                    <li key={`${c.what}-${String(c.h)}`}>
+                      <div className="in">{blocksToWords(c.h - at)}</div>
+                      <div className="what">{c.what}</div>
+                      <div className="block">
+                        block {fmt(c.h)} · ~{dateOfBlock(c.h, tip)}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="muted small" style={{ margin: 0 }}>
+                  No clocks running.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section aria-labelledby="votes-h" id="votes">
+            <header>
+              <span className="idx">03</span>
+              <h2 id="votes-h">Votes</h2>
+              <p>Weighted by shares, counted by the rules in the charter.</p>
+              <Link className="btn small" href={`/v/${slug}/propose`}>
+                Propose a vote
+              </Link>
+            </header>
+            <div>
               {s.proposals.length ? (
-                <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                <ul className="plain">
                   {[...s.proposals].reverse().map((p) => {
                     const t = p.tally;
                     const cast = t.yes + t.no + t.abstain;
+                    const quorum = p.rule.by === "founders" ? 0 : p.rule.quorum_bp;
                     return (
-                      <li key={p.id}>
+                      <li key={p.id} className="proposal">
                         <div className="spread">
-                          <Link href={`/v/${slug}/p/${p.id}`}>
-                            <strong>{p.body.title}</strong>
+                          <Link className="title" href={`/v/${slug}/p/${p.id}`}>
+                            {p.body.title}
                           </Link>
                           <span
                             className={`pill ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : p.status === "open" ? "seal" : "warn"}`}
@@ -332,17 +416,24 @@ export function VentureLive({
                                 : "closed, unrecorded"}
                           </span>
                         </div>
-                        <div className="bar" style={{ margin: "6px 0" }} aria-hidden="true">
+                        <div className="tally" aria-hidden="true">
                           <span className="yes" style={{ width: pctOf(t.yes, t.total) }} />
                           <span className="no" style={{ width: pctOf(t.no, t.total) }} />
                           <span className="abstain" style={{ width: pctOf(t.abstain, t.total) }} />
+                          {quorum > 0 ? (
+                            <span
+                              className={`line${quorum > 8000 ? " end" : ""}`}
+                              style={{ left: `${String(quorum / 100)}%` }}
+                              data-label={`quorum ${String(quorum / 100)}%`}
+                            />
+                          ) : null}
                         </div>
                         <p className="small muted" style={{ margin: 0 }}>
                           {DECISION_NAMES[p.body.decision]} · yes {pctOf(t.yes, cast || 1)} of votes
                           cast · turnout {pctOf(cast, t.total)} ·{" "}
                           {p.status === "open"
                             ? `closes ${whenBlock(p.closes, at)}`
-                            : `closed at ${fmt(p.closes)}`}
+                            : `closed at block ${fmt(p.closes)}`}
                         </p>
                       </li>
                     );
@@ -353,43 +444,83 @@ export function VentureLive({
                   No votes yet. Any owner or founder can open one.
                 </p>
               )}
-            </section>
+            </div>
+          </section>
 
-            <section className="card">
-              <div className="spread">
-                <h2>The charter</h2>
-                <span className="small muted">
-                  version {s.charter.version}
-                  {s.charters.length > 1 ? ` · amended ${String(s.charters.length - 1)}×` : ""}
-                </span>
-              </div>
-              <CharterText charter={s.charter} />
-            </section>
-          </div>
+          <section aria-labelledby="founders-h" id="founders">
+            <header>
+              <span className="idx">04</span>
+              <h2 id="founders-h">Founders</h2>
+              <p>
+                Seats run for terms of {blocksToWords(term)}; owners renew them or let them lapse.
+                Hatched: the window for a renewal vote.
+              </p>
+            </header>
+            <div>
+              {s.seats.map((seat) => {
+                const start = seat.term_end - term;
+                const used = Math.min(1, Math.max(0, (at - start) / term));
+                return (
+                  <div key={seat.address} className="seat">
+                    <div>
+                      <div className="row" style={{ gap: 10 }}>
+                        <strong style={{ fontFamily: "var(--serif)", fontSize: "1.2rem" }}>
+                          {seat.name}
+                        </strong>
+                        <span className={`pill ${seat.status === "seated" ? "ok" : "warn"}`}>
+                          {seat.status}
+                        </span>
+                      </div>
+                      <span className="small muted">{seat.role}</span>
+                    </div>
+                    {seat.status === "seated" ? (
+                      <div>
+                        <div className="term-bar" aria-hidden="true">
+                          <span className="used" style={{ width: `${(used * 100).toFixed(1)}%` }} />
+                          <span
+                            className="renew"
+                            style={{
+                              left: `${(((term - renewal) / term) * 100).toFixed(1)}%`,
+                              right: 0,
+                            }}
+                          />
+                        </div>
+                        <p className="small muted" style={{ margin: "6px 0 0" }}>
+                          Term ends {whenBlock(seat.term_end, at)}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="small muted" style={{ margin: 0 }}>
+                        Since block {fmt(seat.ended_at ?? 0)}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
-          <aside className="stack">
-            <section className="card">
-              <h2>Clocks</h2>
-              <Clocks s={s} at={at} />
-            </section>
-            <section className="card">
-              <div className="spread">
-                <h2>Updates</h2>
-                <Link className="btn small" href={`/v/${slug}/act`}>
-                  Post or act
-                </Link>
-              </div>
+          <section aria-labelledby="updates-h" id="updates">
+            <header>
+              <span className="idx">05</span>
+              <h2 id="updates-h">Updates</h2>
+              <p>Signed by the founders, so nobody can quietly edit one later.</p>
+              <Link className="btn small" href={`/v/${slug}/act`}>
+                Post or act
+              </Link>
+            </header>
+            <div>
               {s.updates.length ? (
-                <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                <ul className="plain">
                   {[...s.updates]
                     .sort((x, y) => y.body.height - x.body.height)
                     .slice(0, 5)
                     .map((u) => (
-                      <li key={u.id}>
-                        <Link href={`/r/${u.id}`}>
-                          <strong>{u.body.title}</strong>
+                      <li key={u.id} className="proposal">
+                        <Link className="title" href={`/r/${u.id}`}>
+                          {u.body.title}
                         </Link>
-                        <p className="small" style={{ margin: "4px 0", whiteSpace: "pre-line" }}>
+                        <p style={{ margin: "6px 0", whiteSpace: "pre-line" }}>
                           {u.body.text.length > 280 ? `${u.body.text.slice(0, 280)}…` : u.body.text}
                         </p>
                         <p className="small muted" style={{ margin: 0 }}>
@@ -406,59 +537,87 @@ export function VentureLive({
                   No signed updates yet.
                 </p>
               )}
-            </section>
-            <section className="card">
-              <h2>Founders</h2>
-              <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-                {s.seats.map((seat) => (
-                  <li key={seat.address}>
-                    <div className="spread">
-                      <strong>{seat.name}</strong>
-                      <span className={`pill ${seat.status === "seated" ? "ok" : "warn"}`}>
-                        {seat.status}
-                      </span>
-                    </div>
-                    <p className="small muted" style={{ margin: 0 }}>
-                      {seat.role} ·{" "}
-                      {seat.status === "seated"
-                        ? `term ends ${whenBlock(seat.term_end, at)}`
-                        : `since block ${fmt(seat.ended_at ?? 0)}`}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="card">
-              <h2>Register</h2>
-              <ol className="timeline">
+            </div>
+          </section>
+
+          <section aria-labelledby="charter-h" id="charter">
+            <header>
+              <span className="idx">06</span>
+              <h2 id="charter-h">The charter</h2>
+              <p>
+                Version {s.charter.version}
+                {s.charters.length > 1 ? `, amended ${String(s.charters.length - 1)}×` : ""}. Signed
+                by every founder; binds everyone.
+                {clauses ? ` ${String(clauses)} clause${clauses === 1 ? "" : "s"} of its own.` : ""}
+              </p>
+            </header>
+            <div className="sheet">
+              <CharterText charter={s.charter} />
+            </div>
+          </section>
+
+          <section aria-labelledby="register-h" id="register">
+            <header>
+              <span className="idx">07</span>
+              <h2 id="register-h">Register</h2>
+              <p>Every record, each with its own seal cut from its id.</p>
+            </header>
+            <div>
+              <ol className="records plain">
                 {s.entries
                   .filter((e) => e.status !== "orphaned")
                   .map((e) => (
-                    <li key={e.id} className={e.status === "applied" ? "done" : ""}>
-                      <div className="clock">
-                        <span className="what">
-                          {TYPE_WORDS[e.type] ?? e.type}{" "}
-                          {e.status !== "applied" ? (
-                            <span className="pill warn">{e.status}</span>
-                          ) : e.provisional ? (
-                            <span className="pill">anchoring</span>
-                          ) : null}
-                        </span>
-                        <span className="when">
-                          {e.effective ? `block ${fmt(e.effective)}` : e.reason}
-                          {" · "}
-                          <Link href={`/r/${e.id}`}>{e.id.slice(0, 10)}</Link>
-                        </span>
-                      </div>
+                    <li key={e.id}>
+                      <Seal hex={e.id} size={28} />
+                      <span className="block">
+                        {e.effective ? `block ${fmt(e.effective)}` : "not yet"}
+                      </span>
+                      <span>
+                        <strong>{TYPE_WORDS[e.type] ?? e.type}</strong>{" "}
+                        {e.status !== "applied" ? (
+                          <span className="pill warn">{e.status}</span>
+                        ) : e.provisional ? (
+                          <span className="pill">anchoring</span>
+                        ) : null}
+                        {e.status !== "applied" && e.reason ? (
+                          <span className="small muted" style={{ display: "block" }}>
+                            {e.reason}
+                          </span>
+                        ) : null}
+                      </span>
+                      <Link className="hash" href={`/r/${e.id}`}>
+                        {e.id.slice(0, 10)}
+                      </Link>
                     </li>
                   ))}
               </ol>
-            </section>
-            <section className="card stack small">
-              <h2>Check it yourself</h2>
-              <p style={{ margin: 0 }}>
-                Your browser just rebuilt this page from the signed records. State root:
+            </div>
+          </section>
+
+          <section aria-labelledby="check-h" id="check">
+            <header>
+              <span className="idx">08</span>
+              <h2 id="check-h">Check it yourself</h2>
+              <p>
+                Your browser just rebuilt {name} from the signed records, with the same code Cohold
+                runs.
               </p>
+            </header>
+            <div className="stack">
+              <div className="compare">
+                <figure>
+                  <Seal hex={rootNow || "0"} size={132} label="STATE" />
+                  <figcaption>Your browser&apos;s root</figcaption>
+                </figure>
+                <span className="eq" aria-hidden="true">
+                  {rootNow === serverRoot ? "=" : "≠"}
+                </span>
+                <figure>
+                  <Seal hex={serverRoot} size={132} label="STATE" />
+                  <figcaption>Cohold&apos;s root</figcaption>
+                </figure>
+              </div>
+              <p style={{ margin: 0 }}>State root, counting signatures still on their way:</p>
               <p className="hash" style={{ margin: 0 }}>
                 {rootNow}
               </p>
@@ -470,14 +629,20 @@ export function VentureLive({
                 )}
               </p>
               <Witness s={s} />
-              <p style={{ margin: 0 }}>
-                <Link href={`/verify?v=${slug}`}>Verify every signature and anchor</Link> ·{" "}
-                <a href={`/v/${slug}/bundle.json`}>Download the records</a>
+              <p className="row" style={{ margin: 0 }}>
+                <Link className="btn small primary" href={`/verify?v=${slug}`}>
+                  Verify every signature and anchor
+                </Link>
+                <a className="btn small" href={`/v/${slug}/bundle.json`}>
+                  Download the records
+                </a>
               </p>
-            </section>
-          </aside>
+            </div>
+          </section>
+
+          {children}
         </div>
       </div>
-    </div>
+    </>
   );
 }

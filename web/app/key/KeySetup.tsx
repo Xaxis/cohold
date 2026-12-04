@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Seal } from "@/components/Seal";
 import { messageOf, post } from "@/lib/api";
 import {
   createDeviceKey,
@@ -128,10 +129,13 @@ export function KeySetup({ name: initialName, email, keys, next }: Props) {
         {keys.length ? (
           <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {keys.map((k) => (
-              <li key={k.address} className="spread">
-                <span>
-                  <span className="pill ok">{k.kind}</span>{" "}
-                  <span className="hash">{k.address}</span>
+              <li key={k.address} className="spread" style={{ alignItems: "center" }}>
+                <span className="row" style={{ gap: 12, flexWrap: "nowrap", minWidth: 0 }}>
+                  <Seal hex={k.address} size={36} />
+                  <span style={{ minWidth: 0 }}>
+                    <span className="pill ok">{k.kind}</span>{" "}
+                    <span className="hash">{k.address}</span>
+                  </span>
                 </span>
                 {k.kind === "device" ? (
                   <button

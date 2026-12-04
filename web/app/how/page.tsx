@@ -11,9 +11,11 @@ const REPO = "https://github.com/Xaxis/cohold";
 
 export default function How() {
   return (
-    <article className="narrow stack">
+    <article className="narrow doc">
       <p className="kicker">How it works</p>
-      <h1>Ownership as signed records</h1>
+      <h1>
+        Ownership as <em>signed records</em>
+      </h1>
       <p className="lede">
         Cohold keeps no balance and no database of who owns what. It keeps records, each signed by
         the people it binds, and anyone can rebuild the whole venture from them.
@@ -88,9 +90,12 @@ export default function How() {
       </p>
 
       <h2>Check it yourself</h2>
-      <pre>{`git clone ${REPO}
-cd cohold && pnpm install
-node verify/cli.ts https://cohold.space/v/<venture>`}</pre>
+      <pre className="term">
+        <span className="p">$ </span>git clone {REPO}
+        {"\n"}
+        <span className="p">$ </span>cd cohold && pnpm install{"\n"}
+        <span className="p">$ </span>node verify/cli.ts https://cohold.space/v/&lt;venture&gt;
+      </pre>
       <p>
         Or use <Link href="/verify">the verifier</Link> in your browser. The specs, test vectors and
         threat model are in the <a href={`${REPO}/tree/main/docs`}>docs</a>.
