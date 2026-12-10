@@ -7,6 +7,10 @@ import { Nav } from "@/components/Nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getViewer } from "@/server/auth/viewer";
 import "./globals.css";
+import "./system.css";
+import "./landing.css";
+import "./venture.css";
+import "./pages.css";
 
 const serif = Newsreader({
   subsets: ["latin"],
@@ -153,6 +157,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span>Records: canonical JSON · OC Stamps over BIP-322 · OpenTimestamps</span>
               <span>build {(process.env.COHOLD_BUILD ?? "dev").slice(0, 7)}</span>
             </div>
+          </div>
+          <div className="wordmark" aria-hidden="true">
+            Cohold
           </div>
         </footer>
       </body>

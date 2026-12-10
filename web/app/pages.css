@@ -1,0 +1,578 @@
+/* The other pages: the verifier, the list of ventures, sign in, the explainer, records and votes. */
+
+/* ───────────────────────────── The verifier: an instrument, then what it rebuilt */
+.verifier {
+  display: grid;
+  gap: 28px;
+}
+.instrument {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift-sm);
+}
+.instrument-form {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid var(--field);
+  border-radius: 999px;
+  background: var(--paper);
+  padding: 5px 5px 5px 22px;
+}
+.instrument-form:focus-within {
+  border-color: var(--engrave);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--engrave) 18%, transparent);
+}
+.instrument-prefix {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.instrument-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 1rem;
+  padding-left: 2px;
+  box-shadow: none;
+}
+.instrument-form input:focus-visible {
+  box-shadow: none;
+}
+.instrument-form .btn {
+  min-height: 46px;
+  padding: 0 28px;
+}
+.instrument-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pipeline {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+.pipeline li {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px 18px 4px 0;
+  border-top: 0;
+}
+.pipeline li::before {
+  content: "";
+  position: absolute;
+  top: 29px;
+  left: 38px;
+  right: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rule);
+  transition: background 0.4s;
+}
+.pipeline li.ok::before {
+  background: var(--ok);
+}
+.pipeline li:last-child::before {
+  display: none;
+}
+.pipeline .mark {
+  position: relative;
+  background: var(--card);
+}
+.pipeline .clock .what {
+  font-size: 0.92rem;
+}
+@media (max-width: 860px) {
+  .instrument {
+    padding: 20px 16px;
+  }
+  .instrument-prefix {
+    display: none;
+  }
+  .instrument-form {
+    padding-left: 14px;
+  }
+  .pipeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pipeline li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    padding: 10px 0;
+  }
+  .pipeline li::before {
+    top: 44px;
+    bottom: -8px;
+    left: 15px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+}
+.v-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 28px;
+  align-items: start;
+}
+.v-results .v-details {
+  grid-column: 1 / -1;
+}
+.root-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 28px 24px;
+}
+.root-card h2 {
+  margin: 4px 0 0;
+}
+.v-votes {
+  display: grid;
+  gap: 12px;
+}
+.v-vote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v-ghost {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 56px 24px;
+  border: 1.5px dashed var(--rule-2);
+  border-radius: 18px;
+  text-align: center;
+}
+.v-ghost p {
+  max-width: 30em;
+  margin: 0;
+}
+@media (max-width: 960px) {
+  .v-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────────────────────────── Page heads */
+.page-head {
+  padding-top: 24px;
+}
+.page-head h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.6rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+/* ───────────────────────────── The list of ventures: certificate stubs */
+.v-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.v-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 28px 30px;
+  border-radius: 10px;
+  background: var(--stock);
+  box-shadow: var(--lift-sm);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s;
+}
+.v-card:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: var(--lift);
+}
+.v-card .cert-edge.t {
+  top: 10px;
+}
+.v-card .cert-edge.b {
+  bottom: 10px;
+}
+.v-card .cert-edge.t,
+.v-card .cert-edge.b {
+  left: 10px;
+  right: 10px;
+}
+.v-card-top {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.v-card-top .mono {
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--brass);
+}
+.v-card strong {
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 6px;
+}
+.v-card-tag {
+  font-family: var(--serif);
+  color: var(--ink-2);
+  max-width: 24em;
+}
+.v-card-go {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--engrave);
+}
+
+/* ───────────────────────────── Sign in: the key ceremony */
+.ceremony {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--card);
+}
+.cer-step {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 76px;
+}
+.cer-step svg {
+  fill: none;
+  stroke: var(--engrave);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.cer-step small {
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  line-height: 1.25;
+}
+.cer-arrow {
+  flex: 1;
+  min-width: 18px;
+  height: 1.5px;
+  background: var(--rule-2);
+  position: relative;
+  margin-bottom: 18px;
+}
+.cer-arrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--rule-2);
+  border-right: 0;
+}
+.door > .card {
+  box-shadow: var(--lift);
+  border-radius: 16px;
+  padding: 30px;
+}
+
+/* ───────────────────────────── Not on the register */
+.lost {
+  text-align: center;
+  padding-top: 32px;
+}
+.lost-seal {
+  position: relative;
+  display: inline-block;
+}
+.lost-seal .stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: 1.4rem;
+  padding: 6px 20px 4px;
+  rotate: -14deg;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+.lost h1 {
+  margin-top: 28px;
+}
+.lost .lede {
+  margin: 0 auto 24px;
+}
+
+/* ───────────────────────────── How it works */
+.how-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.how-toc {
+  position: sticky;
+  top: 96px;
+}
+.how-toc ol {
+  display: grid;
+  gap: 2px;
+  border-left: 1px solid var(--rule);
+}
+.how-toc a {
+  display: block;
+  padding: 6px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.how-toc a:hover {
+  color: var(--ink);
+  border-left-color: var(--engrave);
+}
+.how-toc .mono {
+  font-size: 0.72rem;
+  color: var(--engrave);
+  margin-right: 6px;
+}
+.how-doc {
+  max-width: 760px;
+}
+.how-part {
+  counter-increment: part;
+  padding: 8px 0 40px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 90px;
+}
+.how-part:first-child {
+  border-top: 0;
+}
+.how-part > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 1.2em;
+  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+}
+.how-part > h2::before {
+  content: counter(part, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--engrave);
+}
+.how-part > p {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.how-art {
+  margin: 18px 0 22px;
+}
+.recs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rec {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+}
+.rec + .rec::before {
+  content: "←";
+  position: absolute;
+  left: -13px;
+  top: 30%;
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+.rec code {
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.rec-id {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--brass);
+}
+.rec-id .seal-svg {
+  width: 28px;
+  height: 28px;
+}
+.sigs-art {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 6px 4px;
+}
+.wit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.cp {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  background: var(--card);
+}
+.cp + .cp::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  width: 15px;
+  border-top: 1.5px solid var(--rule-2);
+}
+.cp b {
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.cp small {
+  font-size: 0.74rem;
+  color: var(--ink-3);
+}
+.who-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.who-list li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  font-family: var(--serif);
+  color: var(--ink-2);
+}
+.who-list b {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .how-toc {
+    position: static;
+  }
+  .how-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 0;
+  }
+  .how-toc a {
+    border: 1px solid var(--rule-2);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin: 0;
+    font-size: 0.84rem;
+  }
+  .recs,
+  .wit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rec + .rec::before {
+    display: none;
+  }
+  .cp + .cp::before {
+    display: none;
+  }
+  .who-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+/* The charter builder: each decision rule drawn as it is set. */
+.rule-ed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+.rule-ed-glyph {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.rule-ed-glyph .small {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glyph circle {
+    transition:
+      fill 0.25s,
+      stroke 0.25s,
+      r 0.25s;
+  }
+}
+@media (max-width: 520px) {
+  .rule-ed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rule-ed-glyph {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+  }
+}
+
+/* The home page's two cards sit level. */
+.grid > .card + .card {
+  margin-top: 0;
+}
+.nav > a.btn[aria-current="page"] {
+  border-radius: 999px;
+  box-shadow: none;
+  background: var(--paper-2);
+}

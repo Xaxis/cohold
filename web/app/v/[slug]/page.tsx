@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Certificate } from "@/components/Certificate";
 import { fmt } from "@/components/format";
-import { Seal } from "@/components/Seal";
 import { getViewer } from "@/server/auth/viewer";
 import { type Supporter, supportersOf, unconfirmedGifts } from "@/server/backing";
 import { ventureView } from "@/server/register/store";
@@ -76,19 +76,26 @@ export default async function VenturePage({
             signature anchors to Bitcoin within a few hours.
           </p>
         ) : null}
-        <header className="v-head">
-          <Seal hex={v.id} size={200} label={v.name.toUpperCase()} title={`${v.name}'s seal`} />
-          <div>
-            <p className="kicker">Venture · formed at block {fmt(s.formed)}</p>
-            <h1>{v.name}</h1>
+        <header className="v-hero">
+          <Certificate
+            id={v.id}
+            name={v.name}
+            nameAs="h1"
+            formed={s.formed}
+            owners={s.holders.map((h) => ({
+              name: h.names[0] ?? h.address.slice(0, 10),
+              address: h.address,
+              shares: h.outstanding,
+              founder: s.seats.some((x) => x.address === h.address && x.status === "seated"),
+            }))}
+            sealSize={150}
+          />
+          <div className="v-panel">
+            <p className="live">
+              <i aria-hidden="true" /> Live at block {fmt(view.tip)}
+            </p>
             {v.tagline ? <p className="lede">{v.tagline}</p> : null}
             <dl className="facts">
-              <div>
-                <dt>Entity</dt>
-                <dd>
-                  {s.entity ? `${s.entity.legal_name}, ${s.entity.jurisdiction}` : "None named yet"}
-                </dd>
-              </div>
               <div>
                 <dt>Shares</dt>
                 <dd>{fmt(s.totals.outstanding)}</dd>
@@ -102,13 +109,31 @@ export default async function VenturePage({
                 <dd>{fmt(seated)}</dd>
               </div>
               <div>
+                <dt>Votes open</dt>
+                <dd>{fmt(s.proposals.filter((p) => p.status === "open").length)}</dd>
+              </div>
+              <div>
                 <dt>Charter</dt>
                 <dd>
                   version {s.charter.version}
                   {s.charters.length > 1 ? `, amended ${String(s.charters.length - 1)}×` : ""}
                 </dd>
               </div>
+              <div>
+                <dt>Entity</dt>
+                <dd>
+                  {s.entity ? `${s.entity.legal_name}, ${s.entity.jurisdiction}` : "None named yet"}
+                </dd>
+              </div>
             </dl>
+            <nav className="v-jump" aria-label="On this page">
+              <a href="#owners">Owners</a>
+              <a href="#votes">Votes</a>
+              <a href="#charter">Charter</a>
+              <a href="#register">Register</a>
+              <a href="#check">Check it</a>
+              <a href="#back">Back it</a>
+            </nav>
           </div>
         </header>
       </div>

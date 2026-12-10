@@ -7,8 +7,11 @@ the `@cohold/protocol` package the server itself uses.
 
 ## Sub-features
 
-- browser: `/verify` takes a venture link or a pasted bundle, checks every signature and
-  anchor in the browser, and shows both folds and their state roots.
+- browser: `/verify` takes a venture link or a bundle file, checks every signature and anchor in
+  the browser, and shows both folds and their state roots. The four checks are always shown as a
+  pipeline (`main ol li`, exactly four: the browser flow counts them). The result is the venture
+  as a certificate stamped "Confirmed by Bitcoin", the "State root" card with its seal, and the
+  details.
 - cli: `node verify/cli.ts <origin>/v/<slug>` (or a bundle file; `--headers <esplora url>`
   for your own node). It imports only `@cohold/protocol`, never `web/`.
 - headers: anchors are checked against block headers that two explorers must agree on, each

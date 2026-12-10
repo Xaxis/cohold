@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Reveal } from "@/components/Reveal";
 import { Seal } from "@/components/Seal";
 import { listedVentures } from "@/server/ventures";
 
@@ -9,31 +10,43 @@ export default async function Ventures() {
   const list = await listedVentures();
   return (
     <div className="wrap">
-      <header className="section-head">
+      <header className="section-head page-head">
         <p className="kicker">The register</p>
-        <h1>Ventures</h1>
+        <h1>
+          Ventures, <em>on the record</em>
+        </h1>
         <p className="lede">
-          Every venture here runs under a signed charter. Open one to see who owns it, how it&apos;s
-          governed, and to check it yourself.
+          Every venture here runs under a signed charter. Each seal is cut from the venture&apos;s
+          own formation record. Open one to see who owns it, how it&apos;s governed, and to check it
+          yourself.
         </p>
       </header>
       {list.length ? (
         <ul className="plain v-grid">
-          {list.map((v) => (
-            <li key={v.id}>
+          {list.map((v, i) => (
+            <Reveal as="li" key={v.id} delay={(i % 3) * 70}>
               <Link href={`/v/${v.slug}`} className="v-card">
-                <Seal hex={v.id} size={96} label={v.name.toUpperCase()} />
-                <span>
-                  <strong>{v.name}</strong>
-                  {v.tagline ? <span className="muted">{v.tagline}</span> : null}
-                  <span className="hash">{v.id.slice(0, 16)}</span>
+                <span className="cert-edge t" aria-hidden="true" />
+                <span className="cert-edge b" aria-hidden="true" />
+                <span className="v-card-top">
+                  <span>Certificate of ownership</span>
+                  <span className="mono">No. {v.id.slice(0, 8)}</span>
+                </span>
+                <Seal hex={v.id} size={120} label={v.name.toUpperCase()} />
+                <strong>{v.name}</strong>
+                {v.tagline ? <span className="v-card-tag">{v.tagline}</span> : null}
+                <span className="v-card-go">
+                  Open the register <span aria-hidden="true">→</span>
                 </span>
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ul>
       ) : (
-        <p className="muted">No ventures yet. Yours could be the first.</p>
+        <div className="v-ghost">
+          <Seal hex="the-first-venture" size={140} label="YOURS" className="dim" />
+          <p className="muted">No ventures yet. Yours could be the first.</p>
+        </div>
       )}
     </div>
   );

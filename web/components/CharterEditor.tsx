@@ -14,7 +14,9 @@ import {
   type DecisionRule,
 } from "@cohold/protocol";
 import { useState } from "react";
+import { ruleCounts } from "@/lib/votes";
 import { fmt } from "./format";
+import { RuleGlyph } from "./RuleGlyph";
 
 const KEYS = Object.keys(DECISION_NAMES) as DecisionKey[];
 
@@ -159,55 +161,72 @@ export function RuleEditor({
       <legend className="small" style={{ fontWeight: 600, padding: "0 4px" }}>
         {DECISION_NAMES[k].charAt(0).toUpperCase() + DECISION_NAMES[k].slice(1)}
       </legend>
-      <div className="row small" role="radiogroup" aria-label="Who decides">
-        <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
-          <input
-            type="radio"
-            name={`by-${k}`}
-            checked={rule.by === "vote"}
-            onChange={() =>
-              onChange({ by: "vote", threshold_bp: 5000, quorum_bp: 3334, founder_consent: false })
-            }
-          />
-          Owners vote
-        </label>
-        <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
-          <input
-            type="radio"
-            name={`by-${k}`}
-            checked={rule.by === "founders"}
-            onChange={() => onChange({ by: "founders" })}
-          />
-          Founders decide
-        </label>
-      </div>
-      {rule.by === "vote" ? (
-        <div className="fields" style={{ marginTop: 10 }}>
-          <Pct
-            id={`t-${k}`}
-            label="Passes with more than"
-            bp={rule.threshold_bp}
-            min={0}
-            // "More than all" votes cast can never pass, so the highest step is 99.5%.
-            max={9950}
-            onChange={(b) => onChange({ ...rule, threshold_bp: b })}
-          />
-          <Pct
-            id={`q-${k}`}
-            label="Quorum"
-            bp={rule.quorum_bp}
-            onChange={(b) => onChange({ ...rule, quorum_bp: b })}
-          />
-          <label className="row small" style={{ fontWeight: 400, gap: 6 }}>
-            <input
-              type="checkbox"
-              checked={rule.founder_consent}
-              onChange={(e) => onChange({ ...rule, founder_consent: e.target.checked })}
-            />
-            Every seated founder must also agree
-          </label>
+      <div className="rule-ed">
+        <div>
+          <div className="row small" role="radiogroup" aria-label="Who decides">
+            <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
+              <input
+                type="radio"
+                name={`by-${k}`}
+                checked={rule.by === "vote"}
+                onChange={() =>
+                  onChange({
+                    by: "vote",
+                    threshold_bp: 5000,
+                    quorum_bp: 3334,
+                    founder_consent: false,
+                  })
+                }
+              />
+              Owners vote
+            </label>
+            <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
+              <input
+                type="radio"
+                name={`by-${k}`}
+                checked={rule.by === "founders"}
+                onChange={() => onChange({ by: "founders" })}
+              />
+              Founders decide
+            </label>
+          </div>
+          {rule.by === "vote" ? (
+            <div className="fields" style={{ marginTop: 10 }}>
+              <Pct
+                id={`t-${k}`}
+                label="Passes with more than"
+                bp={rule.threshold_bp}
+                min={0}
+                // "More than all" votes cast can never pass, so the highest step is 99.5%.
+                max={9950}
+                onChange={(b) => onChange({ ...rule, threshold_bp: b })}
+              />
+              <Pct
+                id={`q-${k}`}
+                label="Quorum"
+                bp={rule.quorum_bp}
+                onChange={(b) => onChange({ ...rule, quorum_bp: b })}
+              />
+              <label className="row small" style={{ fontWeight: 400, gap: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={rule.founder_consent}
+                  onChange={(e) => onChange({ ...rule, founder_consent: e.target.checked })}
+                />
+                Every seated founder must also agree
+              </label>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        <div className="rule-ed-glyph">
+          <RuleGlyph rule={rule} size={84} />
+          <span className="small muted num">
+            {rule.by === "founders"
+              ? "every founder"
+              : `${String(ruleCounts(rule).cast)} vote · ${String(ruleCounts(rule).yes)} yes`}
+          </span>
+        </div>
+      </div>
     </fieldset>
   );
 }

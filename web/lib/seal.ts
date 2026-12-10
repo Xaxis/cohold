@@ -5,8 +5,9 @@
  * draws from the state root it rebuilt either matches the one Cohold drew or it doesn't.
  *
  * Each band is one closed curve drawn several times, each copy turned a little further, which is how
- * an engraving lathe cuts a guilloché. Every number below comes from the hash's bytes. Pure: no
- * DOM, no randomness, so the server and every browser draw the same paths.
+ * an engraving lathe cuts a guilloché. The rosette's copies cross one another into the woven mesh a
+ * banknote's portrait sits in. Every number below comes from the hash's bytes. Pure: no DOM, no
+ * randomness, so the server and every browser draw the same paths.
  */
 
 export interface SealBand {
@@ -15,7 +16,7 @@ export interface SealBand {
   /** How many turned copies to draw, and the turn between two of them, in degrees. */
   copies: number;
   turn: number;
-  /** Stroke width in px at any size, and how strong this band is drawn. */
+  /** Stroke width relative to the seal's weight, and how strong this band is drawn. */
   width: number;
   opacity: number;
 }
@@ -24,7 +25,7 @@ export interface SealGeometry {
   bands: SealBand[];
   /** Hairline circles between bands. */
   rules: number[];
-  /** The circle the micro-printed text runs along. */
+  /** The circle the micro-printed text runs along; 0 for none. */
   text: number;
   /** The angle of the engraving's start mark, so equal-looking seals still differ visibly. */
   mark: number;
@@ -63,8 +64,8 @@ function polar(r: (t: number) => number, samples: number): string {
 
 /**
  * The seal for a hash. `detail` scales the sampling: 1 for a seal a few hundred px across, less
- * for small ones, more for a hero. `simple` keeps only the centre and one band, for seals under
- * about 64 px where fine lines would fill in.
+ * for small ones. `simple` keeps only the rosette and the centre, for seals under about 72 px where
+ * fine lines would fill in.
  */
 export function sealGeometry(hex: string, detail = 1, simple = false): SealGeometry {
   const b = sealBytes(hex);
@@ -72,64 +73,72 @@ export function sealGeometry(hex: string, detail = 1, simple = false): SealGeome
   const frac = (i: number) => (b[i] ?? 0) / 255;
   const n = (base: number) => Math.max(120, Math.round(base * detail));
 
-  // Outer braid: a fine wave around the rim, its copies spread across one lobe.
-  const k1 = pick(0, 24, 46);
-  const c1 = pick(1, 4, 7);
-  const a1 = 2.8 + frac(2) * 3.4;
-  const outer: SealBand = {
-    d: polar((t) => 82.5 + a1 * Math.sin(k1 * t), n(k1 * 18)),
+  // The rim: a fine rope just inside the micro-printed ring, its copies spread across one lobe.
+  const k1 = pick(0, 28, 48);
+  const c1 = pick(1, 3, 5);
+  const a1 = 2.2 + frac(2) * 2.2;
+  const rim: SealBand = {
+    d: polar((t) => 83 + a1 * Math.sin(k1 * t), n(k1 * 16)),
     copies: c1,
     turn: 360 / k1 / c1,
     width: 0.55,
-    opacity: 0.9,
-  };
-
-  // Middle rosette, in one of three cuts: waves beating against each other so the band swells and
-  // narrows, deep petals that cross into a mesh, or a wave carrying a faster ripple.
-  const k2 = pick(3, 6, 14);
-  const c2 = pick(5, 6, 14);
-  const r2 = 56 + frac(6) * 6;
-  const a2 = 7 + frac(4) * 6;
-  const m2 = pick(14, 2, 4);
-  const cut = (b[15] ?? 0) % 3;
-  const middle: SealBand = {
-    d: polar(
-      cut === 0
-        ? (t) => r2 + a2 * Math.sin(k2 * t) * (0.6 + 0.4 * Math.cos(m2 * k2 * t))
-        : cut === 1
-          ? (t) => r2 + (a2 + 4) * Math.sin(k2 * t)
-          : (t) => r2 + a2 * Math.sin(k2 * t) + 2.2 * Math.sin(3 * m2 * k2 * t),
-      n(k2 * (cut === 2 ? 70 : 40)),
-    ),
-    copies: cut === 1 ? Math.max(4, c2 - 6) : c2,
-    turn: 360 / k2 / (cut === 1 ? Math.max(4, c2 - 6) : c2),
-    width: 0.5,
     opacity: 0.85,
   };
 
-  // Inner lattice: a tight wave between the rosette and the centre.
-  const k3 = pick(7, 12, 26);
-  const c3 = pick(8, 3, 6);
-  const r3 = 39 + frac(16) * 3;
-  const a3 = 1.8 + frac(17) * 2.4;
-  const inner: SealBand = {
-    d: polar((t) => r3 + a3 * Math.sin(k3 * t), n(k3 * 14)),
-    copies: c3,
-    turn: 360 / k3 / c3,
-    width: 0.5,
-    opacity: 0.7,
+  // The rosette, the seal's face: deep petals reaching from near the centre to the rim, turned
+  // until they weave. Four cuts: plain petals, petals that swell and narrow, petals carrying a
+  // ripple, and squared petals.
+  const k2 = pick(3, 5, 11);
+  // Enough turned copies to weave, few enough that the mesh stays open: 40 to 72 petals in all.
+  const c2 = Math.max(4, Math.round(pick(5, 40, 72) / k2));
+  const outer = 74;
+  const inner = 20 + frac(6) * 14;
+  const mid = (outer + inner) / 2;
+  const amp = (outer - inner) / 2;
+  // Every cut repeats k2 times around, so the turned copies spread it evenly.
+  const m2 = pick(14, 2, 4);
+  const cut = (b[15] ?? 0) % 4;
+  const shape: (t: number) => number =
+    cut === 0
+      ? (t) => Math.sin(k2 * t)
+      : cut === 1
+        ? (t) => Math.sin(k2 * t) * (0.8 + 0.2 * Math.cos(2 * k2 * t))
+        : cut === 2
+          ? (t) => 0.9 * Math.sin(k2 * t) + 0.1 * Math.sin(2 * m2 * k2 * t + 1)
+          : (t) => {
+              const s = Math.sin(k2 * t);
+              return 0.8 * s + 0.2 * s * s * s;
+            };
+  const rosette: SealBand = {
+    d: polar((t) => mid + amp * shape(t), n(k2 * (cut === 2 ? 90 : 48))),
+    copies: c2,
+    turn: 360 / k2 / c2,
+    width: 0.42,
+    opacity: 0.95,
   };
 
-  // Centre: petals from a wave around a small radius, turned into a flower.
-  const k4 = pick(9, 4, 11);
-  const c4 = pick(10, 5, 11);
-  const r4 = 12 + frac(11) * 8;
-  const a4 = 10 + frac(12) * 8;
+  // A lattice where the rosette meets the rim: a tight wave, lightly drawn.
+  const k3 = pick(7, 18, 34);
+  const c3 = pick(8, 2, 4);
+  const a3 = 1.6 + frac(17) * 2;
+  const lattice: SealBand = {
+    d: polar((t) => 77.5 + a3 * Math.sin(k3 * t), n(k3 * 12)),
+    copies: c3,
+    turn: 360 / k3 / c3,
+    width: 0.4,
+    opacity: 0.6,
+  };
+
+  // The centre: a small flower inside the rosette's open heart.
+  const k4 = pick(9, 5, 12);
+  const c4 = pick(10, 2, 5);
+  const r4 = inner * 0.5;
+  const a4 = inner * 0.36;
   const centre: SealBand = {
-    d: polar((t) => r4 + a4 * Math.sin(k4 * t), n(k4 * 36)),
+    d: polar((t) => r4 + a4 * Math.sin(k4 * t), n(k4 * 30)),
     copies: c4,
     turn: 360 / k4 / c4,
-    width: 0.6,
+    width: 0.5,
     opacity: 1,
   };
 
@@ -137,17 +146,16 @@ export function sealGeometry(hex: string, detail = 1, simple = false): SealGeome
   if (simple)
     return {
       bands: [
-        { ...outer, copies: 3, width: 0.9 },
-        { ...centre, copies: 4, width: 1 },
+        { ...rosette, copies: 3, turn: 360 / k2 / 3, width: 0.9 },
+        { ...centre, copies: 2, turn: 360 / k4 / 2, width: 0.9 },
       ],
-      rules: [92],
+      rules: [90],
       text: 0,
       mark,
     };
-  const between = (r2 + a2 + 4 + 82.5 - a1) / 2;
   return {
-    bands: [outer, middle, inner, centre],
-    rules: [between, r3 + a3 + 2.5, 88.6, 96.5],
+    bands: [rim, lattice, rosette, centre],
+    rules: [inner - 2.5, 88.6, 96.5],
     text: 92.4,
     mark,
   };

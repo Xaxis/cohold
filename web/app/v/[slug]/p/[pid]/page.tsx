@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmt, pctOf, short, whenBlock } from "@/components/format";
 import { RecordSummary } from "@/components/RecordSummary";
+import { RuleGlyph, TallyGlyph } from "@/components/RuleGlyph";
 import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
 import { passingWords, resolutionFor } from "@/lib/resolve";
+import { ruleCounts } from "@/lib/votes";
 import { getViewer } from "@/server/auth/viewer";
 import { ballotProblem, trialBallot, ventureView } from "@/server/register/store";
 import { findVenture } from "@/server/ventures";
@@ -97,7 +99,7 @@ export default async function ProposalPage({
                 The count
               </h2>
               <span
-                className={`pill ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : t.passed ? "ok" : "seal"}`}
+                className={`stamp ${p.status === "resolved" ? (p.passed ? "ok" : "danger") : t.passed ? "ok" : "seal"}`}
               >
                 {verdict}
               </span>
@@ -120,6 +122,28 @@ export default async function ProposalPage({
                 <dd>{fmt(t.total - cast)}</dd>
               </div>
             </dl>
+            <div className="vote-viz">
+              <figure>
+                <RuleGlyph rule={p.rule} size={104} />
+                <figcaption>
+                  <b>The rule</b>
+                  {p.rule.by === "founders"
+                    ? "every founder agrees"
+                    : `at least ${String(ruleCounts(p.rule).cast)} of 100 take part, ${String(ruleCounts(p.rule).yes)} say yes`}
+                </figcaption>
+              </figure>
+              <span className="vs" aria-hidden="true">
+                vs
+              </span>
+              <figure>
+                <TallyGlyph t={t} size={104} />
+                <figcaption>
+                  <b>The count</b>
+                  yes {pctOf(t.yes, t.yes + t.no || 1)} of yes and no · turnout{" "}
+                  {pctOf(cast, t.total)}
+                </figcaption>
+              </figure>
+            </div>
             <div className="tally" aria-hidden="true" style={{ height: 16, marginTop: 26 }}>
               <span className="yes" style={{ width: pctOf(t.yes, t.total) }} />
               <span className="no" style={{ width: pctOf(t.no, t.total) }} />

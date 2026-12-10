@@ -7,13 +7,23 @@ folded from signed records; plus the pages to propose, vote and act as a founder
 
 ## Sub-features
 
-- page: `/v/<slug>` opens with the venture's seal (drawn from its formation id by
-  `web/lib/seal.ts`) and a row of facts, then a ledger of numbered sections, each a `<section>`
-  with its `<h2>`: 01 "Who owns it" (an ownership strip and the owners table), 02 "On the clock"
-  (what falls due next), 03 "Votes" (tally bars with the quorum line), 04 "Founders" (term bars,
-  renewal window hatched), 05 "Updates", 06 "The charter" (a sheet), 07 "Register" (each record
-  with its own small seal), 08 "Check it yourself" (the browser's root and Cohold's, as seals and
-  as `p.hash`, "matches Cohold's", the witness line), 09 "Back <name>".
+- page: `/v/<slug>` opens with the venture as a share certificate (`Certificate.tsx`): its seal
+  (drawn from its formation id by `web/lib/seal.ts`), its name as the page's `<h1>`, its owners
+  and the founders' signature lines. Beside it is a panel of facts and links to the sections.
+  Below comes a ledger of numbered sections, each a `<section>` with its `<h2>`:
+  - 01 "Who owns it": the ownership ring (`OwnershipRing.tsx`; solid is vested, pale still
+    vesting) and the owners table, which becomes stacked rows on a phone;
+  - 02 "On the clock": a tape of what falls due next;
+  - 03 "Votes": each vote as its rule's hundred dots against its count's, with a rubber stamp
+    (passed, failed, open);
+  - 04 "Founders": each seat as a track through its term, with the renewal window hatched;
+  - 05 "Updates", as letters;
+  - 06 "The charter": every decision rule drawn small ("Who decides what, at a glance"), then the
+    charter as a sheet;
+  - 07 "Register": the records as a chain of seals;
+  - 08 "Check it yourself": the browser's root and Cohold's as two seals that slide into one when
+    they match (`SealLock.tsx`), the root as `p.hash`, "matches Cohold's" and the witness line;
+  - 09 "Back <name>".
 - time travel: the block ruler under the header (`web/components/Ruler.tsx`, sticky) is a range
   input labelled "As of" laid over the venture's life in blocks: records it signed, clocks due,
   votes, now. Moving it refolds the register at any block since formation; the sections follow.
@@ -21,10 +31,11 @@ folded from signed records; plus the pages to propose, vote and act as a founder
   (`cohold_bundle`, `venture`, `written_at_height`, `records`, `anchors`); anyone can fold it.
 - propose: `/v/<slug>/propose` opens a vote (general, issue, amend with a redline, founder
   removal, appointment, milestone).
-- vote: `/v/<slug>/p/<pid>` shows the count, ballots and the rule; signed-in holders vote;
+- vote: `/v/<slug>/p/<pid>` shows the count, drawn as the rule's hundred dots beside the
+  count's, the ballots and the rule; signed-in holders vote;
   anyone records the result once it is decided.
 - act: `/v/<slug>/act` lets a seated founder post an update, move to a new key, or resign.
-- list: `/ventures` lists public ventures.
+- list: `/ventures` lists public ventures as certificate stubs.
 
 ## How to reach it
 
@@ -57,5 +68,10 @@ fold agree, and the smoke run ends without an error.
   provisional view counts them, the confirmed view does not.
 - `/v/<slug>/act` answers 404 to anyone who is not a seated founder.
 - The bundle is served `no-store`; a cached copy once hid a new proposal.
-- Status chips (`.pill`) are uppercased by CSS. Read them with `textContent`, never
+- A vote's yes share is measured against yes and no only, never abstentions (the fold, in
+  `protocol/src/fold.ts`); the quorum counts abstentions. The captions follow the fold, and so must
+  any new one.
+- The certificate's owners are a `<ul>`: an `<ol>` would add list items that the flow's count of
+  four on `/verify` (`main ol li`) would trip over.
+- Status chips (`.pill`) and stamps (`.stamp`) are uppercased by CSS. Read them with `textContent`, never
   `innerText`, which returns "PASSKEY" for "passkey" (`tools/site/flow.ts` reads /key that way).

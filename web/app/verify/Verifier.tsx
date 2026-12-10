@@ -10,7 +10,9 @@ import {
   verifyBundle,
 } from "@cohold/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Certificate } from "@/components/Certificate";
 import { fmt, pctOf, short } from "@/components/format";
+import { TallyGlyph } from "@/components/RuleGlyph";
 import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
 
@@ -128,219 +130,249 @@ export function Verifier({ initial }: { initial: string }) {
   }, [initial, fetchAndRun]);
 
   const s = state?.confirmed;
-  const mark = { ok: "✓", fail: "✕", run: "", wait: "·" } as const;
+  const mark = { ok: "✓", fail: "✕", run: "", wait: "" } as const;
+  const shown: Step[] = steps.length
+    ? steps
+    : [
+        { label: "Read the records", state: "wait", detail: "from Cohold, or a file" },
+        {
+          label: "Check every signature (BIP-322 over OC Stamps)",
+          state: "wait",
+          detail: "each key signed this record's hash",
+        },
+        {
+          label: "Check every anchor against Bitcoin block headers",
+          state: "wait",
+          detail: "headers from mempool.space",
+        },
+        {
+          label: "Rebuild the cap table, seats and votes",
+          state: "wait",
+          detail: "the fold, as of the tip",
+        },
+      ];
   return (
-    <div className="grid side-l">
-      <div className="stack">
-        <section className="card stack" aria-label="What to verify">
-          <form
-            className="row"
-            style={{ flexWrap: "nowrap" }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              void fetchAndRun(source);
-            }}
+    <div className="verifier">
+      <section className="instrument" aria-label="What to verify">
+        <form
+          className="instrument-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void fetchAndRun(source);
+          }}
+        >
+          <span className="instrument-prefix" aria-hidden="true">
+            cohold.space/v/
+          </span>
+          <input
+            aria-label="Venture"
+            placeholder="demo-co"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          />
+          <button className="btn seal" type="submit">
+            Verify
+          </button>
+        </form>
+        <div className="instrument-file small">
+          <label
+            htmlFor="bundle-file"
+            className="small muted"
+            style={{ fontWeight: 500, margin: 0 }}
           >
-            <input
-              aria-label="Venture"
-              placeholder="A venture's address, e.g. demo-co"
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-            />
-            <button className="btn primary" type="submit">
-              Verify
-            </button>
-          </form>
-          <div className="small">
-            <label htmlFor="bundle-file" className="small muted" style={{ fontWeight: 500 }}>
-              Or check a bundle file you downloaded
-            </label>
-            <input
-              id="bundle-file"
-              type="file"
-              accept="application/json,.json"
-              aria-label="Bundle file"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                const me = ++latest.current;
-                try {
-                  await run(JSON.parse(await f.text()), me);
-                } catch {
-                  if (latest.current === me) setError("That file isn't JSON.");
-                }
-              }}
-            />
-          </div>
-        </section>
-        {steps.length ? (
-          <section className="card" aria-label="Checks">
-            <ol className="checks">
-              {steps.map((x) => (
-                <li key={x.label} className={x.state}>
-                  <span className="mark" aria-hidden="true">
-                    {mark[x.state]}
+            Or check a bundle file you downloaded:
+          </label>
+          <input
+            id="bundle-file"
+            type="file"
+            accept="application/json,.json"
+            aria-label="Bundle file"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const me = ++latest.current;
+              try {
+                await run(JSON.parse(await f.text()), me);
+              } catch {
+                if (latest.current === me) setError("That file isn't JSON.");
+              }
+            }}
+          />
+        </div>
+        <ol className="checks pipeline" aria-label="Checks">
+          {shown.map((x, i) => (
+            <li key={x.label} className={x.state}>
+              <span className="mark" aria-hidden="true">
+                {mark[x.state] || String(i + 1)}
+              </span>
+              <div className="clock">
+                <span className="what">
+                  {x.label}{" "}
+                  <span className={`state ${x.state}`}>
+                    {x.state === "ok"
+                      ? "ok"
+                      : x.state === "fail"
+                        ? "failed"
+                        : x.state === "run"
+                          ? "checking…"
+                          : ""}
                   </span>
-                  <div className="clock">
-                    <span className="what">
-                      {x.label}{" "}
-                      <span className={`state ${x.state}`}>
-                        {x.state === "ok"
-                          ? "ok"
-                          : x.state === "fail"
-                            ? "failed"
-                            : x.state === "run"
-                              ? "checking…"
-                              : ""}
-                      </span>
-                    </span>
-                    {x.detail ? <span className="when">{x.detail}</span> : null}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
+                </span>
+                {x.detail ? <span className="when">{x.detail}</span> : null}
+              </div>
+            </li>
+          ))}
+        </ol>
         {error ? (
-          <p role="alert" className="note danger">
+          <p role="alert" className="note danger" style={{ margin: 0 }}>
             {error}
           </p>
         ) : null}
-      </div>
-      <div className="stack">
-        {report?.problems.length ? (
-          <section className="card stack">
-            <h2>Problems</h2>
-            {report.problems.map((p, i) => (
-              <p
-                key={`${String(i)}-${p.reason}`}
-                className="note danger small"
-                style={{ margin: 0 }}
-              >
-                {p.record ? <span className="hash">{short(p.record, 8)}: </span> : null}
-                {p.reason}
+      </section>
+
+      {report?.problems.length ? (
+        <section className="card stack">
+          <h2>Problems</h2>
+          {report.problems.map((p, i) => (
+            <p key={`${String(i)}-${p.reason}`} className="note danger small" style={{ margin: 0 }}>
+              {p.record ? <span className="hash">{short(p.record, 8)}: </span> : null}
+              {p.reason}
+            </p>
+          ))}
+        </section>
+      ) : null}
+
+      {s && state ? (
+        <div className="v-results">
+          <div className="v-results-cert">
+            <Certificate
+              id={s.venture}
+              name={s.name}
+              formed={s.formed}
+              owners={s.holders.map((h) => ({
+                name: h.names[0] ?? short(h.address, 6),
+                address: h.address,
+                shares: h.outstanding,
+                founder: s.seats.some((x) => x.address === h.address && x.status === "seated"),
+              }))}
+              stamp={<span className="stamp ok">Confirmed by Bitcoin</span>}
+            />
+            {s.holders.length === 0 ? (
+              <p className="small muted">
+                Nothing is anchored yet: Bitcoin hasn&apos;t confirmed the formation.
               </p>
-            ))}
+            ) : null}
+          </div>
+          <section className="card root-card" aria-labelledby="root-h">
+            <Seal hex={state.root} size={168} label="STATE" />
+            <h2 id="root-h">State root</h2>
+            <p className="small" style={{ margin: 0 }}>
+              Counting signatures still waiting for their anchor, the state hashes to:
+            </p>
+            <p className="hash" style={{ margin: 0 }}>
+              {state.root}
+            </p>
+            <p className="small muted" style={{ margin: 0 }}>
+              Compare it, or its seal, with the venture&apos;s page, or with what{" "}
+              <code>node verify/cli.ts</code> prints on your own machine. Equal roots mean the same
+              owners, seats, votes and charter.
+            </p>
           </section>
-        ) : null}
-        {s && state ? (
-          <>
-            <section className="sheet stack">
-              <div className="spread">
-                <h2 style={{ margin: 0 }}>{s.name}: confirmed by Bitcoin</h2>
-                <span className="pill ok">block {fmt(state.tip)}</span>
-              </div>
-              <ScrollX label="Owners confirmed by Bitcoin">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Owner</th>
-                      <th className="r">Shares</th>
-                      <th className="r">Vested</th>
-                      <th className="r">Votes</th>
+          <section className="sheet stack v-details">
+            <div className="spread">
+              <h2 style={{ margin: 0 }}>{s.name}, as Bitcoin confirms it</h2>
+              <span className="pill ok">block {fmt(state.tip)}</span>
+            </div>
+            <ScrollX label="Owners confirmed by Bitcoin">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Owner</th>
+                    <th className="r">Shares</th>
+                    <th className="r">Vested</th>
+                    <th className="r">Votes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.holders.map((h) => (
+                    <tr key={h.address}>
+                      <td>
+                        <strong>{h.names[0]}</strong> <div className="hash">{h.address}</div>
+                      </td>
+                      <td className="r figure" style={{ fontSize: "1.25rem" }}>
+                        {fmt(h.outstanding)}
+                      </td>
+                      <td className="r num">{fmt(h.vested)}</td>
+                      <td className="r num">{pctOf(h.votes_bp, 10_000, 2)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {s.holders.map((h) => (
-                      <tr key={h.address}>
-                        <td>
-                          <strong>{h.names[0]}</strong> <div className="hash">{h.address}</div>
-                        </td>
-                        <td className="r figure" style={{ fontSize: "1.25rem" }}>
-                          {fmt(h.outstanding)}
-                        </td>
-                        <td className="r num">{fmt(h.vested)}</td>
-                        <td className="r num">{pctOf(h.votes_bp, 10_000, 2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </ScrollX>
-              {s.holders.length === 0 ? (
-                <p className="small muted">
-                  Nothing is anchored yet: Bitcoin hasn&apos;t confirmed the formation.
-                </p>
-              ) : null}
-              <h3>Votes</h3>
-              {s.proposals.length ? (
-                <div className="small" style={{ display: "grid", gap: 6 }}>
-                  {s.proposals.map((p) => (
-                    <p key={p.id} style={{ margin: 0 }}>
-                      <strong>{p.body.title}</strong>:{" "}
-                      {p.status === "resolved" ? (p.passed ? "passed" : "failed") : p.status}, yes{" "}
-                      {fmt(p.tally.yes)} / no {fmt(p.tally.no)} / abstain {fmt(p.tally.abstain)} of{" "}
+                  ))}
+                </tbody>
+              </table>
+            </ScrollX>
+            <h3>Votes</h3>
+            {s.proposals.length ? (
+              <div className="v-votes">
+                {s.proposals.map((p) => (
+                  <div key={p.id} className="v-vote">
+                    <TallyGlyph t={p.tally} size={56} />
+                    <p className="small" style={{ margin: 0 }}>
+                      <strong>{p.body.title}</strong>
+                      <br />
+                      {p.status === "resolved" ? (p.passed ? "passed" : "failed") : p.status}: yes{" "}
+                      {fmt(p.tally.yes)}, no {fmt(p.tally.no)}, abstain {fmt(p.tally.abstain)} of{" "}
                       {fmt(p.tally.total)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="small muted" style={{ margin: 0 }}>
+                No confirmed votes.
+              </p>
+            )}
+            <h3>Witness</h3>
+            <p className="small" style={{ margin: 0 }}>
+              {s.witness ? (
+                <>
+                  <span className="hash">{short(s.witness.address, 8)}</span> lists each signature
+                  it publishes; a signature counts from the later of its anchor and that listing.{" "}
+                  {fmt(s.witness.checkpoints)} confirmed checkpoint
+                  {s.witness.checkpoints === 1 ? "" : "s"}
+                  {s.witness.last === null ? "" : `, the last at block ${fmt(s.witness.last)}`}
+                  {s.witness.silent_from === null
+                    ? "."
+                    : `; silent since block ${fmt(s.witness.silent_from)}, so signatures it never listed count from their anchors alone.`}
+                  {s.witness.unpublished > 0
+                    ? ` Warning: it lists ${fmt(s.witness.unpublished)} signature(s) these records do not include, which would count from that listing if shown later.`
+                    : ""}
+                </>
+              ) : (
+                "None: a record signed and anchored in private could be shown later and change this state."
+              )}
+            </p>
+            {s.issues.length ? (
+              <>
+                <h3>Entries the rules refused</h3>
+                <div className="small" style={{ display: "grid", gap: 4 }}>
+                  {s.issues.map((x) => (
+                    <p key={x.record + x.reason} style={{ margin: 0 }}>
+                      {x.type} {short(x.record, 6)}: {x.reason}
                     </p>
                   ))}
                 </div>
-              ) : (
-                <p className="small muted" style={{ margin: 0 }}>
-                  No confirmed votes.
-                </p>
-              )}
-              <h3>Witness</h3>
-              <p className="small" style={{ margin: 0 }}>
-                {s.witness ? (
-                  <>
-                    <span className="hash">{short(s.witness.address, 8)}</span> lists each signature
-                    it publishes; a signature counts from the later of its anchor and that listing.{" "}
-                    {fmt(s.witness.checkpoints)} confirmed checkpoint
-                    {s.witness.checkpoints === 1 ? "" : "s"}
-                    {s.witness.last === null ? "" : `, the last at block ${fmt(s.witness.last)}`}
-                    {s.witness.silent_from === null
-                      ? "."
-                      : `; silent since block ${fmt(s.witness.silent_from)}, so signatures it never listed count from their anchors alone.`}
-                    {s.witness.unpublished > 0
-                      ? ` Warning: it lists ${fmt(s.witness.unpublished)} signature(s) these records do not include, which would count from that listing if shown later.`
-                      : ""}
-                  </>
-                ) : (
-                  "None: a record signed and anchored in private could be shown later and change this state."
-                )}
-              </p>
-              {s.issues.length ? (
-                <>
-                  <h3>Entries the rules refused</h3>
-                  <div className="small" style={{ display: "grid", gap: 4 }}>
-                    {s.issues.map((x) => (
-                      <p key={x.record + x.reason} style={{ margin: 0 }}>
-                        {x.type} {short(x.record, 6)}: {x.reason}
-                      </p>
-                    ))}
-                  </div>
-                </>
-              ) : null}
-            </section>
-            <section className="card">
-              <div className="cert-head" style={{ marginBottom: 0 }}>
-                <Seal hex={state.root} size={120} label="STATE" />
-                <div className="stack" style={{ minWidth: 0 }}>
-                  <h2 style={{ margin: 0 }}>State root</h2>
-                  <p className="small" style={{ margin: 0 }}>
-                    Counting signatures still waiting for their anchor, the state hashes to:
-                  </p>
-                  <p className="hash" style={{ margin: 0 }}>
-                    {state.root}
-                  </p>
-                  <p className="small" style={{ margin: 0 }}>
-                    Compare it, or its seal, with the venture&apos;s page, or with what{" "}
-                    <code>node verify/cli.ts</code> prints on your own machine. Equal roots mean the
-                    same owners, seats, votes and charter.
-                  </p>
-                </div>
-              </div>
-            </section>
-          </>
-        ) : (
-          <section className="sheet" style={{ textAlign: "center" }}>
-            <Seal hex={source || "verify"} size={180} label="VERIFY" className="dim" />
-            <p className="muted" style={{ margin: "18px auto 0", maxWidth: "28em" }}>
-              Name a venture or drop in its bundle. The owners, votes and state root that your own
-              browser rebuilds appear here, with the seal they hash to.
-            </p>
+              </>
+            ) : null}
           </section>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="v-ghost">
+          <Seal hex={source || "verify"} size={150} label="VERIFY" className="dim" />
+          <p className="muted">
+            The certificate your own browser rebuilds appears here: who owns what as Bitcoin
+            confirms it, and the state root with the seal it hashes to.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

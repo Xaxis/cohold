@@ -7,14 +7,36 @@ OpenTimestamps proofs moving.
 
 ## Sub-features
 
-- landing: `/` ("Own what you back. Govern what you own."): the demo venture's seal turning in
-  the hero (the newest listed venture's when there is no `demo-co`, a fixed one with no database),
-  the default charter as a sheet, an illustrated block ruler, the vault band comparing two
-  state-root seals, and the four steps.
-- design system: tokens and every component in `web/app/globals.css` (paper by day, the vault by
-  night, `.vault` forces the night palette on a band); seals from `web/lib/seal.ts` drawn by
-  `web/components/Seal.tsx`; the mark in `web/components/Mark.tsx` and `web/app/icon.svg`.
-- how: `/how` ("Ownership as signed records"): who must sign what, and how time is counted.
+- landing: `/` ("Own what you back. Govern what you own."), built from `web/app/_landing/`:
+  - the hero: a live share certificate of the demo venture (the newest listed venture's when there
+    is no `demo-co`, a fixed one with no database), its owners and seal drawn from the register,
+    above a ticker of its real records;
+  - "What changes": a bento of four drawings (`Art.tsx`);
+  - "Rules you can see before you sign": six default-charter rules as cards, with each vote rule
+    drawn as a hundred dots (`RuleGlyph`);
+  - "Time is counted in blocks": `TimeMachine.tsx`, four years of a made-up venture to drag or
+    play, vesting from the protocol's own `timeVested`;
+  - "How a venture forms": `Story.tsx`, four scenes that change as the steps scroll past (on a
+    phone each step carries its scene);
+  - "Rebuild it yourself": `Replay.tsx` types out the verifier's real lines for the venture
+    (built on the server from its confirmed state, in `verify/cli.ts`'s words), then the two
+    state-root seals slide together (`SealLock`);
+  - a closing call to action.
+- design system:
+  - tokens and the base components are in `web/app/globals.css`: paper by day, the vault by night,
+    and `.vault` forces the night palette on a band;
+  - the shared pieces are in `web/app/system.css`: arrival on scroll, the certificate, the rule
+    glyph, the ownership ring, the rubber stamp and the seal lock;
+  - each page area has its own stylesheet: `landing.css`, `venture.css` and `pages.css`;
+  - seals come from `web/lib/seal.ts`, drawn by `web/components/Seal.tsx` in iris ink
+    (`--iris-0` to `--iris-3`);
+  - the other components are `Certificate.tsx` (tilts toward the mouse via `Tilt.tsx`),
+    `RuleGlyph.tsx` (whose arithmetic is in `web/lib/votes.ts`), `OwnershipRing.tsx`,
+    `SealLock.tsx` and `Reveal.tsx`;
+  - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`; the footer ends in an
+    engraved wordmark.
+- how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
+  who must sign what to how time is counted.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per
@@ -51,6 +73,13 @@ secret, and with it a body like
 
 ## Gotchas
 
+- `tools/site/shots.ts` runs with reduced motion, so it shows every block in place, still. To see
+  the motion (the arrival on scroll, the story scenes, the replay, the tilt), drive a context with
+  `reducedMotion: "no-preference"` and keep the dev socket up through `withoutHotReload`
+  (`tools/lib/chromium.ts`). A context that drops every socket message never hydrates, and then no
+  scene ever changes.
+- Class names here are global: a short generic one collides. `.term` once broke the shell blocks,
+  which are now `pre.shell`. Prefix a new component's classes (`tm-`, `cert-`, `story-`).
 - A turning seal must stay a stack of `<svg>` elements turned by CSS (`.seal-stack`). Turning the
   `<g>` bands inside one SVG redraws thousands of segments every frame: SwiftShader screenshots
   then time out, and phones burn battery.
