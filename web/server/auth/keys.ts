@@ -8,6 +8,7 @@ import { audit } from "../audit";
 import { randomToken } from "../crypto";
 import { pg } from "../db";
 import { env } from "../env";
+import { afterSignIn } from "./after-sign-in";
 import { json, readBody, refuse } from "./flow";
 import { take } from "./limits";
 import { browserName, clientIp, ipPrefix } from "./people";
@@ -147,6 +148,7 @@ export async function keySignIn(req: Request): Promise<Response> {
     action: created ? "auth.joined_key" : "auth.signed_in_key",
     detail: { ip, address },
   });
+  afterSignIn(k.person_id, { joined: created, via: "key" });
   return json(200, { ok: true, new_person: created }, [["set-cookie", cookieFor(token, session)]]);
 }
 

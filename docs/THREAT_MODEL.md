@@ -724,9 +724,37 @@ victim a code.
 `SameSite=Lax`. Only the SHA-256 is stored. Idle expiry 14 days, hard expiry 60 days. The proxy
 remembers live sessions for 30 seconds; handlers check again.
 
-**orangecheck sign-in** (`oc.ts`). The token must be issued for this site's origin (audience) and
-carry a revocation handle. It works once: its `jti` is stored until it expires (`cohold.oc_tokens`)
-and a replay is refused. After use Cohold revokes it with the provider, so a copy is worthless.
+**orangecheck sign-in** (`oc.ts`). The token must be issued for this site's origin (audience),
+carry a revocation handle, and meet the project's "who can sign in" rule (`checkSignInRule`). It
+works once: its `jti` is stored until it expires (`cohold.oc_tokens`) and a replay is refused.
+After use Cohold revokes it with the provider, so a copy is worthless. An identity maps to one
+account by its did alone (`oc-decide.ts`), never by an email or a name, so nobody can set up an
+account for someone else's first sign-in. Linking or unlinking it, and minting a claim link for
+the Connect identity, need a session from the last ten minutes; unlinking is refused when it is
+the account's last way in.
+
+**Sign out everywhere** (`oc-ended.ts`). A session started by orangecheck keeps the token's
+handle, audience and issue time. orangecheck's list of ended handles for cohold.space is read once
+a minute, signed with the project's secret: a session ended there is deleted here within about two
+minutes. While the list can't be read, reads go on and writes answer 503, so an outage neither
+signs people out nor lets an ended session keep changing things. Sessions from email or key
+sign-in are not on that list and are unaffected.
+
+**orangecheck Connect** (`connect.ts`, D17). Every account that doesn't sign in with orangecheck
+gets an orangecheck identity, made from its random person id alone: no email, no name. The Connect
+key lives only in server settings. A provisioning failure never blocks sign-in (it runs after the
+response, and the cron retries with backoff). The identity never signs in to Cohold; claiming it
+joins it to the person's own orangecheck account, whose did is different, so a claim gives no one
+access to the Cohold account.
+
+**The owner's console** (`ops.ts`, `/api/owner`). Every request is HMAC-signed with a key held
+only by Cohold's settings and the console, over its time, a fresh nonce, method, path and body. A
+request over a minute old, with a nonce already used (`cohold.used_nonces`, shared by every server)
+or with a bad signature gets a bare 401, compared in constant time. It can count people, find one
+by id, email or name, and end someone's sessions; it cannot read records, keys or drafts, or change
+anything else. A leaked admin key lets its holder read who has an account and sign people out,
+until the key is replaced in both places. Events pushed to the console carry hashed person ids,
+never emails.
 
 **Key sign-in** (`keys.ts`). A one-time statement naming the host and a nonce, valid ten minutes and
 deleted when used. Adding a key needs that key's signature over a statement naming the person.

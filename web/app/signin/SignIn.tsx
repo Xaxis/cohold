@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "@orangecheck/me-client/button.css";
+import { OUTCOME_COPY, SignInWithOrangecheck } from "@orangecheck/me-client/react";
 import { messageOf, post } from "@/lib/api";
 import { createPasskeyKey, passkeysAvailable, sign, unlockPasskey } from "@/lib/keys";
 
@@ -67,18 +69,16 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     }
   }
 
-  async function withOc() {
+  /** The popup handed us a token: Cohold's server checks it and starts its own session. */
+  async function withOc(token: string) {
     setBusy("oc");
     setError(null);
     try {
-      const { signInWithOc } = await import("@orangecheck/me-client/popup");
-      const result = await signInWithOc();
-      if (!result) return;
-      const r = await post("/api/auth/oc", { token: result.token });
+      const r = await post("/api/auth/oc", { token });
       if (r.ok) return go(r.data.new_person === true);
       setError(messageOf(r, "orangecheck sign-in didn't work. Try again."));
     } catch {
-      setError("orangecheck sign-in didn't work. Try again.");
+      setError("Couldn't reach Cohold. Check your connection.");
     } finally {
       setBusy(null);
     }
@@ -279,9 +279,21 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
             </details>
           ) : null}
           {oc ? (
-            <button type="button" className="btn" disabled={!!busy} onClick={() => void withOc()}>
-              {busy === "oc" ? "Opening orangecheck…" : "Sign in with orangecheck"}
-            </button>
+            <div className="oc-way">
+              <SignInWithOrangecheck
+                className="btn"
+                disabled={!!busy}
+                onSignedIn={({ token }) => withOc(token)}
+                onOutcome={(o) => {
+                  if (o.status === "blocked" || o.status === "failed")
+                    setError(OUTCOME_COPY[o.status]);
+                }}
+              />
+              <p className="hint">
+                A Bitcoin wallet, email, Google or GitHub. Cohold gets an id for you, not your
+                address.
+              </p>
+            </div>
           ) : null}
         </div>
       ) : null}

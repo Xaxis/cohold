@@ -10,7 +10,20 @@ OrangeCheck; then attach more keys to the account.
 - code: `POST /api/auth/code {"email"}` mails a code; `POST /api/auth/verify {"email","code"}` signs in.
 - key: `POST /api/auth/challenge {}` returns `{id, statement}`; `POST /api/auth/key` with a
   BIP-322 signature of the statement signs in, or joins with `"create":true`.
-- oc: `POST /api/auth/oc`, OrangeCheck sign-in; needs `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`.
+- oc: `POST /api/auth/oc {token}`, orangecheck sign-in from the official button
+  (`SignInWithOrangecheck`); needs `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`. With `"link":true`
+  it links the identity to the signed-in account (`oc-decide.ts`: a session from the last ten
+  minutes, an unlinked account, an identity no one else uses).
+- oc unlink: `POST /api/auth/oc/unlink` (fresh session; refused when it is the last way in);
+  ends the account's orangecheck sessions.
+- sign out everywhere: a session from orangecheck keeps `oc_rh`, `oc_aud`, `oc_iat`;
+  `oc-ended.ts` reads orangecheck's ended list (revoked ends the session; unreadable lets reads
+  through and answers writes 503 via `apiViewer`/`optionalViewer`).
+- Connect: every account not signing in with orangecheck gets `did_connect` from OC Connect
+  (`connect.ts`, `OCHK_CONNECT_KEY`), made after each email or key sign-in
+  (`after-sign-in.ts`) and by the cron (`backfill(10)`, backoff up to a day). `POST
+  /api/auth/oc/claim` (fresh session) answers `{url}` for ochk.app. /key shows all of it
+  (`app/key/OcIdentity.tsx`).
 - Cohold's ochk.app project (`pk_test_WG2o6KbZ95CftADM`, origin https://cohold.space) belongs to an
   account Cohold holds: a wallet key in the root `.env` only (`COHOLD_OC_WALLET_KEY`, never in
   Vercel). `node web/scripts/oc-integrator.ts <step>` drives ochk.app as that account (signin, look,
@@ -50,6 +63,19 @@ Runtime, keys: the smoke run joins two people by key and, with `SMOKE_ACT=1`, ad
 second key through `/api/keys`. Proves it when it prints `joined: Ada Founder bc1p...` and
 the key change step passes.
 
+Runtime, orangecheck identity: sign in by email code (above) on a local server whose `.env`
+has `OCHK_CONNECT_KEY`, open `/key`, wait a few seconds and reload. Proves it when the
+"orangecheck" section says "Cohold made you an orangecheck identity, did:oc:…" with "Claim it
+at ochk.app". Then delete the person and the identity: `connectDelete({apiKey, userId})` from
+`@orangecheck/me-client/server`, then `delete from cohold.people where id = …` (the flow's
+cleanup, `forget-venture.ts`, does both for its people and prints `deleted N orangecheck
+identities`).
+
+Runtime, orangecheck sign-in: only on https://cohold.space (the token's audience). Click "Sign
+in with orangecheck", choose Bitcoin wallet in the popup, sign its message with a throwaway key
+(`@orangecheck/bip322` `signMessage`), and the page lands signed in. Send every throwaway wallet
+address to the orangecheck lead session for purge.
+
 ## Gotchas
 
 - Limits: 5 codes per email per hour, 1 per 30 s per asker, 10 joins per IP per hour.
@@ -57,3 +83,7 @@ the key change step passes.
 - `POST` without the origin and sec-fetch-site headers is refused by `web/proxy.ts`.
 - Passkey PRF needs a real browser with a platform authenticator, or Chromium's virtual
   authenticator with PRF (see `tools/site/flow.ts`).
+- Every account made on a server with `OCHK_CONNECT_KEY` gets a real orangecheck identity, local
+  runs included (they share the production database). Delete it with the account.
+- Unit tests: `web/test/oc.test.ts` (the link rules) and `web/test/ops.test.ts` (the owner
+  endpoint's signature, freshness and replay checks, and the user-id hash).

@@ -16,6 +16,13 @@ const common = [
     : []),
 ];
 
+// The owner's operations console counts visits with a cookieless tracker, served from this domain
+// so no page names another host (web/server/ops.ts). Only these three paths go through; without
+// OPS_ORIGIN at build time there are none, and the layout loads no tracker.
+const opsOrigin = /^https:\/\/[a-z0-9.-]+$/.test(process.env.OPS_ORIGIN?.trim() ?? "")
+  ? process.env.OPS_ORIGIN?.trim()
+  : undefined;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
@@ -26,6 +33,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
   // The commit a deploy was built from, printed in every page's head (tools/site/deploy.sh checks it).
   env: { COHOLD_BUILD: process.env.COHOLD_BUILD?.trim() || "dev" },
+  async rewrites() {
+    return opsOrigin
+      ? ["s.js", "v.js", "e"].map((f) => ({ source: `/_o/${f}`, destination: `${opsOrigin}/${f}` }))
+      : [];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: common },

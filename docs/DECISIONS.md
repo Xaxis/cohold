@@ -192,3 +192,29 @@ one stored venture, the demo, is being formed again under it.
 Why: it is the smallest change that makes "the fold sees what everyone saw" true, while trusting
 the witness only to publish what it lists and keep one chain. Independent or multiple witnesses,
 changing a witness, and receipts stay open (OPEN_QUESTIONS 11).
+
+## D17. Every account gets an orangecheck identity, without asking
+
+Cohold signs people in by email code, by a key made from a passkey, and with orangecheck. Since
+2026-12-11 it is also an orangecheck integrator in the full sense: its own project on ochk.app
+(`pk_test_WG2o6KbZ95CftADM`, origin https://cohold.space, verified by meta tag), held by an
+account Cohold made for it (a wallet key in the operator's `.env` only), as orangecheck's onboarding
+asks of the owner's sites.
+
+- **Connect, seamless.** Everyone who joins or signs in by email or key gets an orangecheck
+  identity through OC Connect, made from their random Cohold id alone. Cohold sends no email and
+  no name, so there is nothing for anyone to consent to sharing, and no box to tick. People who
+  sign in with orangecheck already have an identity and are never given a second one.
+- **Claim, or ignore.** /key shows the identity and mints a claim link after a fresh sign-in. A
+  claimed identity joins the person's own orangecheck account; Cohold is never told that account's
+  did, so they link it on /key to sign in with it here.
+- **Sign out everywhere reaches Cohold.** Sessions started by orangecheck end within about two
+  minutes of the person ending them at orangecheck.
+- **Test mode is enough.** The project stays in test mode: sign-in and Connect don't read the mode;
+  going live is for paying users, which needs settlement orangecheck has not opened yet. Native
+  (in-app) sign-in does read it, so it stays off.
+
+Why: the owner asked for orangecheck to wrap Cohold's own login, so each account has a portable
+identity beside its Bitcoin keys, with no step for the person. Sending only a random id keeps that
+from becoming a way to learn who uses Cohold.
+

@@ -15,8 +15,12 @@
  * name must match one person only. Without --force it refuses a slug that doesn't start with
  * "browser-test" or "smoke-test", a name that matches several people when there is no venture, and
  * a person with an email or an orangecheck sign-in (a real account).
+ *
+ * After the commit, each forgotten person's orangecheck identity (OC Connect) is deleted too, with
+ * OCHK_CONNECT_KEY; any it couldn't delete are printed, for orangecheck to purge.
  */
 import { parseArgs } from "node:util";
+import { connectDelete } from "@orangecheck/me-client/server";
 import pg from "pg";
 // Node 24 runs TypeScript by stripping types, so this script and the app pin the same root.
 import { SUPABASE_ROOT_CA } from "../server/supabase-ca.ts";
@@ -61,6 +65,22 @@ const done: string[] = [];
 async function remove(table: string, where: string, params: unknown[]): Promise<void> {
   const n = (await client.query(`delete from cohold.${table} where ${where}`, params)).rowCount;
   if (n) done.push(`${String(n)} ${table}`);
+}
+
+/** Deletes the orangecheck identities Cohold made for people it just forgot. Never throws. */
+async function forgetIdentities(people: { id: string; did: string }[]): Promise<void> {
+  if (people.length === 0) return;
+  const apiKey = process.env.OCHK_CONNECT_KEY;
+  const left: string[] = [];
+  let gone = 0;
+  for (const p of people) {
+    const r = apiKey ? await connectDelete({ apiKey, userId: p.id }).catch(() => null) : null;
+    if (r?.ok || (r && !r.ok && r.reason === "unknown_user")) gone++;
+    else left.push(p.did);
+  }
+  console.log(`forget-venture: deleted ${String(gone)} orangecheck identities`);
+  if (left.length)
+    console.log(`forget-venture: orangecheck identities left for purge: ${left.join(" ")}`);
 }
 
 /**
@@ -156,8 +176,15 @@ try {
   await remove("invites", "draft_id = any($1)", [drafts]);
   await remove("drafts", "id = any($1)", [drafts]);
   await remove("audit_log", "actor = any($1)", [who]);
+  const identities = (
+    await client.query<{ id: string; did: string }>(
+      "select id, did_connect as did from cohold.people where id = any($1) and did_connect is not null",
+      [who],
+    )
+  ).rows;
   await remove("people", "id = any($1)", [who]);
   await client.query("commit");
+  await forgetIdentities(identities);
   console.log(
     `forget-venture: ${venture ? slug : `no venture "${slug}"`}; deleted ${done.join(", ") || "nothing"}`,
   );

@@ -73,6 +73,16 @@
       ]
     },
     {
+      "id": "api:GET /api/owner",
+      "kind": "api",
+      "entry": "web/app/api/owner/route.ts",
+      "reach": "GET http://localhost:$PORT/api/owner",
+      "area": "owner",
+      "tests": [
+        "web/test/ops.test.ts"
+      ]
+    },
+    {
       "id": "api:GET /api/records/[id]",
       "kind": "api",
       "entry": "web/app/api/records/[id]/route.ts",
@@ -149,6 +159,22 @@
       "kind": "api",
       "entry": "web/app/api/auth/oc/route.ts",
       "reach": "POST http://localhost:$PORT/api/auth/oc",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/oc/claim",
+      "kind": "api",
+      "entry": "web/app/api/auth/oc/claim/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/oc/claim",
+      "area": "auth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/auth/oc/unlink",
+      "kind": "api",
+      "entry": "web/app/api/auth/oc/unlink/route.ts",
+      "reach": "POST http://localhost:$PORT/api/auth/oc/unlink",
       "area": "auth",
       "tests": []
     },
@@ -231,6 +257,16 @@
       "reach": "POST http://localhost:$PORT/api/me",
       "area": "me",
       "tests": []
+    },
+    {
+      "id": "api:POST /api/owner",
+      "kind": "api",
+      "entry": "web/app/api/owner/route.ts",
+      "reach": "POST http://localhost:$PORT/api/owner",
+      "area": "owner",
+      "tests": [
+        "web/test/ops.test.ts"
+      ]
     },
     {
       "id": "api:POST /api/records",

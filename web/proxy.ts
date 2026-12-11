@@ -22,6 +22,8 @@ const OPEN_API: RegExp[] = [
   /^\/api\/auth\//,
   /^\/api\/cron\//,
   /^\/api\/health$/,
+  // Signed by the owner's operations console, checked by the route itself.
+  /^\/api\/owner$/,
   /^\/api\/witness$/,
   /^\/api\/records\/[0-9a-f]{64}$/,
   /^\/api\/ventures\/[a-z0-9-]+\/backings$/,

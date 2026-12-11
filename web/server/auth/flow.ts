@@ -13,6 +13,7 @@
 import { audit } from "../audit";
 import { randomToken, sha256 } from "../crypto";
 import { env } from "../env";
+import { afterSignIn } from "./after-sign-in";
 import {
   askerCookie,
   askerOf,
@@ -194,6 +195,7 @@ export async function verifyCode(req: Request): Promise<Response> {
     action: person.created ? "auth.joined" : "auth.signed_in",
     detail: { ip, session: session.id },
   });
+  afterSignIn(person.id, { joined: person.created, via: "email" });
   return json(200, { ok: true, new_person: person.created }, [
     ["set-cookie", cookieFor(token, session)],
     // From now on this browser is the person's own: strangers' limits never reach it.

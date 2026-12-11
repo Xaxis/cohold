@@ -62,6 +62,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const host = h.get("host") ?? home;
   const preview = host !== home && !host.startsWith("localhost");
   const viewer = await getViewer().catch(() => undefined);
+  // The owner's console tracker, served from this domain (next.config.ts); only on cohold.space.
+  const site =
+    !preview && process.env.OPS_ORIGIN && /^ws_[A-Za-z0-9_-]+$/.test(process.env.OPS_SITE ?? "")
+      ? process.env.OPS_SITE
+      : undefined;
   return (
     <html
       lang="en"
@@ -71,6 +76,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string, no input */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME }} />
+        {site ? (
+          // Counts visits without cookies; invite links and drafts carry tokens and ids, so they
+          // are never counted.
+          <script
+            defer
+            nonce={nonce}
+            src="/_o/s.js"
+            data-site={site}
+            data-exclude="/invite/**,/drafts/**"
+          />
+        ) : null}
       </head>
       <body>
         <a className="skip" href="#main">

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { isFresh } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { pg } from "@/server/db";
+import { connectEnabled, ocEnabled } from "@/server/env";
 import { KeySetup } from "./KeySetup";
+import { OcIdentity } from "./OcIdentity";
 
 export const metadata: Metadata = { title: "Your key" };
 
@@ -30,6 +33,14 @@ export default async function KeyPage({
         email={v.email}
         keys={keys}
         next={next ?? (sp.welcome ? "/home" : null)}
+      />
+      <OcIdentity
+        oc={ocEnabled()}
+        connect={connectEnabled()}
+        didOc={v.didOc}
+        didConnect={v.didConnect}
+        fresh={isFresh(v.session)}
+        otherWayIn={!!v.email || keys.length > 0}
       />
     </div>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Seal } from "@/components/Seal";
 import { getViewer } from "@/server/auth/viewer";
-import { ocEnabled } from "@/server/env";
+import { connectEnabled, ocEnabled } from "@/server/env";
 import { SignIn } from "./SignIn";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -55,6 +55,13 @@ export default async function SignInPage({
           Signing in lets you draft ventures and sign records. Your signing key is made on your
           device and never sent to Cohold. No seed phrase, no wallet to install.
         </p>
+        {connectEnabled() ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            Every Cohold account also gets an orangecheck identity. Cohold sends orangecheck a
+            random id for you, never your email or name; claim it or ignore it from{" "}
+            <em>Your key</em>.
+          </p>
+        ) : null}
       </div>
       <SignIn next={next} oc={ocEnabled()} />
     </div>

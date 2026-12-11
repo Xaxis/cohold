@@ -8,7 +8,8 @@
  *   node web/scripts/oc-integrator.ts <step> [arg]
  *
  *   signin           sign in on ochk.app and keep the session (0600, outside the repo)
- *   look <path>      read a page of ochk.app: its text, buttons, links, fields and switches
+ *   look <path> [re] read a page of ochk.app: its text, buttons, links, fields and switches, or
+ *                    only the text around each match of the pattern
  *   new [create]     the new-project form; with "create", make Cohold's project
  *   click <path> <button name>   press one button on a page (answering a re-proof if asked)
  *   connect <path>   make the Connect app and write OCHK_CONNECT_KEY to .env
@@ -167,7 +168,13 @@ try {
   }
   if (step === "look") {
     await go(arg || "/me/projects");
-    await describe(page);
+    const find = process.argv[4];
+    if (find) {
+      // Only what surrounds each match of the pattern, for a long page.
+      const text = mask((await page.locator("main").first().textContent()) ?? "");
+      for (const m of text.matchAll(new RegExp(find, "gi")))
+        console.log("..", text.slice(Math.max(0, (m.index ?? 0) - 120), (m.index ?? 0) + 280));
+    } else await describe(page);
     await shot(page, "look");
   }
   if (step === "new") {

@@ -11,6 +11,8 @@ export const IDLE_SEC = 14 * 24 * 3600;
 export const MAX_SEC = 60 * 24 * 3600;
 /** A session in use is marked seen (and its idle time renewed) at most this often. */
 const TOUCH_EVERY_MS = 15 * 60 * 1000;
+/** How long after signing in someone may change how they sign in or claim their identity. */
+export const FRESH_MS = 10 * 60 * 1000;
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -25,6 +27,14 @@ export interface Session {
   endsAt: Date;
   userAgent: string | null;
   ipPrefix: string | null;
+  /** For a session started by orangecheck sign-in: its token's handle, audience and issue time. */
+  oc: OcClaims | null;
+}
+
+export interface OcClaims {
+  rh: string;
+  aud: string;
+  iat: number;
 }
 
 interface Row {
@@ -37,6 +47,9 @@ interface Row {
   ends_at: Date;
   user_agent: string | null;
   ip_prefix: string | null;
+  oc_rh: string | null;
+  oc_aud: string | null;
+  oc_iat: string | number | null;
 }
 
 const fromRow = (r: Row): Session => ({
@@ -49,7 +62,15 @@ const fromRow = (r: Row): Session => ({
   endsAt: r.ends_at,
   userAgent: r.user_agent,
   ipPrefix: r.ip_prefix,
+  oc:
+    r.oc_rh && r.oc_aud && r.oc_iat !== null
+      ? { rh: r.oc_rh, aud: r.oc_aud, iat: Number(r.oc_iat) }
+      : null,
 });
+
+/** Signed in within the last few minutes: fresh enough to change how this person signs in. */
+export const isFresh = (s: Pick<Session, "createdAt">, now = Date.now()): boolean =>
+  now - s.createdAt.getTime() <= FRESH_MS;
 
 /** The person for an email address, created on its first verified sign-in. */
 export async function personFor(email: string): Promise<{ id: string; created: boolean }> {
@@ -61,7 +82,7 @@ export async function personFor(email: string): Promise<{ id: string; created: b
   return row;
 }
 
-/** A new person with no email: they signed in with orangecheck. */
+/** A new person with no email: they joined with a key or with orangecheck. */
 export async function newPerson(): Promise<string> {
   const id = `p_${randomId(14)}`;
   await pg()`insert into cohold.people (id) values (${id})`;
@@ -71,15 +92,17 @@ export async function newPerson(): Promise<string> {
 export async function createSession(
   personId: string,
   email: string | null,
-  meta: { userAgent: string | null; ipPrefix: string },
+  meta: { userAgent: string | null; ipPrefix: string; oc?: OcClaims },
 ): Promise<{ token: string; session: Session }> {
   const token = randomToken(32);
   const now = Date.now();
   const [row] = await pg()<Row[]>`
-    insert into cohold.sessions (id, token_hash, person_id, email, idle_until, ends_at, user_agent, ip_prefix)
+    insert into cohold.sessions (id, token_hash, person_id, email, idle_until, ends_at, user_agent,
+                                 ip_prefix, oc_rh, oc_aud, oc_iat)
     values (${`s_${randomToken(9)}`}, ${sha256(token)}, ${personId}, ${email},
             ${new Date(now + IDLE_SEC * 1000)}, ${new Date(now + MAX_SEC * 1000)},
-            ${meta.userAgent}, ${meta.ipPrefix})
+            ${meta.userAgent}, ${meta.ipPrefix}, ${meta.oc?.rh ?? null}, ${meta.oc?.aud ?? null},
+            ${meta.oc?.iat ?? null})
     returning *`;
   if (!row) throw new Error("Creating a session returned no row.");
   return { token, session: fromRow(row) };
@@ -132,6 +155,7 @@ export async function sweep(): Promise<{ sessions: number; codes: number; limits
   const codes = await pg()`delete from cohold.auth_codes where expires_at < now()`;
   const limits = await pg()`
     delete from cohold.rate_limits where reset_at < now() - interval '1 day'`;
+  await pg()`delete from cohold.used_nonces where expires_at < now()`;
   return { sessions: sessions.count, codes: codes.count, limits: limits.count };
 }
 

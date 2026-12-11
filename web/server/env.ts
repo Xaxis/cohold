@@ -23,6 +23,8 @@ const schema = z.object({
   /** The ochk.app project for "Sign in with orangecheck". Until both are set, the button is hidden. */
   OC_PROJECT_KEY: optional(),
   OC_SIGNING_SECRET: optional(),
+  /** The project's OC Connect key: every account gets an orangecheck identity. Until set, none do. */
+  OCHK_CONNECT_KEY: optional("occ_sk_"),
   /**
    * The private key (64 hex) of this host's publication witness (DECISIONS D16). New charters name
    * its address, and the cron signs their checkpoints. Never change it: ventures that name the old
@@ -52,3 +54,4 @@ export function env(): Env {
 }
 
 export const ocEnabled = () => Boolean(env().OC_PROJECT_KEY && env().OC_SIGNING_SECRET);
+export const connectEnabled = () => Boolean(env().OCHK_CONNECT_KEY);

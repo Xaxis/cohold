@@ -31,6 +31,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ slug: string }
   const text = (x: unknown, max: number) =>
     typeof x === "string" ? x.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max) : "";
   const viewer = await optionalViewer(req);
+  if (viewer instanceof Response) return viewer;
   const name = text(input.name, 80) || viewer?.name || "A patron";
   const note = text(input.note, 140);
   const ip = ipPrefix(clientIp(req.headers));
