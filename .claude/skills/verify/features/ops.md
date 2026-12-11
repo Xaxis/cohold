@@ -23,7 +23,7 @@ from it.
 - console (`web/server/ops.ts`): the owner's operations console. Its address and header prefix
   come from `OPS_ORIGIN` and `OPS_HEADER` in `.env` (the repo is public: never write the
   console's name in it). `OPS_SITE` loads its cookieless tracker from `/_o/s.js`, which with
-  `/_o/v.js` and `/_o/e` is rewritten to the console by `web/proxy.ts` (`trackerTarget`) with the
+  `/_o/v.js` and `/_o/e` is rewritten to the console by `web/proxy.ts` (`trackerRewrite` in `web/server/tracker.ts`, tested in `web/test/tracker.test.ts`) with the
   visitor's Cookie header dropped; `/invite/**` and
   `/drafts/**` are never counted. `OPS_PUSH_KEY` pushes `user.signup`, `user.signin` (from
   `auth/after-sign-in.ts`) and `error` (from `web/instrumentation.ts`), only when

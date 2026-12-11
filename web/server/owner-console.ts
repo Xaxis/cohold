@@ -7,8 +7,10 @@
 import "server-only";
 import { waiting } from "./admin";
 import { runAct } from "./admin-acts";
+import { loadPerson } from "./auth/viewer";
 import { pg } from "./db";
 import { env } from "./env";
+import { isOwner } from "./mcp/owner";
 import type { OwnerDeps } from "./ops";
 import { getSettings } from "./settings";
 
@@ -59,7 +61,13 @@ export const ownerDeps: OwnerDeps = {
   },
   acts: {
     sign_out: (person) => runAct(OPS, { op: "sign_out", person }).then((d) => d.said),
-    suspend: (person) => runAct(OPS, { op: "suspend", person }).then((d) => d.said),
+    suspend: async (person) => {
+      // The console can't lock the owner out of their own site; that stays the owner's to do.
+      const p = await loadPerson(person);
+      if (p && isOwner(p))
+        return "That's the owner's own account: it can't be suspended from here.";
+      return (await runAct(OPS, { op: "suspend", person })).said;
+    },
     restore: (person) => runAct(OPS, { op: "restore", person }).then((d) => d.said),
   },
   async waiting() {

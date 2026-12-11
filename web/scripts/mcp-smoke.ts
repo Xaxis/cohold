@@ -9,7 +9,8 @@
  *   MAIL_DIR=<the server's MAIL_DIR> node scripts/mcp-smoke.ts http://localhost:4791 "Smoke Test MCP"
  *
  * Run it against a local server started with MAIL_DIR (the codes are read from there) and
- * OWNER_EMAILS=smoke-test-mcp-owner@example.com (for the owner tools). The venture is real: forget
+ * OWNER_EMAILS=smoke-test-mcp-owner@example.com (for the owner tools; with SMOKE_TAG=x, use
+ * smoke-test-mcp-ownerx@example.com). The venture is real: forget
  * it afterwards with forget-venture.ts, naming both people (it prints the command).
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -382,8 +383,11 @@ check(
   badReg.status,
 );
 
-const owner = person("smoke-test-mcp-owner@example.com", "Ada MCP Smoke");
-const member = person("smoke-test-mcp-member@example.com", "Ben MCP Smoke");
+// SMOKE_TAG keeps repeat runs apart (each address gets 5 codes an hour); the server's OWNER_EMAILS
+// must name the owner's address with the same tag.
+const tag = (process.env.SMOKE_TAG ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 12);
+const owner = person(`smoke-test-mcp-owner${tag}@example.com`, "Ada MCP Smoke");
+const member = person(`smoke-test-mcp-member${tag}@example.com`, "Ben MCP Smoke");
 await signIn(owner);
 await signIn(member);
 

@@ -698,7 +698,8 @@
       "area": "signin",
       "tests": [
         "web/test/canonical.test.ts",
-        "web/test/mcp.test.ts"
+        "web/test/mcp.test.ts",
+        "web/test/tracker.test.ts"
       ]
     },
     {
