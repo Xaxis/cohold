@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Seal } from "@/components/Seal";
 import { drafts, ventures } from "@/server/admin";
+import { requireOwner } from "@/server/owner";
 import { Act } from "../Act";
 import { ago } from "../time";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = { title: "Ventures" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminVentures() {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const [vs, ds] = await Promise.all([ventures(), drafts()]);
   return (
     <div className="adm-page">

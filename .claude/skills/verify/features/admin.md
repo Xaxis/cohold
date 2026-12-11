@@ -50,10 +50,18 @@ Runtime, in a browser as the test owner (proven 2026-12-11):
 - System, "Close sign-ups", then a new address's code is refused (no `auth.joined` row for it), and
   after "Open sign-ups" the same address joins;
 - signed in as anyone else, `/admin` answers 404, `POST /api/admin` answers 404, and the header
-  has no "Admin".
+  has no "Admin";
+- signed OUT, every page's body holds no data, not just a 404 status:
+  `for p in /admin /admin/people /admin/activity /admin/ventures /admin/register /admin/system; do
+  curl -s localhost:$PORT$p | grep -oE "Ada Founder|Demo Co|p_[A-Za-z0-9]{14}" | sort -u; done`
+  prints nothing (with the leak of 2026-12-11 it printed names and person ids).
 Afterwards delete the test people (their orangecheck identities first, see `auth.md`).
 
 ## Gotchas
+
+- A layout's `requireOwner()` alone is not enough: Next renders the layout and the page together
+  and streams the page's data into the 404 it answers. Every page calls `requireOwner()` itself,
+  and every reader in `web/server/admin.ts` does too (2026-12-11, found by orangecheck's review).
 
 - `.tile` is the landing bento's class; the desk's numbers are `.kpi`. Desk classes live in
   `web/app/admin/admin.css`, loaded by the admin layout only.

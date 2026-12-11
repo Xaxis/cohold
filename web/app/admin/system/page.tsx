@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connectEnabled, env, ocEnabled } from "@/server/env";
+import { requireOwner } from "@/server/owner";
 import { getSettings } from "@/server/settings";
 import { Act } from "../Act";
 import { NoticeEditor } from "./NoticeEditor";
@@ -8,6 +9,8 @@ export const metadata: Metadata = { title: "System" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminSystem() {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const s = await getSettings();
   const e = env();
   const parts: [string, boolean, string][] = [

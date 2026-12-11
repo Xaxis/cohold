@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { actionFamilies, activity } from "@/server/admin";
+import { requireOwner } from "@/server/owner";
 import { Describe } from "../Describe";
 import { stamp } from "../time";
 
@@ -12,6 +13,8 @@ export default async function AdminActivity({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const sp = await searchParams;
   const family = /^[a-z_]{1,20}$/.test(sp.family ?? "") ? (sp.family as string) : "";
   const actor = (sp.actor ?? "").trim().slice(0, 120);

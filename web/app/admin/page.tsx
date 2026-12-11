@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fmt } from "@/components/format";
 import { activity, overview } from "@/server/admin";
+import { requireOwner } from "@/server/owner";
 import { Bars } from "./Bars";
 import { Describe } from "./Describe";
 import { ago } from "./time";
@@ -37,6 +38,8 @@ function Tile({
 }
 
 export default async function AdminOverview() {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const o = await overview();
   const recent = await activity({ limit: 12 });
   const ids = [

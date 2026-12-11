@@ -1,9 +1,11 @@
 /**
- * What the owner's console (/admin) reads. Every query is the owner's alone: pages call
- * requireOwner() first, and the API checks the owner on every act.
+ * What the owner's console (/admin) reads. Every reader checks for the owner itself (a 404 for
+ * anyone else), on top of each page's own check, so no page can forget; `waiting` alone is also
+ * read by the operations console's signed requests, which carry no browser session.
  */
 import "server-only";
 import { pg } from "./db";
+import { requireOwner } from "./owner";
 
 const DAYS = 30;
 
@@ -74,6 +76,7 @@ export interface Overview {
 }
 
 export async function overview(): Promise<Overview> {
+  await requireOwner();
   const db = pg();
   const [p] = await db<
     {
@@ -263,6 +266,7 @@ export interface PersonRow {
 export type PeopleFilter = "all" | "active" | "suspended" | "no-identity" | "email" | "oc";
 
 export async function people(q: string, filter: PeopleFilter, limit = 200): Promise<PersonRow[]> {
+  await requireOwner();
   const like = `%${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
   const rows = await pg()<
     {
@@ -329,6 +333,7 @@ export interface PersonDetail extends PersonRow {
 }
 
 export async function person(id: string): Promise<PersonDetail | null> {
+  await requireOwner();
   const [row] = await people(id, "all", 1);
   if (!row || row.id !== id) return null;
   const db = pg();
@@ -401,6 +406,7 @@ export interface VentureRow {
 }
 
 export async function ventures(): Promise<VentureRow[]> {
+  await requireOwner();
   const rows = await pg()<
     {
       id: string;
@@ -461,6 +467,7 @@ export interface DraftRow {
 }
 
 export async function drafts(): Promise<DraftRow[]> {
+  await requireOwner();
   const rows = await pg()<
     {
       id: string;
@@ -508,6 +515,7 @@ export interface RegisterHealth {
 }
 
 export async function register(): Promise<RegisterHealth> {
+  await requireOwner();
   const db = pg();
   const anchors = await db<
     {
@@ -573,6 +581,7 @@ export async function activity(o: {
   before?: number;
   limit?: number;
 }): Promise<AuditRow[]> {
+  await requireOwner();
   const limit = Math.min(o.limit ?? 80, 200);
   const action = o.action ? `${o.action.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%` : "%";
   const actor = o.actor ? `%${o.actor.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%` : "%";
@@ -596,6 +605,7 @@ export async function activity(o: {
 
 /** The action families in the log, for the filter. */
 export async function actionFamilies(): Promise<{ family: string; n: number }[]> {
+  await requireOwner();
   return pg()<{ family: string; n: number }[]>`
     select split_part(action, '.', 1) as family, count(*)::int as n from cohold.audit_log
      group by 1 order by 2 desc`;

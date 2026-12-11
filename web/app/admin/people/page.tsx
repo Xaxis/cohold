@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Seal } from "@/components/Seal";
 import { type PeopleFilter, people } from "@/server/admin";
+import { requireOwner } from "@/server/owner";
 import { ago } from "../time";
 
 export const metadata: Metadata = { title: "People" };
@@ -21,6 +22,8 @@ export default async function AdminPeople({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 120);
   const filter = (FILTERS.find(([f]) => f === sp.filter)?.[0] ?? "all") as PeopleFilter;

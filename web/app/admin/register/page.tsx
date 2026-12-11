@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { register } from "@/server/admin";
+import { requireOwner } from "@/server/owner";
 import { Act } from "../Act";
 import { ago } from "../time";
 
@@ -25,6 +26,8 @@ const JOBS = [
 ] as const;
 
 export default async function AdminRegister() {
+  // Every page checks for itself: a layout's check alone still streams the page to anyone.
+  await requireOwner();
   const r = await register();
   const bins = BINS.map(([lo, hi, label]) => ({
     label,
