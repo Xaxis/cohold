@@ -12,7 +12,8 @@ import { readCookie } from "./browser";
 import { isWrite, ocSessionStatus } from "./oc-ended";
 import { COOKIE, endSession, findSession, type Session } from "./sessions";
 
-export interface Viewer {
+/** Who a person is: what server modules need to act for them, with or without a browser. */
+export interface Person {
   personId: string;
   email: string | null;
   name: string;
@@ -22,7 +23,39 @@ export interface Viewer {
   didConnect: string | null;
   /** Signing keys this person has proven they control. */
   addresses: string[];
+}
+
+/** A person signed in to this browser. */
+export interface Viewer extends Person {
   session: Session;
+}
+
+/**
+ * A person by id, with their keys; undefined when there is no such person, or the owner suspended
+ * them: a suspended account is no one, to a browser session and to a connected app alike.
+ */
+export async function loadPerson(personId: string): Promise<Person | undefined> {
+  const [p] = await pg()<
+    {
+      email: string | null;
+      display_name: string;
+      did_oc: string | null;
+      did_connect: string | null;
+      suspended_at: Date | null;
+    }[]
+  >`select email, display_name, did_oc, did_connect, suspended_at
+      from cohold.people where id = ${personId}`;
+  if (!p || p.suspended_at) return undefined;
+  const keys = await pg()<{ address: string }[]>`
+    select address from cohold.keys where person_id = ${personId} order by created_at`;
+  return {
+    personId,
+    email: p.email,
+    name: p.display_name,
+    didOc: p.did_oc,
+    didConnect: p.did_connect,
+    addresses: keys.map((k) => k.address),
+  };
 }
 
 /** orangecheck's list of ended sessions can't be read, and this request would change something. */
@@ -43,28 +76,8 @@ async function fromToken(
     }
     if (status === "unverified" && isWrite(method)) return WAIT;
   }
-  const [p] = await pg()<
-    {
-      email: string | null;
-      display_name: string;
-      did_oc: string | null;
-      did_connect: string | null;
-      suspended_at: Date | null;
-    }[]
-  >`select email, display_name, did_oc, did_connect, suspended_at
-      from cohold.people where id = ${s.personId}`;
-  if (!p || p.suspended_at) return undefined;
-  const keys = await pg()<{ address: string }[]>`
-    select address from cohold.keys where person_id = ${s.personId} order by created_at`;
-  return {
-    personId: s.personId,
-    email: p.email,
-    name: p.display_name,
-    didOc: p.did_oc,
-    didConnect: p.did_connect,
-    addresses: keys.map((k) => k.address),
-    session: s,
-  };
+  const p = await loadPerson(s.personId);
+  return p ? { ...p, session: s } : undefined;
 }
 
 export const getViewer = cache(async (): Promise<Viewer | undefined> => {

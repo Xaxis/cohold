@@ -33,6 +33,7 @@ a recipe covers an id that no longer exists.
 - [records](records.md): creating records, signing them, the signing page.
 - [ventures](ventures.md): the public venture page, votes, proposals, founder actions, the bundle.
 - [backing](backing.md): Lightning patronage and Cosign import.
+- [mcp](mcp.md): the MCP server at /mcp, its OAuth 2.1, and connected apps on /key.
 - [verify](verify.md): the browser verifier, the CLI and the protocol package.
 - [site](site.md): landing pages, health, robots, sitemap, manifest, the anchor cron.
 - [admin](admin.md): the owner's desk at /admin, its acts and switches.

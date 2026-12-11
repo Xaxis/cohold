@@ -5,6 +5,7 @@
  */
 import {
   count,
+  type IssueBody,
   type ProposalState,
   type ResolutionBody,
   type VentureState,
@@ -50,6 +51,46 @@ export function resolutionFor(s: VentureState, p: ProposalState, tip: number): R
     ok: true,
     body: { ...base, basis: "consent", ballots: counted.map((b) => b.id).sort(), tally },
   };
+}
+
+/**
+ * The result anyone may record for vote `pid` now, as the vote page offers it. After the close it
+ * is counted from what Bitcoin has confirmed; before it, only if the yes votes already carry it.
+ * Either way it extends the register as it stands, anchored or not. Null after the close while
+ * Bitcoin hasn't confirmed the proposal itself.
+ */
+export function resultNow(
+  now: VentureState,
+  confirmed: VentureState,
+  pid: string,
+  tip: number,
+): Resolvable | null {
+  const p = now.proposals.find((x) => x.id === pid);
+  if (!p) return null;
+  const confirmedP = confirmed.proposals.find((x) => x.id === pid);
+  const res =
+    tip > p.closes
+      ? confirmedP
+        ? resolutionFor(confirmed, confirmedP, tip)
+        : null
+      : resolutionFor(now, p, tip);
+  if (res?.ok) res.body.prev = now.head;
+  return res;
+}
+
+/** A passed vote to issue shares is carried out by the registrar, with each new holder accepting. */
+export function carryOutFor(now: VentureState, p: ProposalState, tip: number): IssueBody | null {
+  return p.enacted && p.resolution && p.body.action?.type === "issue" && !p.issued
+    ? {
+        cohold: 1,
+        type: "issue",
+        venture: now.venture,
+        prev: now.head,
+        height: tip,
+        authority: p.resolution,
+        issuances: p.body.action.issuances,
+      }
+    : null;
 }
 
 /** What passing needs, and how far the count is from it, in plain words. */

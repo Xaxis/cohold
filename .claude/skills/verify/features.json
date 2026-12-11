@@ -47,6 +47,40 @@
   ],
   "features": [
     {
+      "id": "api:DELETE /mcp",
+      "kind": "api",
+      "entry": "web/app/mcp/route.ts",
+      "reach": "DELETE http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "api:GET /.well-known/oauth-authorization-server",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-authorization-server/route.ts",
+      "reach": "GET http://localhost:$PORT/.well-known/oauth-authorization-server",
+      "area": "root",
+      "tests": []
+    },
+    {
+      "id": "api:GET /.well-known/oauth-protected-resource",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-protected-resource/route.ts",
+      "reach": "GET http://localhost:$PORT/.well-known/oauth-protected-resource",
+      "area": "root",
+      "tests": []
+    },
+    {
+      "id": "api:GET /.well-known/oauth-protected-resource/mcp",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-protected-resource/mcp/route.ts",
+      "reach": "GET http://localhost:$PORT/.well-known/oauth-protected-resource/mcp",
+      "area": "root",
+      "tests": []
+    },
+    {
       "id": "api:GET /api/backings/[id]",
       "kind": "api",
       "entry": "web/app/api/backings/[id]/route.ts",
@@ -107,6 +141,16 @@
       "tests": []
     },
     {
+      "id": "api:GET /mcp",
+      "kind": "api",
+      "entry": "web/app/mcp/route.ts",
+      "reach": "GET http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
+    },
+    {
       "id": "api:GET /robots.txt",
       "kind": "api",
       "entry": "web/app/robots.ts",
@@ -137,6 +181,66 @@
       "reach": "GET http://localhost:$PORT/v/[slug]/bundle.json",
       "area": "v",
       "tests": []
+    },
+    {
+      "id": "api:OPTIONS /.well-known/oauth-authorization-server",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-authorization-server/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-authorization-server",
+      "area": "root",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /.well-known/oauth-protected-resource",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-protected-resource/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-protected-resource",
+      "area": "root",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /.well-known/oauth-protected-resource/mcp",
+      "kind": "api",
+      "entry": "web/app/.well-known/oauth-protected-resource/mcp/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-protected-resource/mcp",
+      "area": "root",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /mcp",
+      "kind": "api",
+      "entry": "web/app/mcp/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "api:OPTIONS /oauth/register",
+      "kind": "api",
+      "entry": "web/app/oauth/register/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/oauth/register",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /oauth/revoke",
+      "kind": "api",
+      "entry": "web/app/oauth/revoke/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/oauth/revoke",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:OPTIONS /oauth/token",
+      "kind": "api",
+      "entry": "web/app/oauth/token/route.ts",
+      "reach": "OPTIONS http://localhost:$PORT/oauth/token",
+      "area": "oauth",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
     },
     {
       "id": "api:POST /api/admin",
@@ -277,6 +381,22 @@
       "tests": []
     },
     {
+      "id": "api:POST /api/oauth/consent",
+      "kind": "api",
+      "entry": "web/app/api/oauth/consent/route.ts",
+      "reach": "POST http://localhost:$PORT/api/oauth/consent",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /api/oauth/disconnect",
+      "kind": "api",
+      "entry": "web/app/api/oauth/disconnect/route.ts",
+      "reach": "POST http://localhost:$PORT/api/oauth/disconnect",
+      "area": "oauth",
+      "tests": []
+    },
+    {
       "id": "api:POST /api/owner",
       "kind": "api",
       "entry": "web/app/api/owner/route.ts",
@@ -317,6 +437,42 @@
       "reach": "POST http://localhost:$PORT/api/ventures/[slug]/cosign",
       "area": "ventures",
       "tests": []
+    },
+    {
+      "id": "api:POST /mcp",
+      "kind": "api",
+      "entry": "web/app/mcp/route.ts",
+      "reach": "POST http://localhost:$PORT/mcp",
+      "area": "mcp",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
+    },
+    {
+      "id": "api:POST /oauth/register",
+      "kind": "api",
+      "entry": "web/app/oauth/register/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/register",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /oauth/revoke",
+      "kind": "api",
+      "entry": "web/app/oauth/revoke/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/revoke",
+      "area": "oauth",
+      "tests": []
+    },
+    {
+      "id": "api:POST /oauth/token",
+      "kind": "api",
+      "entry": "web/app/oauth/token/route.ts",
+      "reach": "POST http://localhost:$PORT/oauth/token",
+      "area": "oauth",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
     },
     {
       "id": "api:PUT /api/drafts/[id]",
@@ -363,6 +519,14 @@
       "kind": "job",
       "entry": "tools/site/flow.ts",
       "reach": "node tools/site/flow.ts --url http://localhost:$PORT [--out DIR]",
+      "area": "ops",
+      "tests": []
+    },
+    {
+      "id": "job:mcp-smoke",
+      "kind": "job",
+      "entry": "web/scripts/mcp-smoke.ts",
+      "reach": "cd web && MAIL_DIR=$MAIL node scripts/mcp-smoke.ts http://localhost:$PORT \"Smoke Test MCP\"",
       "area": "ops",
       "tests": []
     },
@@ -501,6 +665,16 @@
       ]
     },
     {
+      "id": "page:/oauth/authorize",
+      "kind": "page",
+      "entry": "web/app/oauth/authorize/page.tsx",
+      "reach": "http://localhost:$PORT/oauth/authorize",
+      "area": "oauth",
+      "tests": [
+        "web/test/mcp.test.ts"
+      ]
+    },
+    {
       "id": "page:/privacy",
       "kind": "page",
       "entry": "web/app/privacy/page.tsx",
@@ -523,7 +697,8 @@
       "reach": "http://localhost:$PORT/signin",
       "area": "signin",
       "tests": [
-        "web/test/canonical.test.ts"
+        "web/test/canonical.test.ts",
+        "web/test/mcp.test.ts"
       ]
     },
     {

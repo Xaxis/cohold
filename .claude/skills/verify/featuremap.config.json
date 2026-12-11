@@ -9,6 +9,13 @@
     },
     {
       "kind": "job",
+      "label": "mcp-smoke",
+      "entry": "web/scripts/mcp-smoke.ts",
+      "reach": "cd web && MAIL_DIR=$MAIL node scripts/mcp-smoke.ts http://localhost:$PORT \"Smoke Test MCP\"",
+      "area": "ops"
+    },
+    {
+      "kind": "job",
       "label": "deploy",
       "entry": "tools/site/deploy.sh",
       "reach": "VERCEL_TOKEN=... tools/site/deploy.sh",
@@ -38,6 +45,7 @@
   ],
   "tests": [
     "web/scripts/smoke.ts",
+    "web/scripts/mcp-smoke.ts",
     "tools/site/shots.ts",
     "tools/site/flow.ts"
   ],

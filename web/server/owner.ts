@@ -6,22 +6,11 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { getViewer, type Viewer } from "./auth/viewer";
-import { env } from "./env";
+import { isOwner as isOwnerOf } from "./mcp/owner";
 
-const list = (s: string | undefined) =>
-  (s ?? "")
-    .split(",")
-    .map((x) => x.trim().toLowerCase())
-    .filter(Boolean);
-
+/** The owner check itself lives with the MCP owner tools (pure, tested); both read the same lists. */
 export function isOwner(v: Pick<Viewer, "email" | "didOc"> | undefined | null): boolean {
-  if (!v) return false;
-  const emails = list(env().OWNER_EMAILS);
-  const dids = list(env().OWNER_DIDS);
-  return (
-    (!!v.email && emails.includes(v.email.toLowerCase())) ||
-    (!!v.didOc && dids.includes(v.didOc.toLowerCase()))
-  );
+  return isOwnerOf(v ?? undefined);
 }
 
 /** For owner pages: the owner, or a 404 for anyone else. */

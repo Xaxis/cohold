@@ -8,7 +8,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type DraftData, draftProblems, formationFrom, newDraft } from "../lib/draft";
 import { audit } from "./audit";
 import { esc, frame, sendMail } from "./auth/mail";
-import type { Viewer } from "./auth/viewer";
+import type { Person } from "./auth/viewer";
 import { tipHeight } from "./chain";
 import { randomId, randomToken, sha256 } from "./crypto";
 import { pg } from "./db";
@@ -25,7 +25,7 @@ export interface Draft {
   updated_at: Date;
 }
 
-export async function createDraft(v: Viewer): Promise<string> {
+export async function createDraft(v: Person): Promise<string> {
   const id = `d_${randomId(12)}`;
   const data = newDraft({
     person_id: v.personId,
@@ -38,7 +38,7 @@ export async function createDraft(v: Viewer): Promise<string> {
 }
 
 /** A draft its owner or one of its founders may see. */
-export async function getDraft(id: string, v: Viewer): Promise<Draft | undefined> {
+export async function getDraft(id: string, v: Person): Promise<Draft | undefined> {
   const [d] = await pg()<Draft[]>`select id, owner_id, data, status, record_id, updated_at
     from cohold.drafts where id = ${id}`;
   if (!d) return undefined;
@@ -46,7 +46,7 @@ export async function getDraft(id: string, v: Viewer): Promise<Draft | undefined
   return mine ? d : undefined;
 }
 
-export async function myDrafts(v: Viewer): Promise<Draft[]> {
+export async function myDrafts(v: Person): Promise<Draft[]> {
   return pg()<Draft[]>`select id, owner_id, data, status, record_id, updated_at from cohold.drafts
     where status in ('editing', 'signing')
       and (owner_id = ${v.personId} or data->'founders' @> ${pg().json([{ person_id: v.personId }])})
@@ -55,7 +55,7 @@ export async function myDrafts(v: Viewer): Promise<Draft[]> {
 
 const MAX_BYTES = 64_000;
 
-export async function saveDraft(id: string, v: Viewer, data: DraftData): Promise<Draft> {
+export async function saveDraft(id: string, v: Person, data: DraftData): Promise<Draft> {
   const d = await getDraft(id, v);
   if (!d || d.owner_id !== v.personId) throw new RecordError(404, "no such draft");
   if (d.status === "formed")
@@ -87,7 +87,7 @@ export async function saveDraft(id: string, v: Viewer, data: DraftData): Promise
 
 export async function inviteFounder(
   id: string,
-  v: Viewer,
+  v: Person,
   founderKey: string,
   email: string,
 ): Promise<{ link: string; mailed: boolean }> {
@@ -138,7 +138,7 @@ export async function inviteInfo(token: string) {
   return d ? { ...i, draft: d } : undefined;
 }
 
-export async function acceptInvite(token: string, v: Viewer, address: string): Promise<string> {
+export async function acceptInvite(token: string, v: Person, address: string): Promise<string> {
   if (!v.addresses.includes(address)) throw new RecordError(400, "that key isn't yours");
   const info = await inviteInfo(token);
   if (!info) throw new RecordError(404, "no such invitation");
@@ -173,7 +173,7 @@ export async function acceptInvite(token: string, v: Viewer, address: string): P
 }
 
 /** Turns the draft into its formation record, for every founder to sign. */
-export async function freezeDraft(id: string, v: Viewer): Promise<string> {
+export async function freezeDraft(id: string, v: Person): Promise<string> {
   const d = await getDraft(id, v);
   if (!d || d.owner_id !== v.personId) throw new RecordError(404, "no such draft");
   const problems = draftProblems(d.data);

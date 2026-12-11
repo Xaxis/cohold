@@ -149,6 +149,11 @@ export default function PrivacyPage() {
             <Link href="/key">your key</Link> page.
           </li>
           <li>
+            <b>Connect an app, or don't.</b> An app you connect (Claude, ChatGPT) gets what you let
+            it read and can prepare records for you, never sign them. See and disconnect it on{" "}
+            <Link href="/key#apps">your key</Link> page.
+          </li>
+          <li>
             <b>Don't be counted.</b> <a href="/?ov_ignore=1">Open Cohold with ?ov_ignore=1</a> once
             and this browser stays out of the visit counts.
           </li>

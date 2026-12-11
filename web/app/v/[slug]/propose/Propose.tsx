@@ -15,35 +15,7 @@ import { fmt } from "@/components/format";
 import { ActionConsequences } from "@/components/RecordSummary";
 import { messageOf, post } from "@/lib/api";
 import { STANDARD_VESTING } from "@/lib/draft";
-
-type Kind =
-  | "none"
-  | "amend"
-  | "issue"
-  | "remove_founder"
-  | "renew_founder"
-  | "appoint_founder"
-  | "spend";
-
-const KIND_WORDS: Record<Kind, string> = {
-  none: "A decision with no automatic effect",
-  amend: "Change the charter",
-  issue: "Issue new shares",
-  remove_founder: "Remove a founder",
-  renew_founder: "Renew a founder's term",
-  appoint_founder: "Appoint a new founder",
-  spend: "Approve spending",
-};
-
-const DECISIONS_FOR: Record<Kind, DecisionKey[]> = {
-  none: ["general", "sale", "dissolve", "spend"],
-  amend: ["amend"],
-  issue: ["issue"],
-  remove_founder: ["founder_remove", "founder_remove_cause"],
-  renew_founder: ["founder_renew"],
-  appoint_founder: ["founder_appoint"],
-  spend: ["spend"],
-};
+import { DECISIONS_FOR, KIND_WORDS, type Kind } from "@/lib/proposals";
 
 export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: string }) {
   const [kind, setKind] = useState<Kind>("none");

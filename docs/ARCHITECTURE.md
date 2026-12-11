@@ -228,6 +228,7 @@ the same one). Checkpoints are rows in `records` like any other record.
 | `sessions`, `auth_codes`, `rate_limits`, `challenges`, `oc_tokens` | Sign-in state. Only hashes or MACs of secrets. | App state. |
 | `drafts`, `invites` | Charter builder copies, invitation token hashes. | App state. |
 | `audit_log` | Who did what. | App state. |
+| `oauth_clients`, `oauth_codes`, `oauth_grants`, `oauth_tokens` | Connected apps (section 12): registered apps, one-use codes, each person's grant to an app, and hashes of its tokens. | App state. |
 
 If the database vanished, every published venture could be rebuilt from any copy of its bundle; the
 directory, accounts and drafts would be lost.
@@ -329,7 +330,8 @@ Signing in decides what a person may see and draft. Only signatures decide what 
   (`HttpOnly`, `Secure`, `SameSite=Lax`); only the SHA-256 is stored; 14 days idle, 60 days at most.
 - **Gate** (`web/proxy.ts`): `/home`, `/drafts`, `/key` and `/new` need a session; every API needs
   one except sign-in, cron, health, the witness, reading a record, and the two public patron backing routes. Live
-  sessions are remembered for 30 seconds per instance; handlers check again.
+  sessions are remembered for 30 seconds per instance; handlers check again. The MCP and OAuth
+  endpoints for connected apps (section 12) pass straight through: they take no cookie.
 - **CSRF:** JSON POSTs must carry this site's `Origin` and must not be cross-site (`readBody` in
   `web/server/auth/flow.ts`); server actions are checked in the proxy too.
 - **Headers:** every page gets a fresh-nonce CSP (`script-src 'self' 'nonce-...' 'strict-dynamic'`,
@@ -347,7 +349,69 @@ Signing in decides what a person may see and draft. Only signatures decide what 
 The server stores only addresses and the statement each key signed to prove control. A passkey key
 can be derived only on the host it was made on (`docs/THREAT_MODEL.md` T14).
 
-## 12. Deploy and operations
+## 12. Connected apps (MCP)
+
+A person can connect Claude (claude.ai connectors, Claude Code), ChatGPT or any MCP client to their
+account at `https://cohold.space/mcp`. The app then reads what the person can read and prepares what
+they could prepare on the site. It never signs: nothing on the server can.
+
+```
+ MCP client                         Cohold                                   person's browser
+   | POST /mcp (no token) ---------> 401, WWW-Authenticate: resource_metadata
+   | GET /.well-known/oauth-protected-resource/mcp, /.well-known/oauth-authorization-server
+   | POST /oauth/register ---------> client id (public: no secret)
+   | opens /oauth/authorize ------------------------------------------------> sign in (fresh),
+   |                                                                          consent: Allow
+   | <-------------------------------- redirect_uri?code&state&iss <-------- /api/oauth/consent
+   | POST /oauth/token (code + PKCE verifier) -> access (1 h) + refresh (rotates)
+   | POST /mcp, Bearer access -----> tools: read, draft, prepare ----------> /r/<id>: read, sign
+```
+
+- **Where.** `web/server/mcp/`: `oauth.ts` (the OAuth rules as pure functions over a store),
+  `store.ts` (that store in Postgres, the access check, the person's list), `http.ts` (discovery
+  documents, CORS, the 401 challenge, the stateless Streamable HTTP transport from
+  `@modelcontextprotocol/sdk`), `tools.ts` (the tools), `views.ts` (what they answer), `owner.ts`.
+  Routes: `web/app/mcp`, `web/app/oauth/{authorize,token,register,revoke}`,
+  `web/app/.well-known/oauth-*`, `web/app/api/oauth/{consent,disconnect}`. Tables:
+  `web/db/migrations/0007_oauth.sql`.
+- **OAuth 2.1.** Cohold is its own authorization server (RFC 8414) for its one protected resource,
+  `/mcp` (RFC 9728). Apps register themselves (RFC 7591) with https redirect URIs, or http on
+  `localhost` or `127.0.0.1` (any port at use, RFC 8252). The authorization code flow only, with
+  PKCE S256 (plain is refused). Codes last 5 minutes and work once. Access tokens last an hour;
+  refresh tokens rotate on every use and expire after 30 days unused. Codes and tokens are random
+  and stored only as SHA-256. A code or refresh token used twice ends its grant and every token from
+  it. Answers carry `iss` (RFC 9207). Revocation (RFC 7009) of either token ends the grant.
+- **Consent.** `/oauth/authorize` is a page: signed out, it sends the person to `/signin` and back
+  (the request is re-encoded so `safeNext` in `web/lib/next.ts` keeps it whole). It needs a sign-in
+  from the last ten minutes, like adding a key. It names the app as the app named itself, shows the
+  host it will return to, lists what the app may and may never do, and answers through
+  `/api/oauth/consent` (same-origin JSON), which checks the request again.
+- **Scopes.** `read` (the person's account, ventures, drafts, records waiting for them, any public
+  venture), `prepare` (create and edit drafts, invite co-founders, prepare records), `owner` (the
+  owner tools; granted only to Cohold's owner, `OWNER_EMAILS` or `OWNER_DIDS`, who ticks a box for
+  them, and listed only while they still are). An app that asks for nothing gets `read prepare`.
+  Each request builds a server with only the tools its scopes allow.
+- **A grant is the person's.** It ends when the person disconnects it on `/key`, when they are
+  signed out everywhere (`endAllSessions`, which the owner's sign-out uses too), when they are
+  suspended (`people.suspended_at`, checked on every call), and, for a grant allowed from an
+  orangecheck session, when orangecheck signs that session out. Connecting the same app again
+  replaces the old grant.
+- **Tools.** Read: `search_ventures`, `get_venture`, `list_records`, `get_record`, `get_vote`,
+  `venture_clock`, `verify_venture` (the CLI's checks, run on Cohold's server), `whoami`,
+  `my_ventures`, `my_drafts`, `get_draft`, `my_pending_signatures`. Prepare: `create_draft`,
+  `edit_draft`, `invite_cofounder`, `prepare_charter_signing` (`freezeDraft`), and
+  `prepare_proposal`, `prepare_ballot`, `prepare_result`, `prepare_issue`, `prepare_update`,
+  `prepare_key_change`, `prepare_resignation`, which build the same bodies the pages build and store
+  them with `createRecord`. Each answers the record's `/r/<id>` link and who must sign. Owner:
+  `owner_overview`, `owner_find_person`, `owner_sign_out_person` (`web/server/owner-console.ts`,
+  shared with `/api/owner`).
+- **Limits and audit.** 600 calls per grant an hour; 20 invitations per person an hour through MCP;
+  registrations 200 an hour per network and 2,000 in all; apps nobody connected are swept after a
+  day by the hourly cron, with expired codes and tokens. Every consent, denial, grant, refresh,
+  revocation, reuse, and every tool call that changes something (and every owner tool) is in
+  `audit_log`.
+
+## 13. Deploy and operations
 
 - **Deploy:** `tools/site/deploy.sh`. It archives the committed tree at HEAD (never the working
   tree), deploys it to the Vercel project `cohold` (root directory `web`, Node 24) with the commit as
@@ -370,7 +434,7 @@ can be derived only on the host it was made on (`docs/THREAT_MODEL.md` T14).
 - **Checks:** `pnpm test`, `pnpm typecheck`, `pnpm lint` (Biome plus `tools/check-text.ts`), and
   `node web/scripts/smoke.ts <origin> <name>` for the whole Phase 1 flow over HTTP.
 
-## 13. What Phase 2 adds
+## 14. What Phase 2 adds
 
 None of this is built. Order matters: several fixes in `docs/THREAT_MODEL.md` (T3, T5, T8, T9, T16,
 T17) should land before any record touches money.

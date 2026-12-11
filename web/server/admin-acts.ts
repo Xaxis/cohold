@@ -6,7 +6,7 @@
 import "server-only";
 import { audit } from "./audit";
 import { backfill, provision } from "./auth/connect";
-import { sweep } from "./auth/sessions";
+import { endAllSessions, sweep } from "./auth/sessions";
 import { pg } from "./db";
 import { submitMissing, upgradeAnchors } from "./register/anchors";
 import { checkpointAll } from "./register/witness";
@@ -79,11 +79,12 @@ export async function runAct(owner: string, act: Act): Promise<Done> {
     audit({ actor: owner, action: `owner.${act.op}`, detail });
   switch (act.op) {
     case "sign_out": {
-      const r = await db`delete from cohold.sessions where person_id = ${act.person}`;
-      await log({ person: act.person, sessions: r.count });
+      // Every browser session and every app they connected.
+      const n = await endAllSessions(act.person);
+      await log({ person: act.person, sessions: n });
       return {
         ok: true,
-        said: `Signed out of ${String(r.count)} session${r.count === 1 ? "" : "s"}.`,
+        said: `Signed out of ${String(n)} session${n === 1 ? "" : "s"}; their connected apps are cut off.`,
       };
     }
     case "end_session": {
@@ -99,12 +100,12 @@ export async function runAct(owner: string, act: Act): Promise<Done> {
       if (act.person === owner) return { ok: false, said: "You can't suspend yourself." };
       const r = await db`update cohold.people set suspended_at = now(), updated_at = now()
         where id = ${act.person} and suspended_at is null`;
-      const s = await db`delete from cohold.sessions where person_id = ${act.person}`;
-      await log({ person: act.person, sessions: s.count });
+      const n = await endAllSessions(act.person);
+      await log({ person: act.person, sessions: n });
       return {
         ok: r.count === 1,
         said: r.count
-          ? `Suspended, and signed out of ${String(s.count)} session${s.count === 1 ? "" : "s"}.`
+          ? `Suspended, signed out of ${String(n)} session${n === 1 ? "" : "s"}, apps cut off.`
           : "Already suspended.",
       };
     }

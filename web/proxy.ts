@@ -9,6 +9,8 @@
  * - Pages are served only on the host in PUBLIC_ORIGIN; any other host (the vercel.app alias, a
  *   deployment URL) redirects there. A passkey belongs to the host it was made on and a device key
  *   to that host's storage, so a key made anywhere else could never sign on Cohold.
+ * - The MCP and OAuth endpoints for connected apps take no cookie and answer any origin: a bearer
+ *   token, a one-use code or nothing at all (discovery). They pass straight through.
  */
 import { type NextRequest, NextResponse } from "next/server";
 import { COOKIE, findSession } from "./server/auth/sessions";
@@ -29,6 +31,10 @@ const OPEN_API: RegExp[] = [
   /^\/api\/ventures\/[a-z0-9-]+\/backings$/,
   /^\/api\/backings\/[0-9A-Za-z]{22}$/,
 ];
+
+/** Endpoints for connected apps: /mcp, OAuth's token, registration and revocation, discovery. */
+const MACHINE =
+  /^\/(mcp|oauth\/(token|register|revoke)|\.well-known\/oauth-(protected-resource(\/mcp)?|authorization-server))$/;
 
 // Live sessions seen recently, so most requests skip the database. Short enough that an ended
 // session dies within half a minute; pages and actions check again on their own.
@@ -107,6 +113,7 @@ export async function proxy(req: NextRequest) {
     process.env.PUBLIC_ORIGIN,
   );
   if (home) return NextResponse.redirect(home, 308);
+  if (MACHINE.test(pathname)) return NextResponse.next();
 
   if (req.method === "POST" && req.headers.has("next-action") && !sameOrigin(req)) {
     return NextResponse.json(

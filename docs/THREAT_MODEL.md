@@ -83,6 +83,7 @@ Phase 2 adds investors' sats. Cohold never holds them (section 7).
 | A malicious or compromised web build | Anything the app's JavaScript can do while a person approves a passkey prompt (T13). | Use a passkey from another site. | Nothing. This is the threat. |
 | Explorers (mempool.space, blockstream.info) | Answer the chain tip and the header at a height, or refuse to. | Change Bitcoin. Forge a header without mining it. | Tips, though the server takes the lower of two. For headers, only which block sits at a height, and by default both must agree; the CLI trusts its one source for that (T16). |
 | OpenTimestamps calendars | Commit digests to Bitcoin, or fail to. | Backdate a commitment. | Committing on time (T17). |
+| Connected apps (MCP clients such as Claude or ChatGPT, and their providers) | With a person's grant: read what that person can read, edit their drafts, invite co-founders, store unsigned records for them to sign; with the owner's grant, the owner tools (T22). | Sign anything. Act after the grant ends. See passkeys or keys. | What the person allowed, and keeping their tokens. |
 | Outside attackers | Sign up, spam, phish, guess sign-in codes, try XSS and CSRF. | Sign as someone else without their key. | Nothing. |
 | Infrastructure (Vercel, Supabase, the mail provider, the orangecheck sign-in service) | The same as the operator, for the part each runs. | Same as the operator. | Same as the operator. |
 
@@ -112,6 +113,11 @@ Not every "verified" on screen means the same thing:
 | Signatures checked | No: the server lists who signed | Yes | Yes |
 | Anchors checked | No: the server supplies heights | Yes: headers both explorers agree on, with proof of work | Yes: one `--headers` source (mempool.space by default), with proof of work |
 | Tip from | Cohold's server | mempool.space | The header source, or `--at` |
+
+Connected apps add a boundary on the account side: an app's provider (or a program on the
+person's computer) holds a bearer token for the account, and a language model chooses which tools
+to call, reading text that other people wrote. The token reaches only `/mcp`, never a signing key:
+anything that needs a signature goes back to the person's browser as a `/r/<id>` link (T22).
 
 The venture page's "matches Cohold's" (`web/app/v/[slug]/VentureLive.tsx`) proves that the
 browser's fold agrees with the server's fold on the server's data. It does not check the data. Only
@@ -767,12 +773,13 @@ audit log and the operations console's own view of acts are how that would show.
 only by Cohold's settings and the console, over its time, a fresh nonce, method, path and body. A
 request over a minute old, with a nonce already used (`cohold.used_nonces`, shared by every server)
 or with a bad signature gets a bare 401, compared in constant time. It can count people, find one
-by id, email or name, and end someone's sessions; it cannot read records, keys or drafts, or change
-anything else besides suspending or restoring an account and opening or closing sign-ups. A
-leaked admin key lets its holder read who has an account, sign people out, suspend them and close
-sign-ups, until the key is replaced in both places. Events pushed to the console carry hashed person ids,
-never emails. The visit tracker's three paths are rewritten to the console in `proxy.ts`, which
-drops the visitor's Cookie header, so a Cohold session never reaches it.
+by id, email or name, and end someone's sessions and connected apps; it cannot read records, keys
+or drafts, or change anything else besides suspending or restoring an account and opening or
+closing sign-ups. A leaked admin key lets its holder read who has an account, sign people out,
+suspend them and close sign-ups, until the key is replaced in both places. Events pushed to the
+console carry hashed person ids, never emails. The visit tracker's three paths are rewritten to
+the console in `proxy.ts`, which drops the visitor's Cookie header, so a Cohold session never
+reaches it.
 
 **Key sign-in** (`keys.ts`). A one-time statement naming the host and a nonce, valid ten minutes and
 deleted when used. Adding a key needs that key's signature over a statement naming the person.
@@ -898,6 +905,72 @@ entity and hash its documents. Free-text clauses are kept apart from machine rul
 **What remains.** Cohold does not yet say whether its register is the company's legal stock ledger,
 and it should say so where people sign. Which record governs when they disagree is for counsel
 (`docs/LEGAL_OPEN_QUESTIONS.md`, Q1 and Q13).
+
+### Connected apps
+
+#### T22. Connected apps (MCP and OAuth)
+
+**What it is.** A person connects an app (Claude, ChatGPT, any MCP client) at `/mcp`. The app holds
+an OAuth access token that acts as the person there. Four ways it goes wrong: the token is stolen;
+the person is tricked into granting a hostile app (consent phishing); an honest app's model is
+steered by text it reads (prompt injection); the grant outlives what the person meant.
+
+**Defense** (`web/server/mcp/`, `docs/ARCHITECTURE.md` section 12).
+
+- **Nothing can sign.** No tool touches a key, and the server has none. The prepare tools store an
+  unsigned record exactly as the site's pages do (`createRecord`, `freezeDraft`), with the same
+  checks and limits (60 new records an hour per person), and answer `/r/<id>`, where the person
+  reads the record and signs it in their browser. A record nobody signs never counts. The worst an
+  app can do is read the account, change the person's drafts (editing one being signed withdraws
+  its formation record, so founders sign again), invite people by email (20 an hour through MCP),
+  and queue unsigned records.
+- **Tokens.** 32 random bytes, stored only as SHA-256. Access tokens last an hour. Refresh tokens
+  rotate on each use and lapse after 30 days unused. A refresh token or a code used twice means
+  someone else holds a copy: the grant ends with every token it issued (`token` in `oauth.ts`,
+  `oauth.refresh_reused` and `oauth.code_reused` in the audit log). PKCE S256 is required and plain
+  refused, so an intercepted code is useless without the verifier. Codes last five minutes, work
+  once, and are bound to the app, the redirect URI and the challenge. Redirect URIs are registered,
+  https or loopback http, and must match exactly (a loopback one on any port). Answers carry `iss`
+  against mix-up attacks.
+- **Ending a grant.** The person disconnects it on `/key`, or the app revokes it. Signing someone
+  out everywhere (`endAllSessions`, also behind the owner's sign-out) ends all their grants.
+  Suspension (`people.suspended_at`) is checked on every call and ends the grant. A grant allowed
+  from an orangecheck session ends when orangecheck signs that session out. Connecting the same app
+  again replaces the old grant.
+- **Consent.** The page names the app as it named itself, says so, and shows the host the person
+  returns to, the one part an app can't make up; it lists what the app may and may never do. It
+  needs a sign-in from the last ten minutes (`isFresh`), so a link that lands in a browser with an
+  old session asks for a sign-in first, and a copied session cookie can't connect an app. The
+  answer is a same-origin JSON POST (`readBody`), so another site can't submit it, and
+  `frame-ancestors 'none'` keeps the page out of frames. Owner tools take an explicit tick, only
+  for the owner.
+- **Scope.** `read`, `prepare` and `owner`; each request lists only the tools its scopes allow, and
+  owner tools only while the person is still in `OWNER_EMAILS` or `OWNER_DIDS`.
+- **Cross-origin.** `/mcp` and the OAuth endpoints answer any origin but take no cookie: a page on
+  another site gains nothing a script couldn't do. A session cookie never authenticates `/mcp`.
+- **Load.** 600 calls per grant an hour; registrations limited per network and in all; apps nobody
+  connected are swept after a day.
+
+**What remains.**
+
+- Apps are unverified: any name, no review. The redirect host is the only real signal, and people
+  skim. A lookalike domain still gets a grant if the person allows it. It can read the account,
+  including co-founders' emails in shared drafts, and send invitations; it cannot sign.
+- Prompt injection: tool answers carry text others wrote (venture names, proposal text, updates,
+  draft names). A model can be steered into preparing records or sending invitations. Every
+  prepared record still needs the person to read and sign it on `/r/<id>`, which is the real check;
+  invitations are bounded by the hourly limit, and each names the inviter.
+- The app's provider sees everything the tools return. That is the person's choice, said on the
+  consent page and on `/privacy`.
+- A token is a bearer credential held by the app's provider. A breach there works until the access
+  token expires, or until the next refresh: whichever of the thief and the app refreshes second
+  trips reuse detection and ends the grant for both.
+- A grant outlives the browser sessions it was allowed from (up to 30 days unused): only an explicit
+  sign-out everywhere, a disconnect or a suspension ends it.
+- `verify_venture` runs on Cohold's server, so it is no more independent than the venture page
+  (section 4). The tool says so and names the CLI.
+- `owner_sign_out_person` acts at once. It is marked destructive for the app to confirm, and it is
+  in the audit log, but Cohold asks nothing more.
 
 ## 6. Patron backing
 

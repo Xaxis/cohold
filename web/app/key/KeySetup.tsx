@@ -100,7 +100,7 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
 
   return (
     <div className="stack key-steps">
-      <section className="card stack" data-done={saved && !!name.trim() ? "" : undefined}>
+      <section className="card stack" data-done={saved && name.trim() ? "" : undefined}>
         <h2>Your name</h2>
         <p className="muted small" style={{ margin: 0 }}>
           The name founders and owners see next to your signature. It goes into records you sign, so

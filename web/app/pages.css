@@ -604,6 +604,43 @@
   border-top: 1px solid var(--rule);
 }
 
+/* /key: apps connected over MCP. The details wrap under the name, and Disconnect under both, on a
+   narrow screen. */
+.apps-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.apps-row:first-child {
+  border-top: 0;
+}
+.apps-row .who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.apps-row .who > span {
+  min-width: 0;
+}
+
+/* /oauth/authorize: a checkbox beside its words, not above them. */
+.tick {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+}
+.tick input {
+  flex: none;
+  margin-top: 4px;
+}
+
 /* ───────────────────────────── /privacy: what leaves your hands */
 .pv {
   display: grid;

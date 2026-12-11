@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Seal } from "@/components/Seal";
+import { safeNext } from "@/lib/next";
 import { getViewer } from "@/server/auth/viewer";
 import { connectEnabled, ocEnabled } from "@/server/env";
 import { SignIn } from "./SignIn";
 
 export const metadata: Metadata = { title: "Sign in" };
-
-/** Only same-site paths are followed after signing in. */
-function safeNext(n: string | string[] | undefined): string {
-  const v = Array.isArray(n) ? n[0] : n;
-  return v && /^\/(?!\/)[\w\-./?=&%]*$/.test(v) ? v : "/home";
-}
 
 export default async function SignInPage({
   searchParams,

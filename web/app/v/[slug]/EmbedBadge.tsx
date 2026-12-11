@@ -10,6 +10,7 @@ export function EmbedBadge({ slug, name, origin }: { slug: string; name: string;
     <details className="embed">
       <summary>Show this register on your own site</summary>
       <div className="embed-body">
+        {/* biome-ignore lint/performance/noImgElement: the badge is the very SVG others embed; showing it as they will is the point */}
         <img src={`/v/${slug}/badge.svg`} alt="" width={320} height={84} />
         <p className="small muted" style={{ margin: 0 }}>
           The badge shows the venture's seal and what its register says now. It links here, where

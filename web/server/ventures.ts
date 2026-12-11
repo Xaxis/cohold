@@ -30,6 +30,14 @@ export async function listedVentures(limit = 50): Promise<VentureRow[]> {
   >`select * from cohold.ventures where listed order by formed_at desc limit ${limit}`;
 }
 
+/** Listed ventures whose name, slug or tagline contains `q`, newest first. */
+export async function searchVentures(q: string, limit = 20): Promise<VentureRow[]> {
+  const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  return pg()<VentureRow[]>`select * from cohold.ventures
+    where listed and (name ilike ${like} or slug ilike ${like} or tagline ilike ${like})
+    order by formed_at desc limit ${limit}`;
+}
+
 /** Ventures whose published records name one of these addresses. */
 export async function venturesOf(addresses: string[]): Promise<VentureRow[]> {
   if (addresses.length === 0) return [];

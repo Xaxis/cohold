@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { isFresh } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { pg } from "@/server/db";
-import { connectEnabled, ocEnabled } from "@/server/env";
+import { connectEnabled, env, ocEnabled } from "@/server/env";
+import { connectedApps } from "@/server/mcp/store";
+import { ConnectedApps } from "./ConnectedApps";
 import { KeySetup } from "./KeySetup";
 import { OcIdentity } from "./OcIdentity";
 
@@ -17,6 +19,21 @@ export default async function KeyPage({
   const sp = await searchParams;
   const keys = await pg()<{ address: string; kind: string; label: string }[]>`
     select address, kind, label from cohold.keys where person_id = ${v.personId} order by created_at`;
+  const day = (d: Date) =>
+    d.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+  const apps = (await connectedApps(v.personId)).map((a) => ({
+    grantId: a.grantId,
+    name: a.name,
+    host: a.host,
+    scope: a.scope,
+    connected: day(a.createdAt),
+    used: a.usedAt ? day(a.usedAt) : null,
+  }));
   const next = sp.next && /^\/(?!\/)/.test(sp.next) ? sp.next : null;
   return (
     <div className="narrow stack">
@@ -43,6 +60,7 @@ export default async function KeyPage({
         fresh={isFresh(v.session)}
         otherWayIn={!!v.email || keys.length > 0}
       />
+      <ConnectedApps apps={apps} mcpUrl={`${env().PUBLIC_ORIGIN}/mcp`} />
     </div>
   );
 }

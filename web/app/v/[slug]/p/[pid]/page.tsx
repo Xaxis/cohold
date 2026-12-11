@@ -6,7 +6,7 @@ import { RecordSummary } from "@/components/RecordSummary";
 import { RuleGlyph, TallyGlyph } from "@/components/RuleGlyph";
 import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
-import { passingWords, resolutionFor } from "@/lib/resolve";
+import { carryOutFor, passingWords, resultNow } from "@/lib/resolve";
 import { ruleCounts } from "@/lib/votes";
 import { getViewer } from "@/server/auth/viewer";
 import { ballotProblem, trialBallot, ventureView } from "@/server/register/store";
@@ -42,29 +42,10 @@ export default async function ProposalPage({
     return [{ address: a, name: nameOf(a), weight: `${fmt(weight)} votes` }];
   });
   // The count after the close comes from what Bitcoin has confirmed; before it, consent may carry it.
-  const confirmedP = view.confirmed.proposals.find((x) => x.id === pid);
-  const res =
-    view.tip > p.closes
-      ? confirmedP
-        ? resolutionFor(view.confirmed, confirmedP, view.tip)
-        : null
-      : resolutionFor(s, p, view.tip);
-  // The record must extend the register as it stands, anchored or not.
-  if (res?.ok) res.body.prev = s.head;
+  const res = resultNow(s, view.confirmed, p.id, view.tip);
   const open = p.status === "open";
   // A passed vote to issue shares is carried out by the registrar, with the new holder accepting.
-  const carryOut =
-    p.enacted && p.resolution && p.body.action?.type === "issue" && !p.issued
-      ? {
-          cohold: 1 as const,
-          type: "issue" as const,
-          venture: v.id,
-          prev: s.head,
-          height: view.tip,
-          authority: p.resolution,
-          issuances: p.body.action.issuances,
-        }
-      : null;
+  const carryOut = carryOutFor(s, p, view.tip);
   const quorum = p.rule.by === "founders" ? 0 : p.rule.quorum_bp;
   const verdict =
     p.status === "resolved"

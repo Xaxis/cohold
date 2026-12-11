@@ -8,6 +8,8 @@ from it.
 ## Sub-features
 
 - smoke: `web/scripts/smoke.ts` drives the whole signed flow over HTTP with real keys.
+- mcp-smoke: `web/scripts/mcp-smoke.ts` drives connected apps end to end: OAuth, the MCP tools,
+  signing what they prepare, refresh, revocation (recipe in [mcp](mcp.md)).
 - deploy: `tools/site/deploy.sh` archives HEAD, deploys to the Vercel project `cohold`,
   sets its environment, and proves the deploy live on `cohold.space`: the build marker, headers,
   assets, 404, sign-in, health, page shots, then `www` and the `vercel.app` alias redirecting
@@ -27,7 +29,7 @@ from it.
   `auth/after-sign-in.ts`) and `error` (from `web/instrumentation.ts`), only when
   `VERCEL_ENV=production`, with person ids hashed. `OPS_ADMIN_KEY` signs the console's requests
   to `GET|POST /api/owner`: snapshot (people total, new today, active in 7 days), people search,
-  and `sign_out`.
+  and `sign_out` (every session and every connected app, `endAllSessions`).
 - shots: `tools/site/shots.ts --url <origin> --out <dir>` captures every sitemap page at
   1440 and 390 px, light and dark, and fails on axe serious or critical findings, sideways
   scroll, a missing gutter, or a CSP refusal.

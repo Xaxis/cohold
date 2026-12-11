@@ -128,8 +128,14 @@ export async function endSession(id: string, personId: string): Promise<void> {
   await pg()`delete from cohold.sessions where id = ${id} and person_id = ${personId}`;
 }
 
+/**
+ * Signs a person out everywhere: every browser session, and every app they connected (MCP), whose
+ * tokens would otherwise outlive the sessions they were allowed from.
+ */
 export async function endAllSessions(personId: string): Promise<number> {
   const rows = await pg()`delete from cohold.sessions where person_id = ${personId}`;
+  await pg()`update cohold.oauth_grants set revoked_at = now(), revoked_why = 'signed_out'
+    where person_id = ${personId} and revoked_at is null`;
   return rows.count;
 }
 
