@@ -95,3 +95,7 @@ URL, and exits non-zero naming the first failed check.
   in `cohold.used_nonces` until it could no longer be fresh, and the hourly sweep drops it.
 - Local runs and the flow never push events (`VERCEL_ENV` is unset), but the local tracker tag
   still loads; the console never counts localhost.
+- A live check on cohold.space must not count as a real sign-up: give its browser the cookie
+  `cohold_quiet=1` (domain cohold.space), or sign in with an address at example.com, example.org,
+  example.net or resend.dev (`web/server/auth/quiet.ts`). Connect identities are still made, so
+  delete them with the account.

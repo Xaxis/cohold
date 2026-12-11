@@ -243,6 +243,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
               type="button"
               className="btn"
               disabled={!!busy}
+              style={{ width: "100%" }}
               onClick={() => void withPasskey()}
             >
               {busy === "passkey"
@@ -282,6 +283,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
             <div className="oc-way">
               <SignInWithOrangecheck
                 className="btn"
+                style={{ width: "100%" }}
                 disabled={!!busy}
                 onSignedIn={({ token }) => withOc(token)}
                 onOutcome={(o) => {

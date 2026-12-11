@@ -13,6 +13,7 @@ import { json, readBody, refuse } from "./flow";
 import { take } from "./limits";
 import { keyAddedMail, sendMail } from "./mail";
 import { browserName, clientIp, ipPrefix } from "./people";
+import { quietSignIn } from "./quiet";
 import { cookieFor, createSession, isFresh, newPerson } from "./sessions";
 import { apiViewer } from "./viewer";
 
@@ -172,7 +173,7 @@ export async function keySignIn(req: Request): Promise<Response> {
     action: created ? "auth.joined_key" : "auth.signed_in_key",
     detail: { ip, address },
   });
-  afterSignIn(k.person_id, { joined: created, via: "key" });
+  afterSignIn(k.person_id, { joined: created, via: "key", quiet: quietSignIn(req) });
   return json(200, { ok: true, new_person: created }, [["set-cookie", cookieFor(token, session)]]);
 }
 

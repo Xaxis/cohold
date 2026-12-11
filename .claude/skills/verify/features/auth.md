@@ -75,7 +75,8 @@ cleanup, `forget-venture.ts`, does both for its people and prints `deleted N ora
 identities`).
 
 Runtime, orangecheck sign-in: only on https://cohold.space (the token's audience). Click "Sign
-in with orangecheck", choose Bitcoin wallet in the popup, sign its message with a throwaway key
+in with orangecheck" (with the cookie `cohold_quiet=1` set, so the owner's console doesn't count
+it), choose Bitcoin wallet in the popup, sign its message with a throwaway key
 (`@orangecheck/bip322` `signMessage`), and the page lands signed in. Send every throwaway wallet
 address to the orangecheck lead session for purge.
 

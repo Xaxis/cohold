@@ -9,13 +9,14 @@ import { provision } from "./connect";
 
 export function afterSignIn(
   personId: string,
-  how: { joined: boolean; via: "email" | "key" | "oc" },
+  how: { joined: boolean; via: "email" | "key" | "oc"; quiet: boolean },
 ) {
   after(async () => {
     if (how.via !== "oc")
       await provision(personId).catch((e: unknown) =>
         console.error("connect provision failed:", e instanceof Error ? e.message : e),
       );
+    if (how.quiet) return;
     await pushEvents([
       { type: how.joined ? "user.signup" : "user.signin", user: personId, props: { via: how.via } },
     ]);

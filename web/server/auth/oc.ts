@@ -15,6 +15,7 @@ import { afterSignIn } from "./after-sign-in";
 import { json, readBody, refuse } from "./flow";
 import { decideOc } from "./oc-decide";
 import { browserName, clientIp, ipPrefix } from "./people";
+import { quietSignIn } from "./quiet";
 import { cookieFor, createSession, isFresh, newPerson } from "./sessions";
 import { apiViewer, optionalViewer } from "./viewer";
 
@@ -81,7 +82,11 @@ export async function ocSignIn(req: Request): Promise<Response> {
     link: "auth.linked_oc",
   }[decision.kind];
   await audit({ actor: s.did_oc, action, detail: { ip, person: personId } });
-  afterSignIn(personId, { joined: decision.kind === "join", via: "oc" });
+  afterSignIn(personId, {
+    joined: decision.kind === "join",
+    via: "oc",
+    quiet: quietSignIn(req, viewer?.email),
+  });
   return json(
     200,
     { ok: true, new_person: decision.kind === "join", linked: decision.kind === "link" },
