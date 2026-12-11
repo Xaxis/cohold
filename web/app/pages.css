@@ -825,3 +825,212 @@
   fill: color-mix(in srgb, var(--engrave) 26%, transparent);
   stroke-width: 2.5;
 }
+
+/* ───────────────────────────── /home: the member's desk */
+.mdesk {
+  display: grid;
+  gap: 40px;
+  padding-bottom: 32px;
+}
+.md-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 24px;
+}
+.md-who h1 {
+  margin: 2px 0 6px;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+}
+.md-who .kicker,
+.md-who p {
+  margin: 0;
+}
+.md-acts {
+  justify-content: flex-end;
+}
+.md-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.md-sec-head h2 {
+  margin: 0;
+}
+.md-path ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.md-path li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+.md-path li.done {
+  background: color-mix(in srgb, var(--engrave) 7%, var(--card));
+}
+.md-step {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--brass);
+}
+.md-path li.done .md-step {
+  border-color: var(--engrave);
+  background: var(--engrave);
+  color: var(--card);
+}
+.md-step-body {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.md-done {
+  rotate: -4deg;
+  font-size: 0.66rem;
+}
+.md-slips ul,
+.md-drafts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--seal) 45%, var(--rule));
+  border-left: 4px solid var(--seal);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.slip > span:nth-child(2) {
+  display: grid;
+}
+.slip:hover {
+  box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--seal) 80%, transparent);
+}
+.slip-go {
+  font-weight: 600;
+  color: var(--seal-ink);
+  white-space: nowrap;
+}
+.md-ghost {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding: 28px;
+  border: 1px dashed var(--rule-2);
+  border-radius: 18px;
+}
+.md-ghost h3 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+.md-ghost p {
+  margin: 0 0 16px;
+  max-width: 34rem;
+}
+.md-ghost-cert {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 22px;
+  border: 1.5px dashed var(--rule-2);
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 10px,
+    color-mix(in srgb, var(--rule) 30%, transparent) 10px 11px
+  );
+  color: var(--ink-3);
+}
+.md-ghost-cert .v-card-top {
+  width: 100%;
+}
+.md-ghost-line {
+  width: 70%;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--rule);
+}
+.md-ghost-line.short {
+  width: 45%;
+}
+.md-draft {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.md-draft:hover {
+  border-color: var(--engrave);
+}
+.md-draft-name {
+  display: grid;
+}
+.md-meter {
+  display: flex;
+  gap: 4px;
+}
+.md-meter i {
+  width: 28px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--paper-2);
+}
+.md-meter i.on {
+  background: var(--engrave);
+}
+@media (max-width: 860px) {
+  .md-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .md-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .md-path ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .md-ghost {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  .slip {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .slip-go {
+    grid-column: 2;
+  }
+}
