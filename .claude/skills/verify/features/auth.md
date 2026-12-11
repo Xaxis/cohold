@@ -24,7 +24,8 @@ OrangeCheck; then attach more keys to the account.
   (`after-sign-in.ts`) and by the cron (`backfill(10)`, backoff up to a day). `POST
   /api/auth/oc/claim` (fresh session) answers `{url}` for ochk.app. /key shows all of it
   (`app/key/OcIdentity.tsx`).
-- Cohold's ochk.app project (`pk_test_WG2o6KbZ95CftADM`, origin https://cohold.space) belongs to an
+- Cohold's ochk.app project (`pk_test_WG2o6KbZ95CftADM`, origin https://cohold.space, Live since
+  2026-12-11, paying nobody; the key kept its prefix) belongs to an
   account Cohold holds: a wallet key in the root `.env` only (`COHOLD_OC_WALLET_KEY`, never in
   Vercel). `node web/scripts/oc-integrator.ts <step>` drives ochk.app as that account (signin, look,
   switch, click, secret, connect); its session and screenshots stay in `.local/` (gitignored).

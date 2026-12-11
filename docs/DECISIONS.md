@@ -210,9 +210,10 @@ asks of the owner's sites.
   did, so they link it on /key to sign in with it here.
 - **Sign out everywhere reaches Cohold.** Sessions started by orangecheck end within about two
   minutes of the person ending them at orangecheck.
-- **Test mode is enough.** The project stays in test mode: sign-in and Connect don't read the mode;
-  going live is for paying users, which needs settlement orangecheck has not opened yet. Native
-  (in-app) sign-in does read it, so it stays off.
+- **Live, paying nobody.** Since 2026-12-11 the project is live: orangecheck let a project that
+  pays nobody go live once its domain is verified. Going live changed only the mode; the key keeps
+  its `pk_test_` prefix, and the signing secret and Connect key are untouched. Popup sign-in and
+  Connect never read the mode. Native (in-app) sign-in stays off.
 
 Why: the owner asked for orangecheck to wrap Cohold's own login, so each account has a portable
 identity beside its Bitcoin keys, with no step for the person. Sending only a random id keeps that
