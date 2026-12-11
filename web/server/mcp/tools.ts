@@ -70,6 +70,7 @@ import {
   waitingOn,
 } from "../ventures";
 import { isOwner } from "./owner";
+import { visibleCollecting } from "./rules";
 import type { Connection } from "./store";
 import {
   charterWords,
@@ -346,11 +347,11 @@ export function coholdServer(c: Ctx): McpServer {
         const { v, view } = await loadVenture(venture);
         const s = view.now;
         const want = (t: string) => !type || t === type;
-        // Records still collecting signatures aren't public: only those this person made or that
-        // wait on one of their keys, as on the site (a link by id, or their own waiting list).
-        const mine = new Set(p.addresses);
-        const collecting = (await collectingRecords(v.id)).filter(
-          (r) => want(r.type) && (r.created_by === p.personId || r.needs.some((a) => mine.has(a))),
+        // Records still collecting signatures aren't public: only this person's own, as on the site.
+        const collecting = visibleCollecting(
+          (await collectingRecords(v.id)).filter((r) => want(r.type)),
+          p.personId,
+          p.addresses,
         );
         const published = view.records.filter((r) => want(r.type)).reverse();
         return ok({

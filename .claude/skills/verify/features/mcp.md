@@ -91,6 +91,9 @@ Proves it when the metadata names `<origin>/mcp` and the POST answers 401 with
   page shows "Sign in again".
 - A suspended person (`people.suspended_at`, from the owner's desk) is no one to `loadPerson`, so
   their connections stop at once; suspending also revokes them.
+- `web/test/mcp-rules.test.ts` pins three of the review's rules: no redirect URI on Cohold's own
+  host (loopback still fine), collecting records only to their maker or a key they wait on
+  (`web/server/mcp/rules.ts`), and read-only scope while orangecheck can't be checked.
 - Since the security review of 2026-12-11: batches are refused at `/mcp`, `verify_venture` is
   limited, errors before consent never redirect, `list_records` lists collecting records only to
   their maker or a key they wait on, and owner sign-out is a link to the desk.

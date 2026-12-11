@@ -28,6 +28,7 @@ import {
   type Scope,
   type Tokens,
 } from "./oauth";
+import { scopeWhile } from "./rules";
 
 const scopes = (s: string[]): Scope[] => s.filter((x): x is Scope => SCOPES.includes(x as Scope));
 const ocOf = (r: {
@@ -267,8 +268,7 @@ export async function connectionFor(token: string): Promise<Connection | undefin
     personId: r.person_id,
     // While orangecheck's list of ended sessions can't be read, reads go on and nothing is
     // prepared or changed, as on the site.
-    scope:
-      ocStatus === "unverified" ? scopes(r.scope).filter((x) => x === "read") : scopes(r.scope),
+    scope: scopeWhile(scopes(r.scope), ocStatus),
   };
 }
 
