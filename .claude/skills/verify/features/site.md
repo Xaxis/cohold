@@ -3,7 +3,7 @@
 The landing and explainer pages, the plumbing a host needs, and the job that keeps
 OpenTimestamps proofs moving.
 
-<!-- covers: page:/, page:/how, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
+<!-- covers: page:/, page:/how, page:/privacy, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
 
 ## Sub-features
 
@@ -37,6 +37,12 @@ OpenTimestamps proofs moving.
     engraved wordmark.
 - how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
   who must sign what to how time is counted.
+- privacy: `/privacy` ("What leaves your hands"): `PrivacyMap.tsx` draws your device, Cohold
+  and the services it or your browser talks to as three rings; choosing a part lights its path and
+  says what it gets and why. Then what is public (the register) against what is kept private, and
+  the person's choices (join without email, the orangecheck identity, `?ov_ignore=1`). Keep it in
+  step with what the code sends: Connect (`connect.ts`), mail, the console's tracker (`ops.ts`),
+  OpenTimestamps and the verifier's block explorers.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per

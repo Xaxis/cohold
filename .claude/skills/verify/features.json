@@ -423,6 +423,14 @@
       ]
     },
     {
+      "id": "page:/privacy",
+      "kind": "page",
+      "entry": "web/app/privacy/page.tsx",
+      "reach": "http://localhost:$PORT/privacy",
+      "area": "privacy",
+      "tests": []
+    },
+    {
       "id": "page:/r/[id]",
       "kind": "page",
       "entry": "web/app/r/[id]/page.tsx",

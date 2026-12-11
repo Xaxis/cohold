@@ -603,3 +603,225 @@
   padding-top: 14px;
   border-top: 1px solid var(--rule);
 }
+
+/* ───────────────────────────── /privacy: what leaves your hands */
+.pv {
+  display: grid;
+  gap: 56px;
+  padding-bottom: 40px;
+}
+.pv-head {
+  max-width: 44rem;
+}
+.pv-head h1 {
+  font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+  margin: 6px 0 14px;
+}
+.pv-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px;
+  align-items: center;
+}
+.pv-rings {
+  width: 100%;
+  max-width: 520px;
+  justify-self: center;
+  overflow: visible;
+}
+.pv-ring {
+  fill: none;
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+.pv-r0 {
+  fill: color-mix(in srgb, var(--engrave) 10%, transparent);
+  stroke: var(--engrave);
+  stroke-width: 1.5;
+}
+.pv-r1 {
+  fill: color-mix(in srgb, var(--brass) 5%, transparent);
+  stroke-dasharray: 2 4;
+}
+.pv-r2 {
+  stroke-dasharray: 1 5;
+}
+.pv-label,
+.pv-small,
+.pv-name {
+  text-anchor: middle;
+  fill: var(--ink-2);
+}
+.pv-label {
+  font-family: var(--serif);
+  font-size: 15px;
+  fill: var(--ink);
+}
+.pv-small {
+  font-family: var(--sans);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  fill: var(--ink-3);
+}
+.pv-name {
+  font-family: var(--sans);
+  font-size: 11px;
+}
+.pv-name.lit {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.pv-path {
+  stroke: var(--seal);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.pv-node.lit .pv-path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pv-path {
+    transition:
+      stroke-dashoffset 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s;
+  }
+  .pv-dot {
+    transition: r 0.25s;
+  }
+}
+.pv-dot {
+  fill: var(--card);
+  stroke: var(--brass);
+  stroke-width: 2;
+}
+.pv-node.lit .pv-dot {
+  fill: var(--seal);
+  stroke: var(--seal);
+}
+.pv-side {
+  display: grid;
+  gap: 18px;
+}
+.pv-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.pv-list button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--seal);
+  box-shadow: 0 0 0 3px var(--seal-wash);
+}
+.pv-tier {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+}
+.pv-tier.t0 {
+  background: var(--engrave);
+  border-color: var(--engrave);
+}
+.pv-tier.t1 {
+  background: var(--brass);
+}
+.pv-detail {
+  min-height: 15rem;
+  padding: 22px 24px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+.pv-detail h3 {
+  font-size: 1.6rem;
+  margin: 4px 0 10px;
+}
+.pv-detail p {
+  margin: 0 0 8px;
+}
+.pv-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.pv-col {
+  padding: 28px 30px;
+}
+.pv-col + .pv-col {
+  border-left: 1px dashed var(--rule-2);
+}
+/* Each column is stamped in its corner, like a page of the register. */
+.pv-col {
+  position: relative;
+}
+.pv-col > .stamp {
+  position: absolute;
+  top: 26px;
+  right: 26px;
+  rotate: -5deg;
+}
+.pv-col h2 {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+  padding-right: 112px;
+}
+.pv-col ul {
+  margin: 0 0 12px;
+  padding-left: 1.1em;
+}
+.pv-col li + li {
+  margin-top: 4px;
+}
+.pv-choices {
+  max-width: 46rem;
+}
+.pv-choices ol {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding-left: 1.3em;
+}
+@media (max-width: 860px) {
+  .pv-map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .pv-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pv-col + .pv-col {
+    border-left: 0;
+    border-top: 1px dashed var(--rule-2);
+  }
+  .pv-col {
+    padding: 22px 18px;
+  }
+}
+.pv-r0.lit {
+  fill: color-mix(in srgb, var(--engrave) 26%, transparent);
+  stroke-width: 2.5;
+}

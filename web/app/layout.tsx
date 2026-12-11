@@ -152,6 +152,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <Link href="/how">How it works</Link>
                   </li>
                   <li>
+                    <Link href="/privacy">Privacy</Link>
+                  </li>
+                  <li>
                     <a href="/api/witness">The witness key</a>
                   </li>
                 </ul>
