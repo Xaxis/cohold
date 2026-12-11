@@ -11,6 +11,14 @@ OrangeCheck; then attach more keys to the account.
 - key: `POST /api/auth/challenge {}` returns `{id, statement}`; `POST /api/auth/key` with a
   BIP-322 signature of the statement signs in, or joins with `"create":true`.
 - oc: `POST /api/auth/oc`, OrangeCheck sign-in; needs `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`.
+- Cohold's ochk.app project (`pk_test_WG2o6KbZ95CftADM`, origin https://cohold.space) belongs to an
+  account Cohold holds: a wallet key in the root `.env` only (`COHOLD_OC_WALLET_KEY`, never in
+  Vercel). `node web/scripts/oc-integrator.ts <step>` drives ochk.app as that account (signin, look,
+  switch, click, secret, connect); its session and screenshots stay in `.local/` (gitignored).
+  orangecheck records the account as kept; the project moves to the owner's account only when they
+  accept a move, which replaces the signing secret.
+- Domain proof: the `oc-domain-verify` meta tag in `web/app/layout.tsx`. Removing it un-verifies
+  the project.
 - signout: `POST /api/auth/signout` clears `__Host-cohold_session`.
 - add-key: `POST /api/keys/challenge {}` then `POST /api/keys {challenge,address,signature,kind,label}`.
 - passkey keys: `/key` derives a signing key from a passkey (PRF, then HKDF, then secp256k1)

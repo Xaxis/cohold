@@ -37,7 +37,11 @@ export const metadata: Metadata = {
   title: { default: "Cohold: own what you back", template: "%s · Cohold" },
   description:
     "Raise money by selling real ownership, under one signed charter that binds founders too. Every share, vote and rule is checkable against Bitcoin by anyone.",
-  other: { "cohold-build": process.env.COHOLD_BUILD ?? "dev" },
+  other: {
+    "cohold-build": process.env.COHOLD_BUILD ?? "dev",
+    // Proves to ochk.app that Cohold's orangecheck project owns this domain (public by design).
+    "oc-domain-verify": "fab51be34fde2c0ef9cfb0c2a7124d66a4b8222fbbc61322",
+  },
 };
 
 export const viewport: Viewport = {
