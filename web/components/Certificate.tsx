@@ -38,6 +38,7 @@ export function Certificate({
   /** The page's own title when the certificate heads it. */
   nameAs?: "h1" | "p";
   tagline?: string | null;
+  /** The block it was formed at; 0 for a draft, which says so. */
   formed: number;
   owners: CertOwner[];
   turning?: boolean;
@@ -100,8 +101,14 @@ export function Certificate({
             </div>
           ))}
           <div className="cert-block">
-            <span>Formed at block</span>
-            <b className="num">{fmt(formed)}</b>
+            {formed > 0 ? (
+              <>
+                <span>Formed at block</span>
+                <b className="num">{fmt(formed)}</b>
+              </>
+            ) : (
+              <span>Not formed yet: a draft</span>
+            )}
           </div>
         </div>
       </div>

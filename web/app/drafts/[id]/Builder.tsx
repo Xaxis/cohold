@@ -2,6 +2,7 @@
 
 import { BLOCKS_PER_MONTH, BLOCKS_PER_YEAR, type Charter, lint } from "@cohold/protocol";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Certificate } from "@/components/Certificate";
 import { CharterEditor, Num, Span } from "@/components/CharterEditor";
 import { CharterText } from "@/components/CharterText";
 import { fmt } from "@/components/format";
@@ -548,6 +549,22 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
               {error}
             </p>
           ) : null}
+        </section>
+        <section className="draft-cert" aria-label="The certificate, as it will read">
+          <p className="kicker">The certificate, as it will read</p>
+          <Certificate
+            id={id}
+            name={d.name.trim() || "Your venture"}
+            tagline={d.tagline.trim() || null}
+            formed={0}
+            owners={d.founders.map((f) => ({
+              name: f.name.trim() || "A founder",
+              address: f.address ?? "no key yet",
+              shares: f.shares,
+              founder: true,
+            }))}
+            sealSize={84}
+          />
         </section>
         <section className="sheet">
           <p className="kicker">The charter, as it reads</p>

@@ -15,6 +15,9 @@ co-founders, then freezes it into a formation record for everyone to sign.
   keys to a founder row. Only while the draft is being edited (409 once signing or formed).
 - freeze: `POST /api/drafts/<id>/freeze` turns the draft into a formation record and
   answers its id; signing happens on `/r/<id>`.
+- builder: beside the form, "The certificate, as it will read" draws the venture's share
+  certificate live from the draft (name, tagline, founders, shares; "Not formed yet: a draft"),
+  above the charter's text.
 - home: `/home` is the member's desk: their seal and name; until set up, a three-step path (name,
   signing key, first venture; done steps stamped); records waiting for their signature as slips
   to `/r/<id>`; their ventures as certificates (a ghost certificate when none); charters in

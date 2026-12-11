@@ -1034,3 +1034,27 @@
     grid-column: 2;
   }
 }
+
+/* The builder's live certificate: the founders and their shares as they'll be printed. */
+.draft-cert {
+  display: grid;
+  gap: 10px;
+}
+.draft-cert .kicker {
+  margin: 0;
+}
+.draft-cert .cert {
+  font-size: 0.8em;
+}
+.draft-cert .cert-name {
+  font-size: 1.7rem;
+}
+.draft-cert {
+  min-width: 0;
+}
+.draft-cert .cert-paper {
+  padding: 46px 46px 36px;
+}
+.draft-cert .cert-under {
+  display: none;
+}
