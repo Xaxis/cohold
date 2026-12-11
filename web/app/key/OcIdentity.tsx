@@ -3,9 +3,22 @@
 import "@orangecheck/me-client/button.css";
 import { OUTCOME_COPY, SignInWithOrangecheck } from "@orangecheck/me-client/react";
 import { useState } from "react";
+import { Working } from "@/components/Working";
 import { messageOf, post } from "@/lib/api";
 
 const short = (did: string) => `${did.slice(0, 11)}…${did.slice(-4)}`;
+
+const WAIT: Record<string, string> = {
+  "oc-open": "Connecting to orangecheck",
+  link: "Linking orangecheck",
+  unlink: "Unlinking orangecheck",
+  claim: "Asking orangecheck for your claim link",
+  again: "Signing you out",
+};
+const WAIT_DETAIL: Record<string, string | undefined> = {
+  "oc-open": "Finish in the orangecheck window. No window? Allow pop-ups for cohold.space.",
+  claim: "ochk.app opens next.",
+};
 
 /**
  * The person's orangecheck: the identity they sign in with, if linked, and the one Cohold made for
@@ -71,7 +84,8 @@ export function OcIdentity({
 
   if (!oc && !connect) return null;
   return (
-    <section className="card stack oc-id" id="orangecheck" aria-labelledby="oc-h">
+    <section className="card stack oc-id wait-host" id="orangecheck" aria-labelledby="oc-h">
+      {busy ? <Working what={WAIT[busy] ?? "Working"} detail={WAIT_DETAIL[busy]} /> : null}
       <div>
         <p className="kicker" style={{ margin: 0 }}>
           Identity
@@ -102,15 +116,19 @@ export function OcIdentity({
           <p style={{ margin: 0 }}>
             Link your orangecheck account to sign in to this Cohold account with it too.
           </p>
-          <SignInWithOrangecheck
-            className="btn"
-            label="Continue with orangecheck"
-            disabled={!!busy || !fresh}
-            onSignedIn={({ token }) => link(token)}
-            onOutcome={(o) => {
-              if (o.status === "blocked" || o.status === "failed") setError(OUTCOME_COPY[o.status]);
-            }}
-          />
+          <div onClickCapture={() => setBusy((b) => b ?? "oc-open")}>
+            <SignInWithOrangecheck
+              className="btn"
+              label="Continue with orangecheck"
+              disabled={!!busy || !fresh}
+              onSignedIn={({ token }) => link(token)}
+              onOutcome={(o) => {
+                if (o.status !== "signed_in") setBusy((b) => (b === "oc-open" ? null : b));
+                if (o.status === "blocked" || o.status === "failed")
+                  setError(OUTCOME_COPY[o.status]);
+              }}
+            />
+          </div>
         </div>
       ) : null}
 

@@ -35,6 +35,7 @@ a recipe covers an id that no longer exists.
 - [backing](backing.md): Lightning patronage and Cosign import.
 - [verify](verify.md): the browser verifier, the CLI and the protocol package.
 - [site](site.md): landing pages, health, robots, sitemap, manifest, the anchor cron.
+- [admin](admin.md): the owner's desk at /admin, its acts and switches.
 - [ops](ops.md): the smoke run, deploy, migrations and page shots.
 
 ## Entry contract

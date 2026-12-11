@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** The main links, the current one marked for everyone, screen readers included. */
-export function Nav({ signedIn }: { signedIn: boolean }) {
+export function Nav({ signedIn, owner = false }: { signedIn: boolean; owner?: boolean }) {
   const path = usePathname();
   const here = (href: string) =>
     path === href || path.startsWith(`${href}/`) ? "page" : undefined;
@@ -18,6 +18,11 @@ export function Nav({ signedIn }: { signedIn: boolean }) {
       <Link href="/how" className="wide" aria-current={here("/how")}>
         How it works
       </Link>
+      {owner ? (
+        <Link href="/admin" className="wide" aria-current={here("/admin")}>
+          Admin
+        </Link>
+      ) : null}
       {signedIn ? (
         <Link href="/home" className="btn small" aria-current={here("/home")}>
           Your ventures

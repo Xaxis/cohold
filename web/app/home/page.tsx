@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Seal } from "@/components/Seal";
 import { requireViewer } from "@/server/auth/viewer";
 import { myDrafts } from "@/server/drafts";
+import { isOwner } from "@/server/owner";
 import { venturesOf, waitingOn } from "@/server/ventures";
 import { SignOut } from "./SignOut";
 import { StartVenture } from "./StartVenture";
@@ -36,6 +37,11 @@ export default async function Home() {
           <h1 style={{ margin: 0 }}>Your ventures</h1>
         </div>
         <div className="row">
+          {isOwner(v) ? (
+            <Link href="/admin" className="btn ghost">
+              Owner's desk
+            </Link>
+          ) : null}
           <StartVenture />
           <SignOut />
         </div>

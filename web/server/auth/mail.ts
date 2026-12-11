@@ -144,3 +144,21 @@ export function keyAddedMail(
     key,
   };
 }
+
+/** Tells the person orangecheck sign-in was linked to their account: a new way in, like a key. */
+export function ocLinkedMail(to: string, did: string, origin: string, key: string): Mail {
+  const lead = "orangecheck sign-in was linked to your Cohold account:";
+  const after =
+    "If that was you, there's nothing to do. If it wasn't, sign in, unlink it on your key page, and tell your co-founders.";
+  const text = `${lead}\n\n    ${did}\n\n${after}\n\n${origin}/key\n`;
+  const body = `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#3a403b;">${esc(lead)}</p>
+<p style="margin:0 0 22px;"><span style="display:inline-block;padding:12px 16px;background:#efebe2;border:1px solid #d8d1c2;border-radius:6px;font-family:${MONO};font-size:13px;color:#1b1f1d;word-break:break-all;">${esc(did)}</span></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#5b625c;">${esc(after)}</p>`;
+  return {
+    to,
+    subject: "orangecheck was linked to your Cohold account",
+    text,
+    html: frame("orangecheck was linked to your Cohold account", body, origin),
+    key,
+  };
+}

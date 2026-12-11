@@ -23,6 +23,12 @@ const schema = z.object({
   /** The ochk.app project for "Sign in with orangecheck". Until both are set, the button is hidden. */
   OC_PROJECT_KEY: optional(),
   OC_SIGNING_SECRET: optional(),
+  /**
+   * Who runs this site: comma-separated emails and orangecheck dids whose accounts open /admin.
+   * Kept in settings, never in the repository. Until set, nobody does.
+   */
+  OWNER_EMAILS: optional(),
+  OWNER_DIDS: optional(),
   /** The project's OC Connect key: every account gets an orangecheck identity. Until set, none do. */
   OCHK_CONNECT_KEY: optional("occ_sk_"),
   /**

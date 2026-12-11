@@ -89,8 +89,18 @@ address to the orangecheck lead session for purge.
   authenticator with PRF (see `tools/site/flow.ts`).
 - Every account made on a server with `OCHK_CONNECT_KEY` gets a real orangecheck identity, local
   runs included (they share the production database). Delete it with the account.
-- Unit tests: `web/test/oc.test.ts` (the link rules) and `web/test/ops.test.ts` (the owner
-  endpoint's signature, freshness and replay checks, and the user-id hash).
+- Unit tests: `web/test/oc.test.ts` (the link rules), `web/test/oc-flow.test.ts` (the order of an
+  orangecheck sign-in: refusals leave the token unspent, one spend before any write, a racing join
+  signs in, a link that changed nothing is refused), `web/test/quiet.test.ts` and
+  `web/test/ops.test.ts` (the owner endpoint's signature, freshness and replay checks, suspend,
+  the switch, and the user-id hash).
+- Every signed-in POST, including `/api/auth/oc/unlink`, `/api/auth/oc/claim` and both challenge
+  routes, goes through `readBody`, which demands `Origin` = the site.
+- A key join and an orangecheck join each make the account in one write; the loser of a race for
+  the same key or identity signs in to the winner's account.
+- Linking orangecheck mails the account a notice (`ocLinkedMail`), as adding a key does.
+- Suspended accounts (`people.suspended_at`, set from /admin) are refused at every sign-in, and
+  while the owner has closed sign-ups no new account is made by any route (`joinClosed`).
 - To check the freshness rule, age the session in the database
   (`update cohold.sessions set created_at = now() - interval '11 minutes' where person_id = ...`):
   `/api/keys/challenge` and `/api/keys` then answer 403 `not_fresh`.

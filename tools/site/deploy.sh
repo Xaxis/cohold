@@ -12,8 +12,8 @@
 #
 # Production settings are created once and never printed or passed on a command line.
 # DATABASE_URL, MAIL_FROM, RESEND_API_KEY, OC_PROJECT_KEY, OC_SIGNING_SECRET, OCHK_CONNECT_KEY and
-# the owner's console settings (OPS_ORIGIN, OPS_HEADER, OPS_PUSH_KEY, OPS_ADMIN_KEY, OPS_SITE)
-# come from .env; CODE_SECRET and CRON_SECRET are generated for production alone; PUBLIC_ORIGIN
+# the owner's console settings (OPS_ORIGIN, OPS_HEADER, OPS_PUSH_KEY, OPS_ADMIN_KEY, OPS_SITE) and
+# who the owner is (OWNER_EMAILS, OWNER_DIDS) come from .env; CODE_SECRET and CRON_SECRET are generated for production alone; PUBLIC_ORIGIN
 # is https://cohold.space. A setting that already exists in Vercel is left as it is: to change one,
 # delete it there first. Until RESEND_API_KEY is set, email sign-in says mail is not set up and
 # people join with a passkey; until the OC keys are set, the orangecheck button is hidden, and until
@@ -126,7 +126,7 @@ if [[ $check_only == 0 ]]; then
       fail "could not set $1: $(body "$r" | jq -r '.error.message // empty' | head -c 200)"
     echo "set $1 for production"
   }
-  for key in DATABASE_URL MAIL_FROM RESEND_API_KEY OC_PROJECT_KEY OC_SIGNING_SECRET OCHK_CONNECT_KEY OPS_ORIGIN OPS_HEADER OPS_PUSH_KEY OPS_ADMIN_KEY OPS_SITE; do
+  for key in DATABASE_URL MAIL_FROM RESEND_API_KEY OC_PROJECT_KEY OC_SIGNING_SECRET OCHK_CONNECT_KEY OPS_ORIGIN OPS_HEADER OPS_PUSH_KEY OPS_ADMIN_KEY OPS_SITE OWNER_EMAILS OWNER_DIDS; do
     VALUE="$(from_env "$key")" set_env "$key"
   done
   VALUE="https://$apex" set_env PUBLIC_ORIGIN

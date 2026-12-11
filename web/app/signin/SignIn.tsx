@@ -3,10 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import "@orangecheck/me-client/button.css";
 import { OUTCOME_COPY, SignInWithOrangecheck } from "@orangecheck/me-client/react";
+import { Working } from "@/components/Working";
 import { messageOf, post } from "@/lib/api";
 import { createPasskeyKey, passkeysAvailable, sign, unlockPasskey } from "@/lib/keys";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
+
+/** What the overlay says while each step is on its way. */
+const WAIT: Record<string, [string, string?]> = {
+  code: ["Sending your code", "It takes a few seconds to reach your inbox."],
+  verify: ["Checking your code"],
+  passkey: ["Waiting for your passkey", "Your device asks for your fingerprint, face or PIN."],
+  join: [
+    "Making your passkey and your key",
+    "Your key is made here, on this device. Cohold only ever sees its address.",
+  ],
+  "oc-open": [
+    "Connecting to orangecheck",
+    "Finish in the orangecheck window. No window? Allow pop-ups for cohold.space.",
+  ],
+  oc: ["Signing you in", "orangecheck answered; Cohold is starting your session."],
+  going: ["Opening Cohold"],
+};
+const busyDetail = (b: string) => WAIT[b]?.[1];
 
 export function SignIn({ next, oc }: { next: string; oc: boolean }) {
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -29,8 +48,17 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     if (step.kind === "code") codeRef.current?.focus();
   }, [step]);
 
-  const go = (isNew: boolean) =>
-    window.location.assign(isNew && next === "/home" ? "/key?welcome=1" : next);
+  // Once a sign-in worked, the overlay stays up until the next page arrives.
+  const leaving = useRef(false);
+  const leave = (to: string) => {
+    leaving.current = true;
+    setBusy("going");
+    window.location.assign(to);
+  };
+  const go = (isNew: boolean) => leave(isNew && next === "/home" ? "/key?welcome=1" : next);
+  const done = () => {
+    if (!leaving.current) setBusy(null);
+  };
 
   async function sendCode(address: string) {
     setBusy("code");
@@ -48,7 +76,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     } catch {
       setError("Couldn't reach Cohold. Check your connection.");
     } finally {
-      setBusy(null);
+      done();
     }
   }
 
@@ -65,7 +93,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     } catch {
       setError("Couldn't reach Cohold. Check your connection.");
     } finally {
-      setBusy(null);
+      done();
     }
   }
 
@@ -80,7 +108,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     } catch {
       setError("Couldn't reach Cohold. Check your connection.");
     } finally {
-      setBusy(null);
+      done();
     }
   }
 
@@ -101,14 +129,14 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
         credential_id: key.credentialId ?? null,
         name: joinName.trim(),
       });
-      if (r.ok) return window.location.assign(next);
+      if (r.ok) return leave(next);
       setError(messageOf(r, "Couldn't create your account."));
     } catch (e) {
       setError(
         e instanceof Error && e.name !== "NotAllowedError" ? e.message : "No passkey was made.",
       );
     } finally {
-      setBusy(null);
+      done();
     }
   }
 
@@ -131,12 +159,13 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
         e instanceof Error && e.name !== "NotAllowedError" ? e.message : "No passkey was used.",
       );
     } finally {
-      setBusy(null);
+      done();
     }
   }
 
   return (
-    <div className="card stack">
+    <div className="card stack wait-host">
+      {busy ? <Working what={WAIT[busy]?.[0] ?? "Working"} detail={busyDetail(busy)} /> : null}
       {step.kind === "email" ? (
         <form
           className="stack"
@@ -281,16 +310,20 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
           ) : null}
           {oc ? (
             <div className="oc-way">
-              <SignInWithOrangecheck
-                className="btn"
-                style={{ width: "100%" }}
-                disabled={!!busy}
-                onSignedIn={({ token }) => withOc(token)}
-                onOutcome={(o) => {
-                  if (o.status === "blocked" || o.status === "failed")
-                    setError(OUTCOME_COPY[o.status]);
-                }}
-              />
+              {/* The popup opens inside the click; the overlay says so until it answers. */}
+              <div onClickCapture={() => setBusy((b) => b ?? "oc-open")}>
+                <SignInWithOrangecheck
+                  className="btn"
+                  style={{ width: "100%" }}
+                  disabled={!!busy}
+                  onSignedIn={({ token }) => withOc(token)}
+                  onOutcome={(o) => {
+                    if (o.status !== "signed_in") setBusy((b) => (b === "oc-open" ? null : b));
+                    if (o.status === "blocked" || o.status === "failed")
+                      setError(OUTCOME_COPY[o.status]);
+                  }}
+                />
+              </div>
               <p className="hint">
                 A Bitcoin wallet, email, Google or GitHub. Cohold gets an id for you, not your
                 address.

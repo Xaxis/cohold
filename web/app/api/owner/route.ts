@@ -1,5 +1,12 @@
+import { waiting } from "@/server/admin";
+import { runAct } from "@/server/admin-acts";
 import { pg } from "@/server/db";
+import { env } from "@/server/env";
 import { answerOwner, type OwnerDeps } from "@/server/ops";
+import { getSettings } from "@/server/settings";
+
+/** Acts from the operations console are logged under this actor, not a person. */
+const OPS = "ops-console";
 
 /** The owner contract (web/server/ops.ts): signed requests from the owner's operations console. */
 const ownerDeps: OwnerDeps = {
@@ -44,10 +51,30 @@ const ownerDeps: OwnerDeps = {
       lastSeenAt: r.last_seen?.toISOString() ?? null,
     }));
   },
-  async signOut(personId) {
-    const r = await pg()`delete from cohold.sessions where person_id = ${personId}`;
-    return r.count;
+  acts: {
+    sign_out: (person) => runAct(OPS, { op: "sign_out", person }).then((d) => d.said),
+    suspend: (person) => runAct(OPS, { op: "suspend", person }).then((d) => d.said),
+    restore: (person) => runAct(OPS, { op: "restore", person }).then((d) => d.said),
   },
+  async waiting() {
+    const origin = env().PUBLIC_ORIGIN;
+    return (await waiting()).map((w) => ({
+      kind: w.kind,
+      id: w.id,
+      title: w.title,
+      at: w.at,
+      url: `${origin}${w.href}`,
+    }));
+  },
+  async switches() {
+    const s = await getSettings();
+    return [{ name: "signups_open", label: "New accounts can be made", on: s.signupsOpen }];
+  },
+  async flip(name, on) {
+    if (name !== "signups_open") return "There's no such switch.";
+    return (await runAct(OPS, { op: "signups", open: on })).said;
+  },
+  console: `${process.env.PUBLIC_ORIGIN ?? "https://cohold.space"}/admin`,
 };
 
 const handle = (req: Request) => answerOwner(req, ownerDeps);

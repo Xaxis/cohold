@@ -1,5 +1,5 @@
 import { claimLink } from "@/server/auth/connect";
-import { refuse } from "@/server/auth/flow";
+import { readBody, refuse } from "@/server/auth/flow";
 import { isFresh } from "@/server/auth/sessions";
 import { apiViewer } from "@/server/auth/viewer";
 
@@ -8,6 +8,8 @@ import { apiViewer } from "@/server/auth/viewer";
  * after a fresh sign-in (OC Connect asks for one): it takes them to ochk.app to make it theirs.
  */
 export async function POST(req: Request) {
+  const input = await readBody(req);
+  if (input instanceof Response) return input;
   const v = await apiViewer(req);
   if (v instanceof Response) return v;
   if (!v.didConnect)

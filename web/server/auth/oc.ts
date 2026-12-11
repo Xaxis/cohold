@@ -9,14 +9,17 @@
  */
 import { checkOcToken, checkSignInRule, revokeToken } from "@orangecheck/me-client/server";
 import { audit } from "../audit";
+import { randomId, randomToken } from "../crypto";
 import { pg } from "../db";
 import { env, ocEnabled } from "../env";
+import { signupsOpen } from "../settings";
 import { afterSignIn } from "./after-sign-in";
-import { json, readBody, refuse } from "./flow";
-import { decideOc } from "./oc-decide";
+import { json, readBody, refuse, suspended } from "./flow";
+import { ocLinkedMail, sendMail } from "./mail";
+import { runOcSignIn } from "./oc-flow";
 import { browserName, clientIp, ipPrefix } from "./people";
 import { quietSignIn } from "./quiet";
-import { cookieFor, createSession, isFresh, newPerson } from "./sessions";
+import { cookieFor, createSession, isFresh } from "./sessions";
 import { apiViewer, optionalViewer } from "./viewer";
 
 export async function ocSignIn(req: Request): Promise<Response> {
@@ -38,60 +41,89 @@ export async function ocSignIn(req: Request): Promise<Response> {
   const rule = await checkSignInRule(s, { projectKey: env().OC_PROJECT_KEY });
   if (!rule.ok) return json(rule.status, { error: "oc_rule", ...rule.body });
 
-  const exp = new Date((s.exp ?? Math.floor(Date.now() / 1000) + 3600) * 1000);
-  const fresh = await pg()`
-    insert into cohold.oc_tokens (jti, expires_at) values (${s.jti}, ${exp}) on conflict do nothing`;
-  if (fresh.count === 0) return refuse(401, "oc_replayed", "That sign-in was already used.");
-  // Cohold's session replaces the token: end it at orangecheck so a copy is worth nothing.
-  void revokeToken(token).catch(() => undefined);
-
   const viewer = await optionalViewer(req);
   if (viewer instanceof Response) return viewer;
-  const [known] = await pg()<{ id: string }[]>`
-    select id from cohold.people where did_oc = ${s.did_oc}`;
-  const decision = decideOc({
-    did: s.did_oc,
-    known: known?.id ?? null,
-    viewer: viewer
-      ? { personId: viewer.personId, didOc: viewer.didOc, fresh: isFresh(viewer.session) }
-      : null,
-    link,
-  });
-  if (decision.kind === "refuse") return refuse(decision.status, decision.error, decision.message);
-
-  let personId: string;
-  if (decision.kind === "join") {
-    personId = await newPerson();
-    await pg()`update cohold.people set did_oc = ${s.did_oc},
-      display_name = ${(s.name ?? "").slice(0, 80)} where id = ${personId}`;
-  } else {
-    personId = decision.personId;
-    if (decision.kind === "link")
-      await pg()`update cohold.people set did_oc = ${s.did_oc}, updated_at = now()
-        where id = ${personId} and did_oc is null`;
-  }
+  const did = s.did_oc;
+  const result = await runOcSignIn(
+    {
+      did,
+      name: (s.name ?? "").slice(0, 80),
+      jti: s.jti,
+      expires: new Date((s.exp ?? Math.floor(Date.now() / 1000) + 3600) * 1000),
+      link,
+      viewer: viewer
+        ? { personId: viewer.personId, didOc: viewer.didOc, fresh: isFresh(viewer.session) }
+        : null,
+    },
+    {
+      spend: async (jti, expires) =>
+        (
+          await pg()`insert into cohold.oc_tokens (jti, expires_at) values (${jti}, ${expires})
+            on conflict do nothing`
+        ).count === 1,
+      // Cohold's session replaces the token: end it at orangecheck so a copy is worth nothing.
+      revoke: () => void revokeToken(token).catch(() => undefined),
+      known: async (d) =>
+        (await pg()<{ id: string }[]>`select id from cohold.people where did_oc = ${d}`)[0]?.id ??
+        null,
+      joinClosed: async () => !(await signupsOpen()),
+      suspended: async (id) => !!(await suspended(id)),
+      join: (d, name) => joinWithOc(d, name),
+      link: async (id, d) => {
+        try {
+          const r = await pg()`update cohold.people set did_oc = ${d}, updated_at = now()
+            where id = ${id} and did_oc is null`;
+          return r.count === 1;
+        } catch {
+          return false; // another account took this identity a moment ago
+        }
+      },
+    },
+  );
+  if (result.kind === "refuse") return refuse(result.status, result.error, result.message);
+  const personId = result.personId;
   const ip = ipPrefix(clientIp(req.headers));
   const { token: cookie, session } = await createSession(personId, null, {
     userAgent: browserName(req.headers.get("user-agent")),
     ipPrefix: ip,
     oc: { rh, aud: env().PUBLIC_ORIGIN, iat: s.iat ?? Math.floor(Date.now() / 1000) },
   });
-  const action = {
-    join: "auth.joined_oc",
-    sign_in: "auth.signed_in_oc",
-    link: "auth.linked_oc",
-  }[decision.kind];
-  await audit({ actor: s.did_oc, action, detail: { ip, person: personId } });
+  const action = result.joined
+    ? "auth.joined_oc"
+    : result.linked
+      ? "auth.linked_oc"
+      : "auth.signed_in_oc";
+  await audit({ actor: did, action, detail: { ip, person: personId } });
+  // A new way into the account, like a new key: tell its owner (THREAT_MODEL T18).
+  if (result.linked && viewer?.email) {
+    const mail = ocLinkedMail(viewer.email, did, env().PUBLIC_ORIGIN, randomToken(16));
+    await sendMail(mail).catch((e: unknown) =>
+      console.error("link notice failed:", e instanceof Error ? e.message : e),
+    );
+  }
   afterSignIn(personId, {
-    joined: decision.kind === "join",
+    joined: result.joined,
     via: "oc",
     quiet: quietSignIn(req, viewer?.email),
   });
-  return json(
-    200,
-    { ok: true, new_person: decision.kind === "join", linked: decision.kind === "link" },
-    [["set-cookie", cookieFor(cookie, session)]],
-  );
+  return json(200, { ok: true, new_person: result.joined, linked: result.linked }, [
+    ["set-cookie", cookieFor(cookie, session)],
+  ]);
+}
+
+/** The account for a new orangecheck identity, made in one write; a racing join signs in. */
+async function joinWithOc(
+  did: string,
+  name: string,
+): Promise<{ personId: string; created: boolean }> {
+  const id = `p_${randomId(14)}`;
+  const [made] = await pg()<{ id: string }[]>`
+    insert into cohold.people (id, did_oc, display_name) values (${id}, ${did}, ${name})
+    on conflict (did_oc) do nothing returning id`;
+  if (made) return { personId: made.id, created: true };
+  const [had] = await pg()<{ id: string }[]>`select id from cohold.people where did_oc = ${did}`;
+  if (!had) throw new Error("The orangecheck account vanished while joining.");
+  return { personId: had.id, created: false };
 }
 
 /**
@@ -99,6 +131,8 @@ export async function ocSignIn(req: Request): Promise<Response> {
  * account keeps another way in (an email or a key). Sessions started by orangecheck end with it.
  */
 export async function ocUnlink(req: Request): Promise<Response> {
+  const input = await readBody(req);
+  if (input instanceof Response) return input;
   const v = await apiViewer(req);
   if (v instanceof Response) return v;
   if (!v.didOc) return refuse(409, "not_linked", "This account has no orangecheck sign-in.");

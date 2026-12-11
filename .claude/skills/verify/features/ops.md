@@ -21,7 +21,8 @@ from it.
 - console (`web/server/ops.ts`): the owner's operations console. Its address and header prefix
   come from `OPS_ORIGIN` and `OPS_HEADER` in `.env` (the repo is public: never write the
   console's name in it). `OPS_SITE` loads its cookieless tracker from `/_o/s.js`, which with
-  `/_o/v.js` and `/_o/e` is a rewrite to the console (`next.config.ts`); `/invite/**` and
+  `/_o/v.js` and `/_o/e` is rewritten to the console by `web/proxy.ts` (`trackerTarget`) with the
+  visitor's Cookie header dropped; `/invite/**` and
   `/drafts/**` are never counted. `OPS_PUSH_KEY` pushes `user.signup`, `user.signin` (from
   `auth/after-sign-in.ts`) and `error` (from `web/instrumentation.ts`), only when
   `VERCEL_ENV=production`, with person ids hashed. `OPS_ADMIN_KEY` signs the console's requests
@@ -80,7 +81,10 @@ console.log((await fetch(`http://localhost:'$PORT'${path}`)).status);'
 ```
 
 Tracker: `curl -s localhost:$PORT/_o/s.js -o /dev/null -w "%{http_code} %{content_type}"`
-answers `200 application/javascript`, and `/` has `<script ... src="/_o/s.js" data-site="ws_...">`.
+answers `200 application/javascript`. To prove no cookie leaves, start the dev server with
+`OPS_ORIGIN=http://127.0.0.1:4799` (allowed outside production) and a tiny local server there that
+logs `req.headers.cookie`, then `curl -H 'cookie: __Host-cohold_session=x' localhost:$PORT/_o/s.js`:
+the log shows `cookie: null`. and `/` has `<script ... src="/_o/s.js" data-site="ws_...">`.
 The console's own site check proves a visit lands; its session runs it.
 
 Deploy: `tools/site/deploy.sh` needs `VERCEL_TOKEN`; it prints `ok` per check and the live

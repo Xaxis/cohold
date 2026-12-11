@@ -74,8 +74,31 @@ function sameOrigin(req: NextRequest): boolean {
   return !!origin && ours.has(origin) && req.headers.get("sec-fetch-site") !== "cross-site";
 }
 
+/**
+ * The owner's console counts visits with a tracker served from this domain: these three paths go
+ * to its OPS_ORIGIN, and nothing else does. The visitor's cookies are dropped on the way, so the
+ * console never sees a Cohold session (the request is a same-origin load, so the browser sends
+ * them). Without OPS_ORIGIN there is no tracker and these paths are 404s.
+ */
+const TRACKER = /^\/_o\/(s\.js|v\.js|e)$/;
+export function trackerTarget(pathname: string, search: string, origin = process.env.OPS_ORIGIN) {
+  const m = TRACKER.exec(pathname);
+  const o = origin?.trim() ?? "";
+  const ok =
+    /^https:\/\/[a-z0-9.-]+$/.test(o) ||
+    (process.env.NODE_ENV !== "production" && /^http:\/\/127\.0\.0\.1:\d+$/.test(o));
+  return m && ok ? `${o}/${m[1]}${search}` : null;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  const tracker = trackerTarget(pathname, search);
+  if (tracker) {
+    const headers = new Headers(req.headers);
+    headers.delete("cookie");
+    return NextResponse.rewrite(tracker, { request: { headers } });
+  }
 
   const home = canonicalUrl(
     req.method,

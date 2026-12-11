@@ -733,6 +733,13 @@ account for someone else's first sign-in. Linking or unlinking it, and minting a
 the Connect identity, need a session from the last ten minutes; unlinking is refused when it is
 the account's last way in.
 
+The order is fixed (`oc-flow.ts`, from orangecheck's review of 2026-12-11): the decision and the
+owner's gates (closed sign-ups, a suspended account) come first and leave the token unspent; the
+token is then spent once, before any write; an orangecheck join is one insert that, racing another
+join for the same identity, becomes a sign-in; and a link that changed nothing is refused rather
+than starting a session for an identity the account doesn't hold. A link mails the account a
+notice, as a new key does.
+
 **Sign out everywhere** (`oc-ended.ts`). A session started by orangecheck keeps the token's
 handle, audience and issue time. orangecheck's list of ended handles for cohold.space is read once
 a minute, signed with the project's secret: a session ended there is deleted here within about two
@@ -747,14 +754,25 @@ response, and the cron retries with backoff). The identity never signs in to Coh
 joins it to the person's own orangecheck account, whose did is different, so a claim gives no one
 access to the Cohold account.
 
+**The owner's desk** (`/admin`, `web/server/owner.ts`, `admin.ts`, `admin-acts.ts`). Only accounts
+whose email or orangecheck did is in `OWNER_EMAILS` or `OWNER_DIDS` (server settings) open it;
+for anyone else its pages and `/api/admin` are a plain 404. Every act needs a sign-in from the
+last hour and a same-origin post, and is audited as `owner.<act>`. The desk can end sessions,
+suspend and restore accounts, hide a venture from the directory, close sign-ups, post a site-wide
+notice and run the cron's jobs. It cannot sign, edit or delete a record: the register only grows.
+A taken-over owner account could lock people out or post a misleading notice until noticed; the
+audit log and the operations console's own view of acts are how that would show.
+
 **The owner's console** (`ops.ts`, `/api/owner`). Every request is HMAC-signed with a key held
 only by Cohold's settings and the console, over its time, a fresh nonce, method, path and body. A
 request over a minute old, with a nonce already used (`cohold.used_nonces`, shared by every server)
 or with a bad signature gets a bare 401, compared in constant time. It can count people, find one
 by id, email or name, and end someone's sessions; it cannot read records, keys or drafts, or change
-anything else. A leaked admin key lets its holder read who has an account and sign people out,
-until the key is replaced in both places. Events pushed to the console carry hashed person ids,
-never emails.
+anything else besides suspending or restoring an account and opening or closing sign-ups. A
+leaked admin key lets its holder read who has an account, sign people out, suspend them and close
+sign-ups, until the key is replaced in both places. Events pushed to the console carry hashed person ids,
+never emails. The visit tracker's three paths are rewritten to the console in `proxy.ts`, which
+drops the visitor's Cookie header, so a Cohold session never reaches it.
 
 **Key sign-in** (`keys.ts`). A one-time statement naming the host and a nonce, valid ten minutes and
 deleted when used. Adding a key needs that key's signature over a statement naming the person.

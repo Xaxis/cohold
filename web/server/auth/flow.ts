@@ -12,7 +12,9 @@
 
 import { audit } from "../audit";
 import { randomToken, sha256 } from "../crypto";
+import { pg } from "../db";
 import { env } from "../env";
+import { signupsOpen } from "../settings";
 import { afterSignIn } from "./after-sign-in";
 import {
   askerCookie,
@@ -45,6 +47,20 @@ export function refuse(
   extra?: Record<string, unknown>,
 ) {
   return json(status, { error: code, message, ...extra });
+}
+
+/** A refusal while the owner has closed sign-ups and this sign-in would make a new account. */
+export async function joinClosed(): Promise<Response | null> {
+  return (await signupsOpen())
+    ? null
+    : refuse(403, "signups_closed", "Cohold isn't taking new accounts right now. Try again later.");
+}
+
+/** A refusal for an account the owner suspended. */
+export async function suspended(personId: string): Promise<Response | null> {
+  const [p] = await pg()<{ suspended_at: Date | null }[]>`
+    select suspended_at from cohold.people where id = ${personId}`;
+  return p?.suspended_at ? refuse(403, "suspended", "This account is suspended.") : null;
 }
 
 /** Same-origin JSON POSTs only: blocks cross-site form posts and other origins outright. */
@@ -186,6 +202,10 @@ export async function verifyCode(req: Request): Promise<Response> {
     });
   }
 
+  const [existing] = await pg()<{ id: string }[]>`
+    select id from cohold.people where email = ${email}`;
+  const gate = existing ? await suspended(existing.id) : await joinClosed();
+  if (gate) return gate;
   const person = await personFor(email);
   const { token, session } = await createSession(person.id, email, {
     userAgent: browserName(req.headers.get("user-agent")),

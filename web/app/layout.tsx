@@ -6,6 +6,8 @@ import { Mark } from "@/components/Mark";
 import { Nav } from "@/components/Nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getViewer } from "@/server/auth/viewer";
+import { isOwner } from "@/server/owner";
+import { getSettings } from "@/server/settings";
 import "./globals.css";
 import "./system.css";
 import "./landing.css";
@@ -62,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const host = h.get("host") ?? home;
   const preview = host !== home && !host.startsWith("localhost");
   const viewer = await getViewer().catch(() => undefined);
+  const notice = (await getSettings().catch(() => null))?.notice ?? null;
   // The owner's console tracker, served from this domain (next.config.ts); only on cohold.space.
   const site =
     !preview && process.env.OPS_ORIGIN && /^ws_[A-Za-z0-9_-]+$/.test(process.env.OPS_SITE ?? "")
@@ -99,7 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               Cohold
             </Link>
             <nav className="nav" aria-label="Main">
-              <Nav signedIn={!!viewer} />
+              <Nav signedIn={!!viewer} owner={isOwner(viewer)} />
               <ThemeToggle />
             </nav>
           </div>
@@ -111,6 +114,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           >
             This is a preview address. Keys made here only work here: for real ventures, use{" "}
             <a href={`https://${home}`}>{home}</a>.
+          </p>
+        ) : null}
+        {notice ? (
+          <p className={`site-notice ${notice.tone}`} role="status">
+            {notice.text}
           </p>
         ) : null}
         <main id="main">{children}</main>

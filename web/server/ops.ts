@@ -97,12 +97,25 @@ export interface OwnerDeps {
   firstUse: (nonce: string, until: Date) => Promise<boolean>;
   snapshot: () => Promise<{ total: number; newToday: number; active7d: number }>;
   people: (q: string) => Promise<OwnerPerson[]>;
-  signOut: (personId: string) => Promise<number>;
+  /** Each act on one person; what it returns is shown to the owner as written. */
+  acts: Record<OwnerAct, (personId: string) => Promise<string>>;
+  /** What waits on the owner, each with a link into the desk. */
+  waiting?: () => Promise<
+    { kind: string; id: string; title: string; at: string | null; url: string }[]
+  >;
+  /** On/off settings the owner may flip from the console. */
+  switches?: () => Promise<{ name: string; label: string; on: boolean }[]>;
+  flip?: (name: string, on: boolean) => Promise<string>;
+  /** The desk, for everything else. */
+  console?: string;
 }
 
+export const OWNER_ACTS = ["sign_out", "suspend", "restore"] as const;
+export type OwnerAct = (typeof OWNER_ACTS)[number];
+
 /**
- * Checks a signed owner request and answers it: GET ?op=snapshot, GET ?op=people&q=, and POST
- * {"op":"act","act":"sign_out","person"}. Signed over "<ts>.<nonce>.<METHOD> <path+search>\n<body>"
+ * Checks a signed owner request and answers it: GET ?op=snapshot, GET ?op=people&q=, POST
+ * {"op":"act","act":"sign_out"|"suspend"|"restore","person"} and {"op":"switch","name","on"}. Signed over "<ts>.<nonce>.<METHOD> <path+search>\n<body>"
  * with the admin key; stale (over a minute), replayed or wrongly signed requests get a bare 401.
  */
 export async function answerOwner(
@@ -144,8 +157,13 @@ export async function answerOwner(
       if (op === "snapshot")
         return json(200, {
           v: 1,
-          snapshot: { people: await deps.snapshot() },
-          can: { people: true, acts: ["sign_out"], switches: false },
+          snapshot: {
+            people: await deps.snapshot(),
+            ...(deps.waiting ? { waiting: await deps.waiting() } : {}),
+            ...(deps.switches ? { switches: await deps.switches() } : {}),
+            ...(deps.console ? { console: deps.console } : {}),
+          },
+          can: { people: true, acts: [...OWNER_ACTS], switches: !!deps.flip },
           at: new Date(now).toISOString(),
         });
       if (op === "people") {
@@ -162,18 +180,20 @@ export async function answerOwner(
     } catch {
       return json(400, { error: "invalid", message: "The body isn't JSON." });
     }
+    if (input.op === "switch") {
+      if (!deps.flip) return json(400, { error: "unsupported", message: "No switches here." });
+      const name = typeof input.name === "string" ? input.name : "";
+      if (!/^[a-z_]{1,60}$/.test(name) || typeof input.on !== "boolean")
+        return json(400, { error: "invalid", message: "Which switch, on or off?" });
+      return json(200, { v: 1, ok: true, said: await deps.flip(name, input.on) });
+    }
     if (input.op !== "act") return json(400, { error: "invalid", message: "Unknown op." });
-    if (input.act !== "sign_out")
-      return json(400, { error: "unsupported", message: "That act isn't offered here." });
+    const act = OWNER_ACTS.find((a) => a === input.act);
+    if (!act) return json(400, { error: "unsupported", message: "That act isn't offered here." });
     const person = typeof input.person === "string" ? input.person : "";
     if (!/^p_[A-Za-z0-9_-]{1,40}$/.test(person))
       return json(400, { error: "invalid", message: "Which person?" });
-    const n = await deps.signOut(person);
-    return json(200, {
-      v: 1,
-      ok: true,
-      said: `Signed out of ${String(n)} session${n === 1 ? "" : "s"}.`,
-    });
+    return json(200, { v: 1, ok: true, said: await deps.acts[act](person) });
   } catch (e) {
     console.error("owner request failed:", e instanceof Error ? e.message : e);
     return json(500, { error: "internal" });

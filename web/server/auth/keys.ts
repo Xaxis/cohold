@@ -5,16 +5,16 @@
  */
 import { decodeAddress, verifySignature } from "@orangecheck/bip322";
 import { audit } from "../audit";
-import { randomToken } from "../crypto";
+import { randomId, randomToken } from "../crypto";
 import { pg } from "../db";
 import { env } from "../env";
 import { afterSignIn } from "./after-sign-in";
-import { json, readBody, refuse } from "./flow";
+import { joinClosed, json, readBody, refuse, suspended } from "./flow";
 import { take } from "./limits";
 import { keyAddedMail, sendMail } from "./mail";
 import { browserName, clientIp, ipPrefix } from "./people";
 import { quietSignIn } from "./quiet";
-import { cookieFor, createSession, isFresh, newPerson } from "./sessions";
+import { cookieFor, createSession, isFresh } from "./sessions";
 import { apiViewer } from "./viewer";
 
 const LIFE_MS = 10 * 60 * 1000;
@@ -27,10 +27,15 @@ function statementFor(purpose: "add_key" | "sign_in", nonce: string, personId?: 
     : `Sign in to ${host}.\nnonce: ${nonce}`;
 }
 
+class KeyTaken extends Error {}
+
 export async function newChallenge(
   req: Request,
   purpose: "add_key" | "sign_in",
 ): Promise<Response> {
+  // Only Cohold's own pages ask for a statement to sign (LOW-4 of the orangecheck review).
+  const input = await readBody(req);
+  if (input instanceof Response) return input;
   let personId: string | null = null;
   if (purpose === "add_key") {
     const v = await apiViewer(req);
@@ -140,9 +145,15 @@ export async function keySignIn(req: Request): Promise<Response> {
     { person_id: string }[]
   >`select person_id from cohold.keys where address = ${String(address)}`;
   let created = false;
+  if (k) {
+    const gate = await suspended(k.person_id);
+    if (gate) return gate;
+  }
   if (!k) {
     if (input.create !== true)
       return refuse(404, "unknown_key", "No Cohold account uses that key yet.");
+    const closed = await joinClosed();
+    if (closed) return closed;
     if (!mainnet(String(address)))
       return refuse(400, "bad_address", "That isn't a key Cohold can use.");
     const display = typeof name === "string" ? name.normalize("NFC").trim().slice(0, 80) : "";
@@ -155,14 +166,35 @@ export async function keySignIn(req: Request): Promise<Response> {
       return refuse(429, "slow_down", "Too many new accounts from here. Try again later.", {
         retry_after: room.retryAfterSec,
       });
-    const personId = await newPerson();
-    await pg()`update cohold.people set display_name = ${display} where id = ${personId}`;
-    await pg()`insert into cohold.keys (address, person_id, kind, credential_id, label, statement, signature)
-      values (${String(address)}, ${personId}, ${kind === "device" ? "device" : "passkey"},
-              ${typeof credential_id === "string" ? credential_id.slice(0, 512) : null},
-              ${kind === "device" ? "This browser" : "Passkey"}, ${c.statement}, ${String(signature)})`;
-    k = { person_id: personId };
-    created = true;
+    // The account and its key in one write: if a racing join with the same key won, this is a
+    // sign-in to that account, and no nameless account is left behind.
+    const personId = `p_${randomId(14)}`;
+    const made = await pg()
+      .begin(async (tx) => {
+        await tx`insert into cohold.people (id, display_name) values (${personId}, ${display})`;
+        const [added] = await tx<{ address: string }[]>`
+        insert into cohold.keys (address, person_id, kind, credential_id, label, statement, signature)
+        values (${String(address)}, ${personId}, ${kind === "device" ? "device" : "passkey"},
+                ${typeof credential_id === "string" ? credential_id.slice(0, 512) : null},
+                ${kind === "device" ? "This browser" : "Passkey"}, ${c.statement}, ${String(signature)})
+        on conflict (address) do nothing returning address`;
+        if (!added) throw new KeyTaken();
+        return true;
+      })
+      .catch((e: unknown) => {
+        if (e instanceof KeyTaken) return false;
+        throw e;
+      });
+    if (made) {
+      k = { person_id: personId };
+      created = true;
+    } else {
+      [k] = await pg()<{ person_id: string }[]>`
+        select person_id from cohold.keys where address = ${String(address)}`;
+      if (!k) return refuse(409, "taken", "That key changed hands while joining. Try again.");
+      const gate = await suspended(k.person_id);
+      if (gate) return gate;
+    }
   }
   const { token, session } = await createSession(k.person_id, null, {
     userAgent: browserName(req.headers.get("user-agent")),

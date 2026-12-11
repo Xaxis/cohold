@@ -58,10 +58,29 @@ function deps(): OwnerDeps & { signedOut: string[]; asked: string[] } {
         },
       ];
     },
-    signOut: async (id) => {
-      signedOut.push(id);
-      return 2;
+    acts: {
+      sign_out: async (id) => {
+        signedOut.push(id);
+        return "Signed out of 2 sessions.";
+      },
+      suspend: async (id) => {
+        signedOut.push(`suspended ${id}`);
+        return "Suspended.";
+      },
+      restore: async () => "Restored.",
     },
+    waiting: async () => [
+      {
+        kind: "anchors",
+        id: "a",
+        title: "2 anchors pending",
+        at: null,
+        url: "https://cohold.space/admin/register",
+      },
+    ],
+    switches: async () => [{ name: "signups_open", label: "New accounts", on: true }],
+    flip: async (name, on) => `${name} ${on ? "on" : "off"}`,
+    console: "https://cohold.space/admin",
   };
 }
 
@@ -69,8 +88,17 @@ test("a signed snapshot request gets the people counts and what the owner can do
   const r = await answerOwner(signed("GET", "/api/owner?op=snapshot"), deps(), env);
   assert.equal(r.status, 200);
   const b = await r.json();
-  assert.deepEqual(b.snapshot, { people: { total: 7, newToday: 1, active7d: 3 } });
-  assert.deepEqual(b.can, { people: true, acts: ["sign_out"], switches: false });
+  assert.deepEqual(b.snapshot.people, { total: 7, newToday: 1, active7d: 3 });
+  assert.equal(b.snapshot.waiting[0].title, "2 anchors pending");
+  assert.deepEqual(b.snapshot.switches, [
+    { name: "signups_open", label: "New accounts", on: true },
+  ]);
+  assert.equal(b.snapshot.console, "https://cohold.space/admin");
+  assert.deepEqual(b.can, {
+    people: true,
+    acts: ["sign_out", "suspend", "restore"],
+    switches: true,
+  });
 });
 
 test("people search and sign out everywhere act on what was asked", async () => {
@@ -117,6 +145,17 @@ test("unsigned, stale, replayed, mis-keyed and tampered requests are all a bare 
   assert.deepEqual(d.signedOut, []);
 });
 
+test("suspend and the sign-ups switch reach the app, signed like everything else", async () => {
+  const d = deps();
+  const sus = JSON.stringify({ op: "act", act: "suspend", person: "p_9" });
+  const r = await answerOwner(signed("POST", "/api/owner", sus), d, env);
+  assert.equal((await r.json()).said, "Suspended.");
+  assert.deepEqual(d.signedOut, ["suspended p_9"]);
+  const flip = JSON.stringify({ op: "switch", name: "signups_open", on: false });
+  const f = await answerOwner(signed("POST", "/api/owner", flip), d, env);
+  assert.equal((await f.json()).said, "signups_open off");
+});
+
 test("without a key it answers 503; acts it doesn't offer and odd input are 400", async () => {
   assert.equal(
     (await answerOwner(signed("GET", "/api/owner?op=snapshot"), deps(), { header: "x-ops" }))
@@ -124,8 +163,8 @@ test("without a key it answers 503; acts it doesn't offer and odd input are 400"
     503,
   );
   const d = deps();
-  const suspend = JSON.stringify({ op: "act", act: "suspend", person: "p_1" });
-  assert.equal((await answerOwner(signed("POST", "/api/owner", suspend), d, env)).status, 400);
+  const del = JSON.stringify({ op: "act", act: "delete", person: "p_1" });
+  assert.equal((await answerOwner(signed("POST", "/api/owner", del), d, env)).status, 400);
   const who = JSON.stringify({ op: "act", act: "sign_out", person: "'; drop table" });
   assert.equal((await answerOwner(signed("POST", "/api/owner", who), d, env)).status, 400);
   assert.equal((await answerOwner(signed("GET", "/api/owner?op=nope"), d, env)).status, 400);

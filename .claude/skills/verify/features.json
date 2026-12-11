@@ -131,6 +131,14 @@
       "tests": []
     },
     {
+      "id": "api:POST /api/admin",
+      "kind": "api",
+      "entry": "web/app/api/admin/route.ts",
+      "reach": "POST http://localhost:$PORT/api/admin",
+      "area": "admin",
+      "tests": []
+    },
+    {
       "id": "api:POST /api/auth/challenge",
       "kind": "api",
       "entry": "web/app/api/auth/challenge/route.ts",
@@ -192,7 +200,9 @@
       "entry": "web/app/api/auth/verify/route.ts",
       "reach": "POST http://localhost:$PORT/api/auth/verify",
       "area": "auth",
-      "tests": []
+      "tests": [
+        "web/test/quiet.test.ts"
+      ]
     },
     {
       "id": "api:POST /api/backings/[id]/received",
@@ -381,6 +391,66 @@
       "tests": []
     },
     {
+      "id": "page:/admin",
+      "kind": "page",
+      "entry": "web/app/admin/page.tsx",
+      "reach": "http://localhost:$PORT/admin",
+      "area": "admin",
+      "tests": [
+        "web/test/ops.test.ts"
+      ]
+    },
+    {
+      "id": "page:/admin/activity",
+      "kind": "page",
+      "entry": "web/app/admin/activity/page.tsx",
+      "reach": "http://localhost:$PORT/admin/activity",
+      "area": "admin",
+      "tests": []
+    },
+    {
+      "id": "page:/admin/people",
+      "kind": "page",
+      "entry": "web/app/admin/people/page.tsx",
+      "reach": "http://localhost:$PORT/admin/people",
+      "area": "admin",
+      "tests": []
+    },
+    {
+      "id": "page:/admin/people/[id]",
+      "kind": "page",
+      "entry": "web/app/admin/people/[id]/page.tsx",
+      "reach": "http://localhost:$PORT/admin/people/[id]",
+      "area": "admin",
+      "tests": []
+    },
+    {
+      "id": "page:/admin/register",
+      "kind": "page",
+      "entry": "web/app/admin/register/page.tsx",
+      "reach": "http://localhost:$PORT/admin/register",
+      "area": "admin",
+      "tests": [
+        "web/test/ops.test.ts"
+      ]
+    },
+    {
+      "id": "page:/admin/system",
+      "kind": "page",
+      "entry": "web/app/admin/system/page.tsx",
+      "reach": "http://localhost:$PORT/admin/system",
+      "area": "admin",
+      "tests": []
+    },
+    {
+      "id": "page:/admin/ventures",
+      "kind": "page",
+      "entry": "web/app/admin/ventures/page.tsx",
+      "reach": "http://localhost:$PORT/admin/ventures",
+      "area": "admin",
+      "tests": []
+    },
+    {
       "id": "page:/drafts/[id]",
       "kind": "page",
       "entry": "web/app/drafts/[id]/page.tsx",
@@ -494,7 +564,9 @@
       "entry": "web/app/verify/page.tsx",
       "reach": "http://localhost:$PORT/verify",
       "area": "verify",
-      "tests": []
+      "tests": [
+        "web/test/quiet.test.ts"
+      ]
     }
   ]
 }

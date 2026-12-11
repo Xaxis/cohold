@@ -82,13 +82,6 @@ export async function personFor(email: string): Promise<{ id: string; created: b
   return row;
 }
 
-/** A new person with no email: they joined with a key or with orangecheck. */
-export async function newPerson(): Promise<string> {
-  const id = `p_${randomId(14)}`;
-  await pg()`insert into cohold.people (id) values (${id})`;
-  return id;
-}
-
 export async function createSession(
   personId: string,
   email: string | null,
@@ -156,6 +149,7 @@ export async function sweep(): Promise<{ sessions: number; codes: number; limits
   const limits = await pg()`
     delete from cohold.rate_limits where reset_at < now() - interval '1 day'`;
   await pg()`delete from cohold.used_nonces where expires_at < now()`;
+  await pg()`delete from cohold.oc_tokens where expires_at < now()`;
   return { sessions: sessions.count, codes: codes.count, limits: limits.count };
 }
 

@@ -49,9 +49,11 @@ async function fromToken(
       display_name: string;
       did_oc: string | null;
       did_connect: string | null;
+      suspended_at: Date | null;
     }[]
-  >`select email, display_name, did_oc, did_connect from cohold.people where id = ${s.personId}`;
-  if (!p) return undefined;
+  >`select email, display_name, did_oc, did_connect, suspended_at
+      from cohold.people where id = ${s.personId}`;
+  if (!p || p.suspended_at) return undefined;
   const keys = await pg()<{ address: string }[]>`
     select address from cohold.keys where person_id = ${s.personId} order by created_at`;
   return {
