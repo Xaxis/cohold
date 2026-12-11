@@ -211,7 +211,9 @@ export async function waiting(): Promise<Waiting[]> {
       out.push({
         kind: "witness",
         id: `witness-${v.slug}`,
-        title: `The witness hasn't checkpointed ${v.name} for ${v.last ? "over 3 days" : "ever"}`,
+        title: v.last
+          ? `The witness hasn't checkpointed ${v.name} for over 3 days`
+          : `The witness has never checkpointed ${v.name}`,
         at: v.last?.toISOString() ?? null,
         href: "/admin/register",
         tone: "warn",
