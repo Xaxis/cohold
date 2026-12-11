@@ -13,10 +13,8 @@ export async function POST(req: Request): Promise<Response> {
   const body = await readJson(req);
   if (body instanceof Response) return body;
   const ip = ipPrefix(clientIp(req.headers));
-  const room = await take([
-    { name: "oauth-register-ip-h", who: ip, limit: 200, windowSec: 3600 },
-    { name: "oauth-register-all-h", who: "all", limit: 2000, windowSec: 3600 },
-  ]);
+  // Per network only: a shared ceiling would let a few networks lock every new app out.
+  const room = await take([{ name: "oauth-register-ip-h", who: ip, limit: 60, windowSec: 3600 }]);
   if (!room.ok)
     return answer(
       429,

@@ -361,7 +361,11 @@ const reg = await fetch(`${ORIGIN}/oauth/register`, {
     token_endpoint_auth_method: "none",
   }),
 });
-const client = (await reg.json()) as { client_id: string; token_endpoint_auth_method: string };
+const client = (await reg.json()) as {
+  client_id: string;
+  token_endpoint_auth_method: string;
+  redirect_uris: string[];
+};
 check(
   reg.status === 201 && client.token_endpoint_auth_method === "none",
   "an app registers itself, cross-origin, as a public client",
@@ -420,6 +424,27 @@ check(
   `tools/list (${String(names.length)} tools)`,
   names,
 );
+
+// One message per request: a batch would run many tool calls for one count against the limit.
+const batch = await mcpRaw(a.access, [
+  { jsonrpc: "2.0", id: 1, method: "tools/list" },
+  { jsonrpc: "2.0", id: 2, method: "tools/list" },
+]);
+check(batch.status === 400, "a JSON-RPC batch is refused", batch.status);
+
+// Before consent an error never redirects: the page shows it, with a link back to the app.
+{
+  const bad = await fetch(
+    `${ORIGIN}/oauth/authorize?${new URLSearchParams({ client_id: client.client_id, redirect_uri: client.redirect_uris[0] ?? "" }).toString()}`,
+    { redirect: "manual" },
+  );
+  const text = await bad.text();
+  check(
+    bad.status === 200 && text.includes("Return to"),
+    "an authorize error shows on the page, never a redirect",
+    bad.status,
+  );
+}
 
 const who = v(await tool(a.access, "whoami"));
 check(
@@ -660,10 +685,17 @@ check(
   "a disconnected app: 401",
 );
 
-// The owner signs the member out everywhere: their app stops too.
+// The owner's sign-out tool only links to the desk; the owner presses it there (here, through the
+// desk's own API), and the member's app stops too.
 a = await connectOnce(owner, client.client_id, "read prepare owner", true);
 const out = v(await tool(a.access, "owner_sign_out_person", { person: memberId }));
-check(Number(out.sessions_ended) >= 1, "owner_sign_out_person", out);
+check(
+  String(out.confirm_at).endsWith(`/admin/people/${String(memberId)}`),
+  "owner_sign_out_person links to the desk",
+  out,
+);
+const desk = await web(owner, "POST", "/api/admin", { op: "sign_out", person: memberId });
+check(desk.status === 200, "the owner signs the member out from the desk", desk.data);
 check(
   (await mcpRaw(b.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).status === 401,
   "the member's app: 401",

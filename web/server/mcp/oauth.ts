@@ -60,6 +60,16 @@ export function redirectProblem(raw: unknown): string | null {
   }
   if (raw.includes("#")) return "A redirect URI can't have a fragment.";
   if (u.username || u.password) return "A redirect URI can't carry a user name or password.";
+  // Never Cohold's own host: an app's redirect could then be made to land anywhere on the site.
+  const own = (() => {
+    try {
+      return new URL(process.env.PUBLIC_ORIGIN ?? "https://cohold.space").hostname;
+    } catch {
+      return "cohold.space";
+    }
+  })();
+  if (u.protocol === "https:" && (u.hostname === own || u.hostname.endsWith(`.${own}`)))
+    return "A redirect URI can't point back at Cohold itself.";
   if (u.protocol === "https:" && u.hostname) return null;
   if (u.protocol === "http:" && LOOPBACK.has(u.hostname)) return null;
   return "A redirect URI must use https, or http on localhost or 127.0.0.1.";
@@ -118,11 +128,16 @@ export function parseRegistration(body: unknown): Registration {
     return { ok: false, error: "invalid_client_metadata", message: "Send a JSON object." };
   const b = body as Record<string, unknown>;
   const uris = b.redirect_uris;
-  if (!Array.isArray(uris) || uris.length === 0 || uris.length > 10)
+  if (
+    !Array.isArray(uris) ||
+    uris.length === 0 ||
+    uris.length > 5 ||
+    uris.reduce((n: number, x: unknown) => n + (typeof x === "string" ? x.length : 0), 0) > 2048
+  )
     return {
       ok: false,
       error: "invalid_redirect_uri",
-      message: "Register between 1 and 10 redirect URIs.",
+      message: "Register between 1 and 5 redirect URIs, at most 2,048 characters in all.",
     };
   for (const u of uris) {
     const problem = redirectProblem(u);

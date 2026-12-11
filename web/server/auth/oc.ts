@@ -147,6 +147,9 @@ export async function ocUnlink(req: Request): Promise<Response> {
   await pg()`update cohold.people set did_oc = null, updated_at = now() where id = ${v.personId}`;
   const ended = await pg()`
     delete from cohold.sessions where person_id = ${v.personId} and oc_rh is not null`;
+  // Apps connected from an orangecheck session go with it.
+  await pg()`update cohold.oauth_grants set revoked_at = now(), revoked_why = 'unlinked_oc'
+    where person_id = ${v.personId} and oc_rh is not null and revoked_at is null`;
   await audit({ actor: v.personId, action: "auth.unlinked_oc", detail: { ended: ended.count } });
   return json(200, { ok: true, signed_out: v.session.oc !== null });
 }

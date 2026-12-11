@@ -940,7 +940,9 @@ steered by text it reads (prompt injection); the grant outlives what the person 
 - **Consent.** The page names the app as it named itself, says so, and shows the host the person
   returns to, the one part an app can't make up; it lists what the app may and may never do. It
   needs a sign-in from the last ten minutes (`isFresh`), so a link that lands in a browser with an
-  old session asks for a sign-in first, and a copied session cookie can't connect an app. The
+  old session asks for a sign-in first. A session cookie copied within its first ten minutes
+  could still connect an app from a script (the Origin check stops browsers, not curl); one copied
+  later can't. The
   answer is a same-origin JSON POST (`readBody`), so another site can't submit it, and
   `frame-ancestors 'none'` keeps the page out of frames. Owner tools take an explicit tick, only
   for the owner.
@@ -948,8 +950,20 @@ steered by text it reads (prompt injection); the grant outlives what the person 
   owner tools only while the person is still in `OWNER_EMAILS` or `OWNER_DIDS`.
 - **Cross-origin.** `/mcp` and the OAuth endpoints answer any origin but take no cookie: a page on
   another site gains nothing a script couldn't do. A session cookie never authenticates `/mcp`.
-- **Load.** 600 calls per grant an hour; registrations limited per network and in all; apps nobody
-  connected are swept after a day.
+- **Load.** 600 calls per grant an hour, one JSON-RPC message per request (batches are refused, so
+  the limit counts tool calls); `verify_venture`, which reads public block explorers, 20 an hour
+  per person; token exchanges 600 an hour per network; registrations 60 an hour per network, at
+  most 5 redirect URIs and 2 KB, never on Cohold's own host, and apps nobody connected are swept
+  after an hour. A spent refresh token is kept only 7 days, to catch its reuse.
+- **No open redirect.** Before consent an error is shown on the page with a link back to the app,
+  never an automatic redirect: anyone can register an app, so a redirect would make
+  `/oauth/authorize` bounce browsers anywhere.
+- **Lifetimes.** A connection lasts at most 180 days however often it refreshes. Signing out
+  everywhere also deletes codes not yet exchanged. Unlinking orangecheck ends the connections
+  allowed from an orangecheck session. While orangecheck's list of ended sessions can't be read, a
+  connection allowed from such a session may only read.
+- **What's listed.** Records still collecting signatures are listed only to the person who made
+  them or whose key they wait on, as on the site; the rest aren't public until complete.
 
 **What remains.**
 
@@ -965,12 +979,14 @@ steered by text it reads (prompt injection); the grant outlives what the person 
 - A token is a bearer credential held by the app's provider. A breach there works until the access
   token expires, or until the next refresh: whichever of the thief and the app refreshes second
   trips reuse detection and ends the grant for both.
-- A grant outlives the browser sessions it was allowed from (up to 30 days unused): only an explicit
-  sign-out everywhere, a disconnect or a suspension ends it.
+- A grant outlives the browser sessions it was allowed from (up to 30 days unused, 180 in all): only
+  an explicit sign-out everywhere, a disconnect, a suspension or its age ends it.
 - `verify_venture` runs on Cohold's server, so it is no more independent than the venture page
   (section 4). The tool says so and names the CLI.
-- `owner_sign_out_person` acts at once. It is marked destructive for the app to confirm, and it is
-  in the audit log, but Cohold asks nothing more.
+- `owner_sign_out_person` doesn't act: it returns the person's page on the owner's desk, where the
+  owner presses Sign out everywhere. A model reading text others wrote can't lock anyone out on
+  that text's say-so. `owner_find_person` still answers with emails, so an owner who connects an
+  app with the owner scope trusts that app's provider with them.
 
 ## 6. Patron backing
 

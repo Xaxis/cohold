@@ -170,6 +170,18 @@ export async function handleMcp<Ctx>(req: Request, deps: McpDeps<Ctx>): Promise<
       { error: "method_not_allowed", error_description: "Send MCP messages by POST." },
       { allow: "POST, OPTIONS" },
     );
+  // One message per request: a JSON-RPC batch would run up to 100 tool calls for one count
+  // against the connection's limit.
+  const text = await req.text();
+  if (text.length > 256 * 1024)
+    return answer(413, { error: "too_large", error_description: "Send at most 256 KB." });
+  if (text.trimStart().startsWith("["))
+    return answer(400, {
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32600, message: "Send one JSON-RPC message per request, not a batch." },
+    });
+  const message = new Request(req.url, { method: req.method, headers: req.headers, body: text });
   const server = deps.server(ctx);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
@@ -179,7 +191,7 @@ export async function handleMcp<Ctx>(req: Request, deps: McpDeps<Ctx>): Promise<
   await server.connect(transport);
   try {
     const { clientId, scopes } = deps.info(ctx);
-    const res = await transport.handleRequest(req, {
+    const res = await transport.handleRequest(message, {
       authInfo: { token, clientId, scopes, resource: new URL(resourceOf(deps.origin)) },
     });
     // The answer is complete JSON, so it can be read before the server closes.

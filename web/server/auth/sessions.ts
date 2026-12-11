@@ -136,6 +136,8 @@ export async function endAllSessions(personId: string): Promise<number> {
   const rows = await pg()`delete from cohold.sessions where person_id = ${personId}`;
   await pg()`update cohold.oauth_grants set revoked_at = now(), revoked_why = 'signed_out'
     where person_id = ${personId} and revoked_at is null`;
+  // And codes minted but not yet exchanged, so none turns into a fresh connection afterwards.
+  await pg()`delete from cohold.oauth_codes where person_id = ${personId} and used_at is null`;
   return rows.count;
 }
 

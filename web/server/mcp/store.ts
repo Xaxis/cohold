@@ -6,6 +6,10 @@
  * owner's desk), and signing them out everywhere revokes them.
  */
 import "server-only";
+
+/** The longest a connection lives, refreshed or not. */
+const GRANT_MAX_MS = 180 * 86_400_000;
+
 import { audit } from "../audit";
 import { take } from "../auth/limits";
 import { ocSessionStatus } from "../auth/oc-ended";
@@ -118,9 +122,10 @@ export const oauthStore: OauthStore = {
       await tx`update cohold.oauth_grants set revoked_at = now(), revoked_why = 'replaced'
         where person_id = ${c.personId} and client_id = ${c.clientId} and revoked_at is null`;
       await tx`insert into cohold.oauth_grants
-        (id, client_id, person_id, scope, resource, oc_rh, oc_aud, oc_iat, used_at)
+        (id, client_id, person_id, scope, resource, oc_rh, oc_aud, oc_iat, used_at, redirect_uri)
         values (${id}, ${c.clientId}, ${c.personId}, ${c.scope}, ${c.resource},
-                ${c.oc?.rh ?? null}, ${c.oc?.aud ?? null}, ${c.oc?.iat ?? null}, now())`;
+                ${c.oc?.rh ?? null}, ${c.oc?.aud ?? null}, ${c.oc?.iat ?? null}, now(),
+                (select redirect_uri from cohold.oauth_codes where hash = ${codeHash}))`;
       await tx`update cohold.oauth_codes set grant_id = ${id} where hash = ${codeHash}`;
       await insertTokens(tx, id, t);
     });
@@ -139,9 +144,10 @@ export const oauthStore: OauthStore = {
           expires_at: Date;
           revoked_at: Date | null;
           suspended: boolean;
+          granted_at: Date;
         }[]
       >`select t.grant_id, g.person_id, g.client_id, g.scope, t.used_at, t.expires_at,
-               g.revoked_at, p.suspended_at is not null as suspended
+               g.revoked_at, p.suspended_at is not null as suspended, g.created_at as granted_at
           from cohold.oauth_tokens t
           join cohold.oauth_grants g on g.id = t.grant_id
           join cohold.people p on p.id = g.person_id
@@ -157,7 +163,16 @@ export const oauthStore: OauthStore = {
           where id = ${r.grant_id}`;
         return { kind: "revoked" };
       }
-      await tx`update cohold.oauth_tokens set used_at = now() where hash = ${hash}`;
+      // A connection lasts at most half a year, however often it refreshes: a stolen refresh
+      // token used quietly can't keep access forever.
+      if (Date.now() - r.granted_at.getTime() > GRANT_MAX_MS) {
+        await tx`update cohold.oauth_grants set revoked_at = now(), revoked_why = 'expired'
+          where id = ${r.grant_id}`;
+        return { kind: "expired" };
+      }
+      // A spent refresh token is kept only long enough to catch its reuse, not for its whole life.
+      await tx`update cohold.oauth_tokens set used_at = now(),
+                 expires_at = least(expires_at, now() + interval '7 days') where hash = ${hash}`;
       await tx`update cohold.oauth_grants set used_at = now() where id = ${r.grant_id}`;
       await insertTokens(tx, r.grant_id, t);
       return { kind: "ok", grantId: r.grant_id, personId: r.person_id, scope: scopes(r.scope) };
@@ -229,7 +244,8 @@ export async function connectionFor(token: string): Promise<Connection | undefin
     return undefined;
   }
   const oc = ocOf(r);
-  if (oc && (await ocSessionStatus(oc as OcClaims)) === "revoked") {
+  const ocStatus = oc ? await ocSessionStatus(oc as OcClaims) : "live";
+  if (ocStatus === "revoked") {
     await revokeGrant(r.grant_id, "oc_signed_out");
     await audit({
       actor: r.person_id,
@@ -249,7 +265,10 @@ export async function connectionFor(token: string): Promise<Connection | undefin
     clientId: r.client_id,
     clientName: r.client_name,
     personId: r.person_id,
-    scope: scopes(r.scope),
+    // While orangecheck's list of ended sessions can't be read, reads go on and nothing is
+    // prepared or changed, as on the site.
+    scope:
+      ocStatus === "unverified" ? scopes(r.scope).filter((x) => x === "read") : scopes(r.scope),
   };
 }
 
@@ -270,11 +289,12 @@ export async function connectedApps(personId: string): Promise<ConnectedApp[]> {
       id: string;
       name: string;
       redirect_uris: string[];
+      redirect_uri: string | null;
       scope: string[];
       created_at: Date;
       used_at: Date | null;
     }[]
-  >`select g.id, c.name, c.redirect_uris, g.scope, g.created_at, g.used_at
+  >`select g.id, c.name, c.redirect_uris, g.redirect_uri, g.scope, g.created_at, g.used_at
       from cohold.oauth_grants g join cohold.oauth_clients c on c.id = g.client_id
      where g.person_id = ${personId} and g.revoked_at is null
        and exists (select 1 from cohold.oauth_tokens t where t.grant_id = g.id and t.expires_at > now())
@@ -282,7 +302,7 @@ export async function connectedApps(personId: string): Promise<ConnectedApp[]> {
   return rows.map((r) => ({
     grantId: r.id,
     name: r.name,
-    host: hostOf(r.redirect_uris[0] ?? ""),
+    host: hostOf(r.redirect_uri ?? r.redirect_uris[0] ?? ""),
     scope: scopes(r.scope),
     createdAt: r.created_at,
     usedAt: r.used_at,
@@ -328,7 +348,7 @@ export async function sweepOauth(): Promise<{
        or (g.created_at < now() - interval '1 day'
            and not exists (select 1 from cohold.oauth_tokens t where t.grant_id = g.id))`;
   const clients = await pg()`delete from cohold.oauth_clients c
-    where c.created_at < now() - interval '1 day'
+    where c.created_at < now() - interval '1 hour'
       and not exists (select 1 from cohold.oauth_grants g where g.client_id = c.id)
       and not exists (select 1 from cohold.oauth_codes k where k.client_id = c.id)`;
   return { codes: codes.count, tokens: tokens.count, grants: grants.count, clients: clients.count };

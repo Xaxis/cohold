@@ -405,7 +405,8 @@ they could prepare on the site. It never signs: nothing on the server can.
   them with `createRecord`. Each answers the record's `/r/<id>` link and who must sign. Owner:
   `owner_overview`, `owner_find_person`, `owner_sign_out_person` (`web/server/owner-console.ts`,
   shared with `/api/owner`).
-- **Limits and audit.** 600 calls per grant an hour; 20 invitations per person an hour through MCP;
+- **Limits and audit.** 600 calls per grant an hour, one message per request (no batches); 20
+  `verify_venture` checks per person an hour; 20 invitations per person an hour through MCP;
   registrations 200 an hour per network and 2,000 in all; apps nobody connected are swept after a
   day by the hourly cron, with expired codes and tokens. Every consent, denial, grant, refresh,
   revocation, reuse, and every tool call that changes something (and every owner tool) is in

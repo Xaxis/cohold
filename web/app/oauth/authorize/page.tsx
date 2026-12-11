@@ -34,7 +34,8 @@ export default async function AuthorizePage({
   const client = await findClient(params.client_id);
   const checked = checkAuthorize(params, client, origin);
   if (!checked.ok) {
-    if (checked.redirect) redirect(checked.redirect);
+    // Never an automatic redirect before consent: anyone can register an app, so an error that
+    // bounced the browser on would make this page an open redirect. The person chooses to go back.
     return (
       <div className="narrow stack">
         <p className="kicker">Connect an app</p>
@@ -42,6 +43,13 @@ export default async function AuthorizePage({
         <p className="note danger" role="alert">
           {checked.message}
         </p>
+        {checked.redirect ? (
+          <p>
+            <a className="btn" href={checked.redirect} rel="noreferrer">
+              Return to {hostOf(checked.redirect)}
+            </a>
+          </p>
+        ) : null}
       </div>
     );
   }

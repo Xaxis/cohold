@@ -59,7 +59,8 @@ second use ends that grant); `tools/list`; reads on `demo-co` including `verify_
 match); a venture drafted, invited, prepared and formed through the tools with both founders
 signing through `/api/records/<id>/stamps`; a vote prepared, voted and resolved; the member never
 getting owner tools; refresh rotation and reuse ending the grant; revoke; Disconnect on `/key`;
-`owner_sign_out_person` ending the member's app and browser session; each followed by a 401. Then
+`owner_sign_out_person` answering with the desk link, then the owner's `POST /api/admin
+{op:"sign_out"}` ending the member's app and browser session; each followed by a 401. Then
 check the venture independently and forget it:
 
 ```sh
@@ -88,7 +89,10 @@ Proves it when the metadata names `<origin>/mcp` and the POST answers 401 with
 - Consent needs a fresh session: age one (`update cohold.sessions set created_at = now() -
   interval '11 minutes' where ...`) and `POST /api/oauth/consent` answers 403 `not_fresh`, and the
   page shows "Sign in again".
-- `people.suspended_at` arrives with migration 0006. It is read as `to_jsonb(p) ->>
-  'suspended_at'`, so the checks work on either side of it.
+- A suspended person (`people.suspended_at`, from the owner's desk) is no one to `loadPerson`, so
+  their connections stop at once; suspending also revokes them.
+- Since the security review of 2026-12-11: batches are refused at `/mcp`, `verify_venture` is
+  limited, errors before consent never redirect, `list_records` lists collecting records only to
+  their maker or a key they wait on, and owner sign-out is a link to the desk.
 - A dev server can keep a route compiled before an edit to a shared module (`../SKILL.md`, "A
   stale route"): restart it when a runtime check disagrees with the code.

@@ -38,7 +38,6 @@ import { carryOutFor, resultNow } from "@/lib/resolve";
 import { audit } from "../audit";
 import { take } from "../auth/limits";
 import { parseEmail } from "../auth/people";
-import { endAllSessions } from "../auth/sessions";
 import type { Person } from "../auth/viewer";
 import { pg } from "../db";
 import {
@@ -322,7 +321,7 @@ export function coholdServer(c: Ctx): McpServer {
       {
         title: "List a venture's records",
         description:
-          "A venture's signed records, newest first: each with what it says, whether the register applied it, and its signatures. Records still collecting signatures come first.",
+          "A venture's signed records, newest first: each with what it says, whether the register applied it, and its signatures. Records still collecting signatures come first, but only those you made or that wait on your keys: the rest aren't public until they're complete.",
         inputSchema: {
           venture: ventureArg,
           type: z
@@ -347,7 +346,12 @@ export function coholdServer(c: Ctx): McpServer {
         const { v, view } = await loadVenture(venture);
         const s = view.now;
         const want = (t: string) => !type || t === type;
-        const collecting = (await collectingRecords(v.id)).filter((r) => want(r.type));
+        // Records still collecting signatures aren't public: only those this person made or that
+        // wait on one of their keys, as on the site (a link by id, or their own waiting list).
+        const mine = new Set(p.addresses);
+        const collecting = (await collectingRecords(v.id)).filter(
+          (r) => want(r.type) && (r.created_by === p.personId || r.needs.some((a) => mine.has(a))),
+        );
         const published = view.records.filter((r) => want(r.type)).reverse();
         return ok({
           venture: v.slug,
@@ -503,6 +507,14 @@ export function coholdServer(c: Ctx): McpServer {
         annotations: { ...READ, openWorldHint: true },
       },
       guarded(async ({ venture }) => {
+        // Each check reads every anchor's block from two public explorers: a few an hour.
+        const room = await take([
+          { name: "mcp-verify-h", who: p.personId, limit: 20, windowSec: 3600 },
+        ]);
+        if (!room.ok)
+          return no(
+            `You've checked ventures a lot this hour. Try again in ${String(Math.ceil(room.retryAfterSec / 60))} minutes.`,
+          );
         const { v, view } = await loadVenture(venture);
         const bundle = await bundleOf(v.id);
         if (!bundle) return no("That venture has no bundle to check.");
@@ -1294,24 +1306,22 @@ export function coholdServer(c: Ctx): McpServer {
       {
         title: "Owner: sign a person out everywhere",
         description:
-          "Ends every session a person has and every app they connected. They can sign in again; their records and keys are untouched.",
+          "Gives the link to the person's page on the owner's desk, where the owner signs them out of every session and app with one press. It doesn't act by itself: an assistant that reads text other people wrote must not be able to lock someone out on that text's say-so.",
         inputSchema: {
           person: z
             .string()
             .regex(/^p_[A-Za-z0-9]{14}$/)
             .describe("The person's id (p_...), from owner_find_person."),
         },
-        annotations: {
-          readOnlyHint: false,
-          destructiveHint: true,
-          idempotentHint: true,
-          openWorldHint: false,
-        },
+        annotations: READ,
       },
       guarded(async ({ person }) => {
-        const n = await endAllSessions(person);
-        await auditAct(c, "owner_sign_out_person", { person, sessions: n });
-        return ok({ person, sessions_ended: n, apps_disconnected: true });
+        await auditAct(c, "owner_sign_out_person", { person, prepared: true });
+        return ok({
+          person,
+          confirm_at: `${c.origin}/admin/people/${person}`,
+          say: "Open this on the owner's desk and press Sign out everywhere to end their sessions and apps.",
+        });
       }),
     );
   }
