@@ -3,10 +3,15 @@
 The public face of a venture: its cap table, seats, clocks, charter, votes and updates, all
 folded from signed records; plus the pages to propose, vote and act as a founder.
 
-<!-- covers: page:/ventures, page:/v/[slug], page:/v/[slug]/act, page:/v/[slug]/p/[pid], page:/v/[slug]/propose, api:GET /v/[slug]/bundle.json -->
+<!-- covers: page:/ventures, page:/v/[slug], page:/v/[slug]/act, page:/v/[slug]/p/[pid], page:/v/[slug]/propose, api:GET /v/[slug]/bundle.json, api:GET /v/[slug]/badge.svg -->
 
 ## Sub-features
 
+- badge: `/v/<slug>/badge.svg` (`web/lib/badge.ts`) is the venture's seal, name, owners now and
+  formed block as a standalone SVG (`?theme=dark`), cached ten minutes, any origin. The check
+  section's "Show this register on your own site" (`EmbedBadge.tsx`) previews it and copies the
+  linked `<img>` code. Check: `curl -s localhost:$PORT/v/demo-co/badge.svg | head -c 200` answers
+  `<svg ... aria-label="Demo Co.: a register on Cohold, 2 owners · formed at block ...">`.
 - page: `/v/<slug>` opens with the venture as a share certificate (`Certificate.tsx`): its seal
   (drawn from its formation id by `web/lib/seal.ts`), its name as the page's `<h1>`, its owners
   and the founders' signature lines. Beside it is a panel of facts and links to the sections.

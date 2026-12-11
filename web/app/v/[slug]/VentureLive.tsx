@@ -23,6 +23,7 @@ import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
 import { SealLock } from "@/components/SealLock";
 import { ruleCounts } from "@/lib/votes";
+import { EmbedBadge } from "./EmbedBadge";
 
 export interface WireRecord {
   id: string;
@@ -131,6 +132,7 @@ function clocksOf(s: VentureState, at: number): Due[] {
 export function VentureLive({
   slug,
   name,
+  origin,
   records,
   tip,
   serverRoot,
@@ -138,6 +140,8 @@ export function VentureLive({
 }: {
   slug: string;
   name: string;
+  /** The site's own origin, for the badge's embed code. */
+  origin: string;
   records: WireRecord[];
   tip: number;
   serverRoot: string;
@@ -686,6 +690,7 @@ export function VentureLive({
                   Download the records
                 </a>
               </p>
+              <EmbedBadge slug={slug} name={name} origin={origin} />
             </div>
           </section>
 

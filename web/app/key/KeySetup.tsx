@@ -99,8 +99,8 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
   const done = () => window.location.assign(next ?? "/key");
 
   return (
-    <div className="stack">
-      <section className="card stack">
+    <div className="stack key-steps">
+      <section className="card stack" data-done={saved && !!name.trim() ? "" : undefined}>
         <h2>Your name</h2>
         <p className="muted small" style={{ margin: 0 }}>
           The name founders and owners see next to your signature. It goes into records you sign, so
@@ -126,7 +126,7 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
         </div>
       </section>
 
-      <section className="card stack">
+      <section className="card stack" data-done={keys.length ? "" : undefined}>
         <h2>Your signing keys</h2>
         {keys.length ? (
           <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>

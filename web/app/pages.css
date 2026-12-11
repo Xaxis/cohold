@@ -1058,3 +1058,32 @@
 .draft-cert .cert-under {
   display: none;
 }
+
+/* /key: the two setup cards read as numbered steps, each marked done once it is. */
+.key-steps {
+  counter-reset: keystep;
+}
+.key-steps > section.card > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.key-steps > section.card > h2::before {
+  counter-increment: keystep;
+  content: counter(keystep);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  font-size: 1.05rem;
+  color: var(--brass);
+}
+.key-steps > section.card[data-done] > h2::before {
+  content: "✓";
+  border-color: var(--engrave);
+  background: var(--engrave);
+  color: var(--card);
+}

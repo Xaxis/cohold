@@ -138,6 +138,7 @@ export default async function VenturePage({
         </header>
       </div>
       <VentureLive
+        origin={process.env.PUBLIC_ORIGIN ?? "https://cohold.space"}
         slug={v.slug}
         name={v.name}
         records={records}

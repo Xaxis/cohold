@@ -123,6 +123,14 @@
       "tests": []
     },
     {
+      "id": "api:GET /v/[slug]/badge.svg",
+      "kind": "api",
+      "entry": "web/app/v/[slug]/badge.svg/route.ts",
+      "reach": "GET http://localhost:$PORT/v/[slug]/badge.svg",
+      "area": "v",
+      "tests": []
+    },
+    {
       "id": "api:GET /v/[slug]/bundle.json",
       "kind": "api",
       "entry": "web/app/v/[slug]/bundle.json/route.ts",

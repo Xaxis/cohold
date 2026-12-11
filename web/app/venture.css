@@ -485,3 +485,27 @@ table.owners .bar-v {
     gap: 2px;
   }
 }
+
+/* The badge for other sites, in the check section */
+.embed summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.embed-body {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 12px;
+}
+.embed-body img {
+  max-width: 100%;
+  height: auto;
+}
+.embed-code {
+  max-width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.76rem;
+}
