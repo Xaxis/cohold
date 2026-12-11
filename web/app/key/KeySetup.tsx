@@ -16,9 +16,11 @@ interface Props {
   email: string | null;
   keys: { address: string; kind: string; label: string }[];
   next: string | null;
+  /** Signed in within the last ten minutes: adding a key needs that (the server checks too). */
+  fresh: boolean;
 }
 
-export function KeySetup({ name: initialName, email, keys, next }: Props) {
+export function KeySetup({ name: initialName, email, keys, next, fresh }: Props) {
   const [name, setName] = useState(initialName);
   const [saved, setSaved] = useState(!!initialName);
   const [busy, setBusy] = useState<string | null>(null);
@@ -155,12 +157,28 @@ export function KeySetup({ name: initialName, email, keys, next }: Props) {
             on your device. Cohold only ever sees its address.
           </p>
         )}
+        {fresh ? null : (
+          <p className="note small" style={{ margin: 0 }}>
+            A key signs under your name, so adding one needs a sign-in from the last ten minutes.{" "}
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() =>
+                void post("/api/auth/signout").finally(() =>
+                  window.location.assign("/signin?next=/key"),
+                )
+              }
+            >
+              Sign in again
+            </button>
+          </p>
+        )}
         <div className="row">
           {passkeys ? (
             <button
               type="button"
               className="btn seal"
-              disabled={!!busy || !saved}
+              disabled={!!busy || !saved || !fresh}
               onClick={() => void register("passkey")}
             >
               {busy === "passkey" ? "Waiting for your passkey…" : "Make a key with a passkey"}
@@ -169,7 +187,7 @@ export function KeySetup({ name: initialName, email, keys, next }: Props) {
           <button
             type="button"
             className="btn"
-            disabled={!!busy || !saved}
+            disabled={!!busy || !saved || !fresh}
             onClick={() => void register("device")}
           >
             Keep a key in this browser
@@ -177,7 +195,7 @@ export function KeySetup({ name: initialName, email, keys, next }: Props) {
           <button
             type="button"
             className="btn ghost"
-            disabled={!!busy || !saved}
+            disabled={!!busy || !saved || !fresh}
             onClick={() => void startWallet()}
           >
             Use my own wallet

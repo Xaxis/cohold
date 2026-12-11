@@ -119,3 +119,28 @@ export function codeMail(to: string, code: string, origin: string, key: string):
     key,
   };
 }
+
+/** Tells the person a signing key was added, so a key someone else attached doesn't go unseen. */
+export function keyAddedMail(
+  to: string,
+  k: { address: string; kind: string },
+  origin: string,
+  key: string,
+): Mail {
+  const lead = "A new signing key was added to your Cohold account:";
+  const kind =
+    k.kind === "passkey" ? "a passkey" : k.kind === "device" ? "this browser" : "a wallet";
+  const after =
+    "If that was you, there's nothing to do. If it wasn't, sign in, check your keys, and tell your co-founders before anyone signs with it.";
+  const text = `${lead}\n\n    ${k.address} (${kind})\n\n${after}\n\n${origin}/key\n`;
+  const body = `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#3a403b;">${esc(lead)}</p>
+<p style="margin:0 0 22px;"><span style="display:inline-block;padding:12px 16px;background:#efebe2;border:1px solid #d8d1c2;border-radius:6px;font-family:${MONO};font-size:13px;color:#1b1f1d;word-break:break-all;">${esc(k.address)}</span> <span style="font-size:13px;color:#5b625c;">${esc(kind)}</span></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#5b625c;">${esc(after)}</p>`;
+  return {
+    to,
+    subject: "A new key was added to your Cohold account",
+    text,
+    html: frame("A new key was added to your Cohold account", body, origin),
+    key,
+  };
+}

@@ -767,13 +767,15 @@ Pages get a nonce CSP with `strict-dynamic`, `object-src 'none'`, `base-uri 'non
 
 **What remains.**
 
-- A stolen session, or a stolen mailbox, can attach the thief's key to the account (`addKey` needs
-  only the session and a signature from the new key), then accept an invitation with it or set the
-  owner's founder row in a draft to it (`saveDraft`). The formation would name the thief's key under
-  the victim's name, and co-founders cannot tell. Decision D11 is right that a stolen session cannot
-  sign; it can still put the wrong key into what others sign. Fix: require a fresh passkey or
-  existing-key check before adding a key, and let co-founders confirm each other's keys by another
-  channel.
+- Partly fixed: adding a key now needs a session from the last ten minutes (`isFresh` in
+  `sessions.ts`, checked on the challenge and on the add), and an account with an email is mailed
+  each key added to it. A copied session cookie can no longer attach the thief's key. A stolen
+  mailbox still can: a fresh email sign-in passes, and the notice lands in the thief's hands. The
+  key could then accept an invitation or take the owner's founder row in a draft (`saveDraft`),
+  and the formation would name it under the victim's name. Decision D11 is right that a stolen
+  session cannot sign; it can still put the wrong key into what others sign. The rest of the fix:
+  an existing key's signature to add another when there is one, and co-founders confirming each
+  other's keys by another channel.
 - Fixed: accepting an invitation used to reset the draft to editing even when founders were
   signing it or it had formed, leaving the old formation record collecting. `acceptInvite` in
   `web/server/drafts.ts` now refuses (409) unless the draft is still being edited, and saves only
@@ -782,7 +784,8 @@ Pages get a nonce CSP with `strict-dynamic`, `object-src 'none'`, `base-uri 'non
   takes that founder row; the invited email is not checked against the person accepting.
 - Spending the global ceiling of 300 codes an hour from many networks blocks email sign-in for new
   browsers for up to an hour (T20).
-- `/api/auth/challenge` needs no session and writes a row on every call, with no rate limit.
+- Fixed: `/api/auth/challenge` needs no session and writes a row on every call; each network
+  prefix now gets 120 an hour (`challenge-ip-h`).
 
 ### Privacy, availability and law
 

@@ -57,6 +57,11 @@ It refuses any slug not starting `smoke-test` or `browser-test`, and keeps peopl
 other venture. It prints what it deleted, e.g. `deleted 11 anchors, 11 stamps, 8 records, 1
 ventures, ... 2 people`.
 
+**A stale route.** The dev server (Turbopack) can keep serving a route compiled before an edit to
+a shared server module: on 2026-12-11 two routes ran the old `web/server/auth/keys.ts` while pages
+ran the new one. When a runtime check disagrees with the code, stop the server, `rm -rf
+web/.next-dev`, start it again and rerun before debugging further.
+
 ## Doctor
 
 ```sh

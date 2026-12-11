@@ -11,8 +11,9 @@ import { env } from "../env";
 import { afterSignIn } from "./after-sign-in";
 import { json, readBody, refuse } from "./flow";
 import { take } from "./limits";
+import { keyAddedMail, sendMail } from "./mail";
 import { browserName, clientIp, ipPrefix } from "./people";
-import { cookieFor, createSession, newPerson } from "./sessions";
+import { cookieFor, createSession, isFresh, newPerson } from "./sessions";
 import { apiViewer } from "./viewer";
 
 const LIFE_MS = 10 * 60 * 1000;
@@ -33,7 +34,19 @@ export async function newChallenge(
   if (purpose === "add_key") {
     const v = await apiViewer(req);
     if (v instanceof Response) return v;
+    // Refused before the browser makes a passkey that could never be added.
+    if (!isFresh(v.session))
+      return refuse(403, "not_fresh", "For your safety, sign in again, then add the key.");
     personId = v.personId;
+  } else {
+    // Asked for with no session, and each one is a row: a network gets a few a minute.
+    const room = await take([
+      { name: "challenge-ip-h", who: ipPrefix(clientIp(req.headers)), limit: 120, windowSec: 3600 },
+    ]);
+    if (!room.ok)
+      return refuse(429, "slow_down", "Too many sign-in attempts from here. Try again later.", {
+        retry_after: room.retryAfterSec,
+      });
   }
   const id = randomToken(18);
   const statement = statementFor(purpose, id, personId ?? undefined);
@@ -80,6 +93,10 @@ export async function addKey(req: Request): Promise<Response> {
     return refuse(400, "bad_address", "That isn't a Bitcoin mainnet address Cohold can verify.");
   if (!KINDS.includes(kind as (typeof KINDS)[number]))
     return refuse(400, "bad_request", "Unknown key kind.");
+  // A key signs records under this person's name: a session someone copied long after its
+  // sign-in must not be able to attach one (THREAT_MODEL T18).
+  if (!isFresh(v.session))
+    return refuse(403, "not_fresh", "For your safety, sign in again, then add the key.");
   const c = await takeChallenge(String(challenge), "add_key");
   if (!c || c.person_id !== v.personId)
     return refuse(410, "expired", "That confirmation expired. Try again.");
@@ -92,6 +109,13 @@ export async function addKey(req: Request): Promise<Response> {
     on conflict (address) do nothing`;
   if (added.count === 0) return refuse(409, "taken", "That key is already someone's on Cohold.");
   await audit({ actor: v.personId, action: "key.added", detail: { address, kind } });
+  if (v.email) {
+    const notice = { address, kind: String(kind) };
+    const mail = keyAddedMail(v.email, notice, env().PUBLIC_ORIGIN, randomToken(16));
+    await sendMail(mail).catch((e: unknown) =>
+      console.error("key notice failed:", e instanceof Error ? e.message : e),
+    );
+  }
   return json(200, { ok: true, address });
 }
 

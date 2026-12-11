@@ -33,6 +33,7 @@ export default async function KeyPage({
         email={v.email}
         keys={keys}
         next={next ?? (sp.welcome ? "/home" : null)}
+        fresh={isFresh(v.session)}
       />
       <OcIdentity
         oc={ocEnabled()}

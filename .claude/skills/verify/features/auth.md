@@ -34,6 +34,9 @@ OrangeCheck; then attach more keys to the account.
   the project.
 - signout: `POST /api/auth/signout` clears `__Host-cohold_session`.
 - add-key: `POST /api/keys/challenge {}` then `POST /api/keys {challenge,address,signature,kind,label}`.
+  Both need a session from the last ten minutes (else 403 `not_fresh`; /key then shows "Sign in
+  again"), and an account with an email is mailed a notice of the key (`keyAddedMail`).
+- challenge: `POST /api/auth/challenge` is limited to 120 an hour per network prefix.
 - passkey keys: `/key` derives a signing key from a passkey (PRF, then HKDF, then secp256k1)
   in the browser (`web/lib/keys.ts`); the private key never leaves it.
 - me: `POST /api/me` updates the display name.
@@ -87,3 +90,6 @@ address to the orangecheck lead session for purge.
   runs included (they share the production database). Delete it with the account.
 - Unit tests: `web/test/oc.test.ts` (the link rules) and `web/test/ops.test.ts` (the owner
   endpoint's signature, freshness and replay checks, and the user-id hash).
+- To check the freshness rule, age the session in the database
+  (`update cohold.sessions set created_at = now() - interval '11 minutes' where person_id = ...`):
+  `/api/keys/challenge` and `/api/keys` then answer 403 `not_fresh`.
