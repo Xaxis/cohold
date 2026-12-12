@@ -81,8 +81,12 @@ identities`).
 Runtime, orangecheck sign-in: only on https://cohold.space (the token's audience). Click "Sign
 in with orangecheck" (with the cookie `cohold_quiet=1` set, so the owner's console doesn't count
 it), choose Bitcoin wallet in the popup, sign its message with a throwaway key
-(`@orangecheck/bip322` `signMessage`), and the page lands signed in. Send every throwaway wallet
-address to the orangecheck lead session for purge.
+(`@orangecheck/bip322` `signMessage`), and the page lands signed in. Before deleting the run's
+people, read the full did of every orangecheck account the run made: `people.did_oc`, or for an
+identity linked and then unlinked, the `actor` of its `auth.linked_oc` row in `audit_log` (the
+cleanup deletes both). Send the orangecheck lead session each full did with its wallet address,
+and say which accounts are kept: only the one Cohold holds (`COHOLD_OC_WALLET_KEY`) and real
+people's. orangecheck can't tell run accounts from strays without the full list.
 
 ## Gotchas
 
