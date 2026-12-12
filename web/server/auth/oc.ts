@@ -1,14 +1,16 @@
 /**
- * Sign in with orangecheck: the browser gets a token from ochk.app's popup and posts it here.
+ * Sign in with orangecheck: the browser gets a token from ochk.app's popup and sends it here in
+ * `Authorization: Bearer`, the one place this route reads it from.
  * The token must be bound to this site (audience), carry a revocation handle, meet the project's
  * "who can sign in" rule, and be used once; then it is ended at orangecheck and Cohold's own
  * session takes over, keeping the token's handle so "sign out everywhere" there ends it here.
  *
- * Posted with `link: true` from /key, it links the identity to the signed-in account instead
+ * Sent with `{"link": true}` from /key, it links the identity to the signed-in account instead
  * (oc-decide.ts has the rules). People who sign in this way are never given a Connect identity.
  */
 import { checkOcToken, checkSignInRule, revokeToken } from "@orangecheck/me-client/server";
 import { audit } from "../audit";
+import { bearerOf } from "../bearer";
 import { randomId, randomToken } from "../crypto";
 import { pg } from "../db";
 import { env, ocEnabled } from "../env";
@@ -26,12 +28,15 @@ export async function ocSignIn(req: Request): Promise<Response> {
   if (!ocEnabled()) return refuse(503, "oc_off", "Sign in with orangecheck isn't set up yet.");
   const input = await readBody(req, 8192);
   if (input instanceof Response) return input;
-  const token = typeof input.token === "string" ? input.token : "";
+  const token = bearerOf(req);
   const link = input.link === true;
-  if (!token) return refuse(400, "bad_request", "No token.");
+  if (!token) return refuse(401, "oc_invalid", "No sign-in came with that. Reload and try again.");
+  // The audience is this site's configured origin, never the request's Origin or Host.
   const checked = await checkOcToken(token, { audience: env().PUBLIC_ORIGIN });
   if (checked.status === "unavailable")
-    return refuse(503, "oc_unavailable", "orangecheck can't be reached. Try again in a minute.");
+    return refuse(503, "oc_unavailable", "orangecheck can't be reached. Try again in a minute.", {
+      reason: checked.reason,
+    });
   if (checked.status !== "valid")
     return refuse(401, "oc_invalid", "That sign-in didn't check out. Try again.");
   const s = checked.session;

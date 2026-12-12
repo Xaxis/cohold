@@ -320,8 +320,9 @@ Signing in decides what a person may see and draft. Only signatures decide what 
             POST /api/auth/verify  code checked once; person created on first sign-in; session
  key        POST /api/auth/challenge -> sign "Sign in to <host>. nonce" -> POST /api/auth/key
             (an unknown key may start a new account: 10 an hour per network)
- orangecheck  popup returns a token -> POST /api/auth/oc: audience = this origin, revocation
-            handle required, jti used once, token revoked after use; links to the signed-in person
+ orangecheck  popup returns a token -> POST /api/auth/oc with it in Authorization: Bearer;
+            audience = the configured origin, revocation handle required, jti used once,
+            token revoked after use; links to the signed-in person
  add a key  POST /api/keys/challenge (signed in) -> key signs a statement naming the person
             -> POST /api/keys
 ```

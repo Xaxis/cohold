@@ -8,6 +8,7 @@
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { bearerOf } from "../bearer.ts";
 import { ACCESS, resourceOf, SCOPES } from "./oauth.ts";
 
 export const CORS: Record<string, string> = {
@@ -124,12 +125,6 @@ export async function readJson(req: Request, max = 16_384): Promise<unknown | Re
   } catch {
     return answer(400, { error: "invalid_client_metadata", error_description: "That isn't JSON." });
   }
-}
-
-/** The bearer token in a request, or null when there is none. */
-export function bearerOf(req: Request): string | null {
-  const m = /^Bearer\s+(\S+)\s*$/i.exec(req.headers.get("authorization") ?? "");
-  return m?.[1] ?? null;
 }
 
 export interface McpDeps<Ctx> {

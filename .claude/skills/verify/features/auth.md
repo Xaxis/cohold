@@ -10,8 +10,11 @@ OrangeCheck; then attach more keys to the account.
 - code: `POST /api/auth/code {"email"}` mails a code; `POST /api/auth/verify {"email","code"}` signs in.
 - key: `POST /api/auth/challenge {}` returns `{id, statement}`; `POST /api/auth/key` with a
   BIP-322 signature of the statement signs in, or joins with `"create":true`.
-- oc: `POST /api/auth/oc {token}`, orangecheck sign-in from the official button
-  (`SignInWithOrangecheck`); needs `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`. With `"link":true`
+- oc: `POST /api/auth/oc {}` with the token in `Authorization: Bearer` (the only place the route
+  reads it; none answers 401 `oc_invalid`, an unreachable orangecheck 503 `oc_unavailable` with
+  its `reason`), orangecheck sign-in from the official button (`SignInWithOrangecheck`); needs
+  `OC_PROJECT_KEY` and `OC_SIGNING_SECRET`. The audience is `PUBLIC_ORIGIN`, never the request's
+  Origin or Host. With `"link":true` in the body
   it links the identity to the signed-in account (`oc-decide.ts`: a session from the last ten
   minutes, an unlinked account, an identity no one else uses).
 - oc unlink: `POST /api/auth/oc/unlink` (fresh session; refused when it is the last way in);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import "@orangecheck/me-client/button.css";
 import { OUTCOME_COPY, SignInWithOrangecheck } from "@orangecheck/me-client/react";
 import { Working } from "@/components/Working";
-import { messageOf, post } from "@/lib/api";
+import { bearer, messageOf, post } from "@/lib/api";
 import { createPasskeyKey, passkeysAvailable, sign, unlockPasskey } from "@/lib/keys";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
@@ -102,7 +102,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     setBusy("oc");
     setError(null);
     try {
-      const r = await post("/api/auth/oc", { token });
+      const r = await post("/api/auth/oc", {}, bearer(token));
       if (r.ok) return go(r.data.new_person === true);
       setError(messageOf(r, "orangecheck sign-in didn't work. Try again."));
     } catch {

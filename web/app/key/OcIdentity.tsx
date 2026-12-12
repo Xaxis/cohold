@@ -4,7 +4,7 @@ import "@orangecheck/me-client/button.css";
 import { OUTCOME_COPY, SignInWithOrangecheck } from "@orangecheck/me-client/react";
 import { useState } from "react";
 import { Working } from "@/components/Working";
-import { messageOf, post } from "@/lib/api";
+import { bearer, messageOf, post } from "@/lib/api";
 
 const short = (did: string) => `${did.slice(0, 11)}…${did.slice(-4)}`;
 
@@ -59,7 +59,7 @@ export function OcIdentity({
 
   const link = (token: string) =>
     act("link", async () => {
-      const r = await post("/api/auth/oc", { token, link: true });
+      const r = await post("/api/auth/oc", { link: true }, bearer(token));
       if (!r.ok) return setError(messageOf(r, "Couldn't link orangecheck."));
       window.location.reload();
     });

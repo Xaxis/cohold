@@ -5,10 +5,15 @@ export interface Answer {
   data: Record<string, unknown>;
 }
 
-export async function call(method: string, path: string, body?: unknown): Promise<Answer> {
+export async function call(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<Answer> {
   const res = await fetch(path, {
     method,
-    headers: body === undefined ? {} : { "content-type": "application/json" },
+    headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
   });
@@ -21,7 +26,11 @@ export async function call(method: string, path: string, body?: unknown): Promis
   return { ok: res.ok, status: res.status, data };
 }
 
-export const post = (path: string, body: unknown = {}) => call("POST", path, body);
+export const post = (path: string, body: unknown = {}, headers?: Record<string, string>) =>
+  call("POST", path, body, headers);
+
+/** An orangecheck sign-in token travels to Cohold's server in this header and nowhere else. */
+export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 /** The server's own sentence when it sent one, the fallback otherwise. */
 export function messageOf(a: Answer, fallback: string): string {
