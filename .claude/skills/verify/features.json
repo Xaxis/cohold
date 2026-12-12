@@ -53,6 +53,7 @@
       "reach": "DELETE http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -147,6 +148,7 @@
       "reach": "GET http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -213,6 +215,7 @@
       "reach": "OPTIONS http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -445,6 +448,7 @@
       "reach": "POST http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
     },

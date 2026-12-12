@@ -7,6 +7,7 @@
 // crammed under the box before it (tools/lib/spacing.ts). axe checks WCAG 2.2 A and AA; a serious
 // or critical finding fails, as does anything the Content-Security-Policy refuses, and any
 // overflowing scroller with an opaque background, which stalls the capture (tools/lib/scrollers.ts).
+// On /signin, a click on "Sign in with orangecheck" must open its window.
 //
 // A page is captured in segments of SEGMENT px, written <page>-<width>-<scheme>-<n>.png from the
 // top (one segment: no -<n>). A single full-page capture wraps under SwiftShader past 8,192 px.
@@ -159,6 +160,22 @@ try {
     if (widthAt390 > 390)
       problem(`${path} scrolls sideways at 390 px (it is ${widthAt390} px wide)`);
     pages.push({ path, status, widthAt390, shots });
+  }
+  // A click on "Sign in with orangecheck" must open its window. Nothing above clicks anything, and
+  // a page can render the button fine while a click on it does nothing.
+  if (PAGES.some(([path]) => path === "/signin")) {
+    const context = await withoutHotReload(await browser.newContext());
+    const page = await context.newPage();
+    await page.goto(`${base}/signin`, { waitUntil: "networkidle" });
+    const button = page.getByRole("button", { name: "Sign in with orangecheck" });
+    if ((await button.count()) > 0) {
+      const opened = page.waitForEvent("popup", { timeout: 10_000 }).catch(() => null);
+      await button.click();
+      const popup = await opened;
+      if (!popup) problem("/signin: clicking Sign in with orangecheck opened no window");
+      else await popup.close();
+    }
+    await context.close();
   }
 } finally {
   await browser.close();

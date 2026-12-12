@@ -310,8 +310,15 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
           ) : null}
           {oc ? (
             <div className="oc-way">
-              {/* The popup opens inside the click; the overlay says so until it answers. */}
-              <div onClickCapture={() => setBusy((b) => b ?? "oc-open")}>
+              {/* The overlay goes up after the button's own click has opened the popup: setting it
+                  any earlier disables the button first, and orangecheck's button then does nothing. */}
+              {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: it only
+                  watches the button inside, whose click fires for Enter and Space too. */}
+              <div
+                onClick={(e) => {
+                  if ((e.target as Element).closest("button")) setBusy((b) => b ?? "oc-open");
+                }}
+              >
                 <SignInWithOrangecheck
                   className="btn"
                   style={{ width: "100%" }}

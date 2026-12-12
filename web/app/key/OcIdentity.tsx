@@ -116,7 +116,13 @@ export function OcIdentity({
           <p style={{ margin: 0 }}>
             Link your orangecheck account to sign in to this Cohold account with it too.
           </p>
-          <div onClickCapture={() => setBusy((b) => b ?? "oc-open")}>
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: it only
+              watches the button inside, whose click fires for Enter and Space too. */}
+          <div
+            onClick={(e) => {
+              if ((e.target as Element).closest("button")) setBusy((b) => b ?? "oc-open");
+            }}
+          >
             <SignInWithOrangecheck
               className="btn"
               label="Continue with orangecheck"

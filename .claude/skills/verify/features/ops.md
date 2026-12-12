@@ -32,7 +32,8 @@ from it.
   and `sign_out` (every session and every connected app, `endAllSessions`).
 - shots: `tools/site/shots.ts --url <origin> --out <dir>` captures every sitemap page at
   1440 and 390 px, light and dark, and fails on axe serious or critical findings, sideways
-  scroll, a missing gutter, or a CSP refusal.
+  scroll, a missing gutter, a CSP refusal, or a click on /signin's "Sign in with orangecheck"
+  that opens no window.
 
 ## How to reach it
 

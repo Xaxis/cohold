@@ -79,7 +79,8 @@ after any failure.
 - **Pages:** fetch the route and read the text, or run
   `node tools/site/shots.ts --url http://localhost:$PORT --out <dir>`: every sitemap page
   at 1440 and 390 px, light and dark, with axe (WCAG 2.2 AA), side-scroll and gutter
-  checks. Run it through the heavy-job wrapper. Browsers stay on SwiftShader.
+  checks, and a click on /signin's orangecheck button that must open its window. Run it
+  through the heavy-job wrapper. Browsers stay on SwiftShader.
 - **API and the whole signed flow:** `node --env-file=../.env scripts/smoke.ts
   http://localhost:$PORT "Smoke Test <name>"` (from `web/`) drives join, draft, invite,
   freeze, both founders signing, a vote, both ballots and the result, with real BIP-322

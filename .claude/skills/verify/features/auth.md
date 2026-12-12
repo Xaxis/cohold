@@ -103,6 +103,11 @@ address to the orangecheck lead session for purge.
 - A key join and an orangecheck join each make the account in one write; the loser of a race for
   the same key or identity signs in to the winner's account.
 - Linking orangecheck mails the account a notice (`ocLinkedMail`), as adding a key does.
+- The "Connecting to orangecheck" overlay goes up from a bubbling `onClick` on the button's
+  wrapper, after `SignInWithOrangecheck`'s own click has opened the popup. Raised any earlier (a
+  capture handler), it disables the button first, and orangecheck's button returns without
+  opening anything: the overlay then spins over no window. `tools/site/shots.ts` clicks it on
+  every deploy.
 - Suspended accounts (`people.suspended_at`, set from /admin) are refused at every sign-in, and
   while the owner has closed sign-ups no new account is made by any route (`joinClosed`).
 - To check the freshness rule, age the session in the database
