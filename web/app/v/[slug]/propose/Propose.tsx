@@ -294,6 +294,7 @@ export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: 
         {kind === "amend" ? (
           <CharterEditor
             charter={charter}
+            base={s.charter}
             onChange={(c) => setCharter({ ...c, version: s.charter.version + 1 })}
           />
         ) : null}

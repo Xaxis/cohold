@@ -357,11 +357,12 @@ try {
   await a.page.goto(`${base}/signin`);
   await joinWithPasskey(a);
   await reach(a.page, /\/home$/, "home page after joining");
-  await see(a.page, a.page.getByText(`Signed in as ${A_NAME}`), "A signed in");
-  // Joining with a passkey makes the signing key too, so home must not ask for one.
+  await see(a.page, a.page.getByRole("heading", { name: A_NAME, level: 1 }), "A's desk");
+  // Joining with a passkey makes the signing key too, so the desk marks that step done.
   check(
-    (await a.page.getByText("You have no signing key yet").count()) === 0,
-    "home asks A for a signing key after a passkey join",
+    (await a.page.locator("li", { hasText: "Make your signing key" }).getByText("Done").count()) ===
+      1,
+    "the desk asks A for a signing key after a passkey join",
   );
   await shot(a.page, "a-home");
   a.address = await passkeyKey(a);
@@ -369,9 +370,16 @@ try {
 
   step = "1. A starts the venture and sets two founders";
   await a.page.goto(`${base}/home`);
-  await press(a.page.getByRole("button", { name: "Start a venture" }));
+  await press(a.page.getByRole("button", { name: "Start a venture" }).first());
   await reach(a.page, /\/drafts\/d_\w+$/, "charter builder");
   const draft = new URL(a.page.url()).pathname;
+  // A fresh draft is the default charter: every decision line, and none marked as changed.
+  const rules = section(a.page, "Who decides what");
+  await see(a.page, rules.getByText("An ordinary resolution", { exact: true }), "decision lines");
+  check(
+    (await rules.getByText("changed", { exact: true }).count()) === 0,
+    "a fresh draft marks default decisions as changed",
+  );
   const venture = section(a.page, "The venture");
   await enter(venture.getByLabel("Name", { exact: true }), VENTURE);
   await enter(

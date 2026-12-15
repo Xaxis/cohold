@@ -36,7 +36,10 @@ and has both founders sign. Proves it when it prints the formation id and the ve
 becomes public at `/v/<slug>`.
 
 In a browser: open `/drafts/<id>`, change a founder's shares, wait a second, reload: the
-change persisted. Set removal to "founders decide": a danger finding appears.
+change persisted. Under "Who decides what" each decision is one line (its dots and "34 vote, 18
+yes"); a fresh draft shows no "changed" mark. Press Change on "Removing a founder without cause",
+choose "Founders decide": the line gains "changed", and a danger finding appears. In an amendment
+(`/v/<slug>/propose`), "changed" is measured against the venture's current charter.
 
 ## Gotchas
 

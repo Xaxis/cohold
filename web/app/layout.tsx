@@ -148,6 +148,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <li>
                     <Link href="/v/demo-co">The demo venture</Link>
                   </li>
+                  <li>
+                    <Link href="/pricing">Pricing</Link>
+                  </li>
                 </ul>
               </nav>
               <nav aria-label="Check">
@@ -161,6 +164,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </li>
                   <li>
                     <Link href="/privacy">Privacy</Link>
+                  </li>
+                  <li>
+                    <Link href="/terms">Terms</Link>
                   </li>
                   <li>
                     <a href="/api/witness">The witness key</a>

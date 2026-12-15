@@ -54,8 +54,11 @@ export function crampedBlocks(): string[] {
         : next && lays && visible(next) && first && visible(first) && boxed(first)
           ? first
           : null;
-    if (box) {
-      const gap = box.getBoundingClientRect().top - hr.bottom;
+    // A label beside its box in a row (a caption and a stamp) introduces nothing below it.
+    const br = box?.getBoundingClientRect();
+    const beside = br ? br.left >= hr.right || br.right <= hr.left : false;
+    if (box && br && !beside) {
+      const gap = br.top - hr.bottom;
       if (gap < 6) out.push(`${name(h)} sits ${Math.round(gap)} px above ${name(box)}`);
     }
     // The box before a section heading, in the same column.

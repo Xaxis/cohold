@@ -418,8 +418,8 @@ export function VentureLive({
                             <TallyGlyph t={t} size={92} />
                             <figcaption>
                               <b>The count</b>
-                              yes {pctOf(t.yes, t.yes + t.no || 1)} of yes and no · turnout{" "}
-                              {pctOf(cast, t.total)}
+                              {pctOf(t.yes, t.yes + t.no || 1)} said yes · {pctOf(cast, t.total)}{" "}
+                              took part
                             </figcaption>
                           </figure>
                         </div>

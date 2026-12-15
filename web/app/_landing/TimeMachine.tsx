@@ -80,6 +80,15 @@ const monthOf = (h: number, tip: number, now: number) =>
     timeZone: "UTC",
   });
 
+/** "2 years, 4 months": how long a venture has run, in words that read at a glance. */
+function age(blocks: number): string {
+  const years = Math.floor(blocks / BLOCKS_PER_YEAR);
+  const months = Math.floor((blocks % BLOCKS_PER_YEAR) / BLOCKS_PER_MONTH);
+  const y = years ? `${String(years)} year${years === 1 ? "" : "s"}` : "";
+  const m = months ? `${String(months)} month${months === 1 ? "" : "s"}` : "";
+  return [y, m].filter(Boolean).join(", ") || "under a month";
+}
+
 export function TimeMachine({ tip, now }: { tip: number; now: number }) {
   const formed = tip - 30 * 144;
   const min = formed - 2 * BLOCKS_PER_MONTH;
@@ -167,7 +176,7 @@ export function TimeMachine({ tip, now }: { tip: number; now: number }) {
             <span className="tm-date">
               {monthOf(h, tip, now)}
               {since >= 0
-                ? ` · ${since < BLOCKS_PER_MONTH ? "just formed" : `${(since / BLOCKS_PER_YEAR).toFixed(1)} years in`}`
+                ? ` · ${since < BLOCKS_PER_MONTH ? "just formed" : `${age(since)} in`}`
                 : " · before formation"}
             </span>
           </div>

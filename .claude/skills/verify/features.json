@@ -679,6 +679,14 @@
       ]
     },
     {
+      "id": "page:/pricing",
+      "kind": "page",
+      "entry": "web/app/pricing/page.tsx",
+      "reach": "http://localhost:$PORT/pricing",
+      "area": "pricing",
+      "tests": []
+    },
+    {
       "id": "page:/privacy",
       "kind": "page",
       "entry": "web/app/privacy/page.tsx",
@@ -705,6 +713,14 @@
         "web/test/mcp.test.ts",
         "web/test/tracker.test.ts"
       ]
+    },
+    {
+      "id": "page:/terms",
+      "kind": "page",
+      "entry": "web/app/terms/page.tsx",
+      "reach": "http://localhost:$PORT/terms",
+      "area": "terms",
+      "tests": []
     },
     {
       "id": "page:/v/[slug]",

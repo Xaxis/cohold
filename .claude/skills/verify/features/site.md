@@ -3,7 +3,7 @@
 The landing and explainer pages, the plumbing a host needs, and the job that keeps
 OpenTimestamps proofs moving.
 
-<!-- covers: page:/, page:/how, page:/privacy, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
+<!-- covers: page:/, page:/how, page:/privacy, page:/pricing, page:/terms, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
 
 ## Sub-features
 
@@ -18,10 +18,14 @@ OpenTimestamps proofs moving.
     play, vesting from the protocol's own `timeVested`;
   - "How a venture forms": `Story.tsx`, four scenes that change as the steps scroll past (on a
     phone each step carries its scene);
+  - "Your assistant drafts. Only your key signs.": `AgentDesk.tsx`, an exchange in which an
+    assistant connected over MCP prepares a vote under the default charter; the record reads "Not
+    binding yet" until "Sign with your passkey" stamps it "Signed" (nothing is sent);
   - "Rebuild it yourself": `Replay.tsx` types out the verifier's real lines for the venture
     (built on the server from its confirmed state, in `verify/cli.ts`'s words), then the two
-    state-root seals slide together (`SealLock`);
-  - a closing call to action.
+    state-root seals slide together (`SealLock`). Its switch "Cohold is gone" retypes the same
+    lines from `./<slug>.bundle.json` (the verifier reads a saved bundle) and the seals still lock;
+  - a closing call to action, with the pilot and pricing line from `web/lib/pricing.ts`.
 - design system:
   - tokens and the base components are in `web/app/globals.css`: paper by day, the vault by night,
     and `.vault` forces the night palette on a band;
@@ -43,6 +47,14 @@ OpenTimestamps proofs moving.
   the person's choices (join without email, the orangecheck identity, `?ov_ignore=1`). Keep it in
   step with what the code sends: Connect (`connect.ts`), mail, the console's tracker (`ops.ts`),
   OpenTimestamps and the verifier's block explorers.
+- pricing: `/pricing` ("One price per venture."): `PriceMeter.tsx` lets the reader drag a
+  venture's owners (2 to 500) and what it has raised; the seal's price changes only when owners
+  pass 25 (Open, $0, to Register), never with the raise. Then the three plans as certificates (what
+  ships during 2027 is tagged "2027"), what Cohold never charges for, questions, and a start. Every
+  price and the pilot's end come from `web/lib/pricing.ts`; nothing bills yet (the pilot is free).
+- terms: `/terms` ("The terms, set out like a charter"): numbered clauses in the charter's own
+  style (`.charter`), in sections linked from a contents list. They quote the pilot's end from
+  `web/lib/pricing.ts`.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per
@@ -64,12 +76,17 @@ Static: `pnpm typecheck`, `pnpm lint`.
 Runtime:
 
 ```sh
-for u in / /how /api/health /api/witness /robots.txt /sitemap.xml /manifest.webmanifest /no-such; do
+for u in / /how /pricing /terms /api/health /api/witness /robots.txt /sitemap.xml /manifest.webmanifest /no-such; do
   printf "%s " $u; curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT$u; done
 curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT/api/cron/anchors          # 401
 S="$(grep '^CRON_SECRET=' .env | cut -d= -f2- | tr -d '"')"
 curl -s -H "authorization: Bearer $S" localhost:$PORT/api/cron/anchors
 ```
+
+Pricing and the landing's two demos, by hand in a browser: on `/pricing` drag Owners past 25 and
+the seal turns from "Open $0" to "Register $990"; drag "Raised so far" and only the sentence under
+it changes. On `/`, "Sign with your passkey" stamps the prepared vote "Signed", and "Cohold is
+gone" retypes the verifier from `./demo-co.bundle.json` to the same root.
 
 Proves it when: every page answers 200 and `/no-such` 404; the cron answers 401 without the
 secret, and with it a body like

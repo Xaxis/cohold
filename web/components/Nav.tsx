@@ -18,6 +18,9 @@ export function Nav({ signedIn, owner = false }: { signedIn: boolean; owner?: bo
       <Link href="/how" className="wide" aria-current={here("/how")}>
         How it works
       </Link>
+      <Link href="/pricing" className="wide" aria-current={here("/pricing")}>
+        Pricing
+      </Link>
       {owner ? (
         <Link href="/admin" className="wide" aria-current={here("/admin")}>
           Admin

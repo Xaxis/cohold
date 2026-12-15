@@ -5,10 +5,12 @@ import { fmt, short } from "@/components/format";
 import { Reveal } from "@/components/Reveal";
 import { RuleGlyph } from "@/components/RuleGlyph";
 import { Seal } from "@/components/Seal";
+import { PILOT_ENDS } from "@/lib/pricing";
 import { ruleCounts } from "@/lib/votes";
 import { getViewer } from "@/server/auth/viewer";
 import { ventureView } from "@/server/register/store";
 import { findVenture, listedVentures } from "@/server/ventures";
+import { AgentDesk } from "./_landing/AgentDesk";
 import { BindArt, FoldArt, KeepArt, KeyArt, TermArt, WordsArt } from "./_landing/Art";
 import { Replay } from "./_landing/Replay";
 import { Story } from "./_landing/Story";
@@ -391,6 +393,31 @@ export default async function Landing() {
         </div>
       </section>
 
+      <section className="section agent-band" aria-labelledby="agent-title">
+        <div className="wrap agent-grid">
+          <Reveal className="section-head">
+            <p className="kicker">Your AI, your signature</p>
+            <h2 id="agent-title">
+              Your assistant drafts. <em>Only your key signs.</em>
+            </h2>
+            <p className="lede">
+              Connect Claude, ChatGPT or any MCP client to your Cohold account. It can read your
+              registers, draft a charter, open a vote or prepare a ballot. Nothing it prepares binds
+              anyone until you sign it, on your own device.
+            </p>
+            <p className="agent-url">
+              <span className="label">Connect at</span> <code>https://cohold.space/mcp</code>
+            </p>
+          </Reveal>
+          <AgentDesk
+            venture={shown?.v.name ?? "Demo Co."}
+            rule={said.get("decisions.general") ?? ""}
+            glyph={<RuleGlyph rule={charter.decisions.general} size={96} />}
+            id={entries.find((e) => e.type === "proposal")?.id ?? id}
+          />
+        </div>
+      </section>
+
       <section className="vault band section verify-band" aria-labelledby="verify-title">
         <div className="wrap">
           <Reveal className="section-head">
@@ -431,6 +458,11 @@ export default async function Landing() {
                 </Link>
               ) : null}
             </div>
+            <p className="closing-price">
+              Free for everyone until {PILOT_ENDS}. After that, still free up to 25 owners, then one
+              flat price per venture, never a cut of what you raise.{" "}
+              <Link href="/pricing">See pricing</Link>
+            </p>
             <p className="closing-note">
               Today Cohold runs a venture&apos;s ownership and governance: charters, founder shares,
               vesting and binding votes. Selling shares to outside investors comes next. It needs a

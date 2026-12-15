@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
 import { Seal } from "@/components/Seal";
+import { getViewer } from "@/server/auth/viewer";
 import { listedVentures } from "@/server/ventures";
 
 export const metadata: Metadata = { title: "Ventures" };
 
 export default async function Ventures() {
-  const list = await listedVentures();
+  const [list, viewer] = await Promise.all([listedVentures(), getViewer().catch(() => undefined)]);
+  const start = viewer ? "/home" : "/signin?next=/home";
   return (
     <div className="wrap">
       <header className="section-head page-head">
@@ -41,6 +43,23 @@ export default async function Ventures() {
               </Link>
             </Reveal>
           ))}
+          {/* The next line of the register, left blank for whoever forms next. */}
+          <Reveal as="li" delay={(list.length % 3) * 70}>
+            <Link href={start} className="v-card v-next">
+              <span className="v-card-top">
+                <span>Certificate of ownership</span>
+                <span className="mono">No. ________</span>
+              </span>
+              <Seal hex="the-next-venture" size={120} label="YOURS NEXT" className="dim" />
+              <strong>Your venture</strong>
+              <span className="v-card-tag">
+                Draft a charter, invite your co-founders, sign. Free while you&apos;re small.
+              </span>
+              <span className="v-card-go">
+                Start a venture <span aria-hidden="true">→</span>
+              </span>
+            </Link>
+          </Reveal>
         </ul>
       ) : (
         <div className="v-ghost">

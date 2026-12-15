@@ -12,6 +12,7 @@ import {
   DECISION_NAMES,
   type DecisionKey,
   type DecisionRule,
+  defaultCharter,
 } from "@cohold/protocol";
 import { useState } from "react";
 import { ruleCounts } from "@/lib/votes";
@@ -231,14 +232,31 @@ export function RuleEditor({
   );
 }
 
+/** Two rules that decide alike, whatever order their fields were stored in. */
+function sameRule(a: DecisionRule, b: DecisionRule): boolean {
+  if (a.by !== b.by) return false;
+  if (a.by === "founders" || b.by === "founders") return true;
+  return (
+    a.threshold_bp === b.threshold_bp &&
+    a.quorum_bp === b.quorum_bp &&
+    a.founder_consent === b.founder_consent
+  );
+}
+
 export function CharterEditor({
   charter: c,
   onChange,
+  base,
 }: {
   charter: Charter;
   onChange: (c: Charter) => void;
+  /** What "changed" is measured against: the defaults for a draft, the current charter for an amendment. */
+  base?: Charter;
 }) {
   const setC = (f: (c: Charter) => Charter) => onChange(f(structuredClone(c)));
+  const from = base ?? defaultCharter();
+  // One decision's editor open at a time; the rest read as a line each.
+  const [open, setOpen] = useState<DecisionKey | null>(null);
   return (
     <>
       <section className="card stack">
@@ -307,19 +325,53 @@ export function CharterEditor({
           A vote passes when yes is more than the threshold of the votes cast, and enough votes were
           cast to meet the quorum. Founders vote their shares like everyone else.
         </p>
-        {KEYS.map((k) => (
-          <RuleEditor
-            key={k}
-            k={k}
-            rule={c.decisions[k]}
-            onChange={(r) =>
-              setC((x) => {
-                x.decisions[k] = r;
-                return x;
-              })
-            }
-          />
-        ))}
+        <ul className="rule-rows">
+          {KEYS.map((k) => {
+            const r = c.decisions[k];
+            const changed = !sameRule(r, from.decisions[k]);
+            const name = DECISION_NAMES[k].charAt(0).toUpperCase() + DECISION_NAMES[k].slice(1);
+            return (
+              <li key={k} className={open === k ? "open" : undefined}>
+                <div className="rule-row">
+                  <RuleGlyph rule={r} size={48} />
+                  <span className="rule-row-say">
+                    <strong>{name}</strong>
+                    <span className="small muted">
+                      {r.by === "founders"
+                        ? "Founders decide: every seated founder must agree."
+                        : `${String(ruleCounts(r).cast)} vote, ${String(ruleCounts(r).yes)} yes${r.founder_consent ? ", and every founder agrees" : ""}`}
+                    </span>
+                  </span>
+                  {changed ? <span className="pill warn">changed</span> : null}
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    aria-expanded={open === k}
+                    aria-controls={`rule-${k}`}
+                    onClick={() => setOpen(open === k ? null : k)}
+                  >
+                    {open === k ? "Done" : "Change"}
+                    <span className="sr-only"> {DECISION_NAMES[k]}</span>
+                  </button>
+                </div>
+                {open === k ? (
+                  <div id={`rule-${k}`}>
+                    <RuleEditor
+                      k={k}
+                      rule={r}
+                      onChange={(next) =>
+                        setC((x) => {
+                          x.decisions[k] = next;
+                          return x;
+                        })
+                      }
+                    />
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
         <div className="fields">
           <Span
             id="minp"
