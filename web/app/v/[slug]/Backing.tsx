@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fmt } from "@/components/format";
+import { fmt, stamp } from "@/components/format";
 import { Qr } from "@/components/Qr";
 import { call, messageOf, post } from "@/lib/api";
 
@@ -476,7 +476,7 @@ function FounderTools(p: Props) {
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {p.unconfirmed.map((s) => (
               <li key={s.id}>
-                {s.name}, {fmt(s.amount_sats ?? 0)} sats, {new Date(s.when).toLocaleString()}{" "}
+                {s.name}, {fmt(s.amount_sats ?? 0)} sats, {stamp(s.when)}{" "}
                 <button
                   type="button"
                   className="btn ghost small"

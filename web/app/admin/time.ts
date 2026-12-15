@@ -14,13 +14,3 @@ export function ago(iso: string | null | undefined, now = Date.now()): string {
     year: "numeric",
   });
 }
-
-export const stamp = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    timeZoneName: "short",
-  });

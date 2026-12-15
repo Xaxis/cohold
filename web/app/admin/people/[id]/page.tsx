@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { stamp } from "@/components/format";
 import { Seal } from "@/components/Seal";
 import { person } from "@/server/admin";
 import { requireOwner } from "@/server/owner";
 import { Act } from "../../Act";
 import { Describe } from "../../Describe";
-import { ago, stamp } from "../../time";
+import { ago } from "../../time";
 
 export const metadata: Metadata = { title: "A person" };
 export const dynamic = "force-dynamic";

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { stamp } from "@/components/format";
 import { actionFamilies, activity } from "@/server/admin";
 import { requireOwner } from "@/server/owner";
 import { Describe } from "../Describe";
-import { stamp } from "../time";
 
 export const metadata: Metadata = { title: "Activity" };
 export const dynamic = "force-dynamic";

@@ -72,13 +72,21 @@ async function forgetIdentities(people: { id: string; did: string }[]): Promise<
   if (people.length === 0) return;
   const apiKey = process.env.OCHK_CONNECT_KEY;
   const left: string[] = [];
-  let gone = 0;
+  const gone: string[] = [];
   for (const p of people) {
-    const r = apiKey ? await connectDelete({ apiKey, userId: p.id }).catch(() => null) : null;
-    if (r?.ok || (r && !r.ok && r.reason === "unknown_user")) gone++;
-    else left.push(p.did);
+    const r = apiKey
+      ? await connectDelete({ apiKey, userId: p.id }).catch((e: unknown) => ({
+          ok: false as const,
+          reason: e instanceof Error ? e.message : String(e),
+        }))
+      : { ok: false as const, reason: "no OCHK_CONNECT_KEY" };
+    if (r.ok || r.reason === "unknown_user") gone.push(p.did);
+    else left.push(`${p.did} (${r.reason})`);
   }
-  console.log(`forget-venture: deleted ${String(gone)} orangecheck identities`);
+  // In full, so the run's output can tell orangecheck which accounts were a test run's.
+  console.log(
+    `forget-venture: deleted ${String(gone.length)} orangecheck identities${gone.length ? `: ${gone.join(" ")}` : ""}`,
+  );
   if (left.length)
     console.log(`forget-venture: orangecheck identities left for purge: ${left.join(" ")}`);
 }
