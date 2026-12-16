@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@cohold/protocol"],
   turbopack: { root: repoRoot },
   outputFileTracingRoot: repoRoot,
+  // The fonts a shared link's picture is set in (components/OgCard.tsx reads them at request time).
+  outputFileTracingIncludes: { "/**/opengraph-image*": ["./assets/og/*"] },
   // The commit a deploy was built from, printed in every page's head (tools/site/deploy.sh checks it).
   env: { COHOLD_BUILD: process.env.COHOLD_BUILD?.trim() || "dev" },
   async headers() {

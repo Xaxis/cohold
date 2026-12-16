@@ -153,6 +153,14 @@
       ]
     },
     {
+      "id": "api:GET /opengraph-image",
+      "kind": "api",
+      "entry": "web/app/opengraph-image.tsx",
+      "reach": "GET http://localhost:$PORT/opengraph-image",
+      "area": "opengraph-image",
+      "tests": []
+    },
+    {
       "id": "api:GET /robots.txt",
       "kind": "api",
       "entry": "web/app/robots.ts",
@@ -181,6 +189,14 @@
       "kind": "api",
       "entry": "web/app/v/[slug]/bundle.json/route.ts",
       "reach": "GET http://localhost:$PORT/v/[slug]/bundle.json",
+      "area": "v",
+      "tests": []
+    },
+    {
+      "id": "api:GET /v/[slug]/opengraph-image",
+      "kind": "api",
+      "entry": "web/app/v/[slug]/opengraph-image.tsx",
+      "reach": "GET http://localhost:$PORT/v/[slug]/opengraph-image",
       "area": "v",
       "tests": []
     },

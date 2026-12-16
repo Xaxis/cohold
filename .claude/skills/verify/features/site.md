@@ -3,7 +3,7 @@
 The landing and explainer pages, the plumbing a host needs, and the job that keeps
 OpenTimestamps proofs moving.
 
-<!-- covers: page:/, page:/how, page:/privacy, page:/pricing, page:/terms, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
+<!-- covers: page:/, page:/how, page:/privacy, page:/pricing, page:/terms, api:GET /opengraph-image, api:GET /v/[slug]/opengraph-image, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
 
 ## Sub-features
 
@@ -67,6 +67,14 @@ OpenTimestamps proofs moving.
 - terms: `/terms` ("The terms, set out like a charter"): numbered clauses in the charter's own
   style (`.charter`), in sections linked from a contents list. They quote the pilot's end from
   `web/lib/pricing.ts`.
+- link previews: `/opengraph-image` (every page without its own) and `/v/<slug>/opengraph-image`
+  (a venture's name, tagline, seal, ownership split and formation block, from its register) are
+  1200x630 PNGs drawn by `web/components/OgCard.tsx` in the site's own type (WOFF files and their
+  OFL licences in `web/assets/og`, traced into the route by `next.config.ts`). The seal is the same
+  geometry as `Seal.tsx` (`lib/seal.ts`), written out as SVG: Next refuses `react-dom/server` in app
+  code. Pages carry `og:image` and `twitter:card` `summary_large_image`. Check:
+  `curl -s -o /tmp/og.png -w "%{http_code} %{content_type}\n" localhost:$PORT/v/demo-co/opengraph-image`
+  answers `200 image/png`; open the file and see Demo Co.'s name, seal and 60/40 bar.
 - health: `/api/health` answers `{"ok":true,"build":"<sha or dev>"}`; `ok` means the database answered.
 - robots, sitemap (static pages plus listed ventures), manifest.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per

@@ -7,12 +7,14 @@ import {
   DECISION_NAMES,
   type DecisionKey,
   type ProposalBody,
+  ruleText,
   type VentureState,
 } from "@cohold/protocol";
 import { useMemo, useState } from "react";
 import { CharterEditor, Span } from "@/components/CharterEditor";
 import { fmt } from "@/components/format";
 import { ActionConsequences } from "@/components/RecordSummary";
+import { RuleGlyph } from "@/components/RuleGlyph";
 import { messageOf, post } from "@/lib/api";
 import { STANDARD_VESTING } from "@/lib/draft";
 import { DECISIONS_FOR, KIND_WORDS, type Kind } from "@/lib/proposals";
@@ -309,6 +311,17 @@ export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: 
           overflowY: "auto",
         }}
       >
+        <section className="card stack">
+          <p className="kicker" style={{ margin: 0 }}>
+            How it&apos;s decided
+          </p>
+          <div className="prop-rule">
+            <RuleGlyph rule={s.charter.decisions[decision]} size={96} />
+            <p style={{ margin: 0 }}>
+              For {DECISION_NAMES[decision]}, {ruleText(s.charter.decisions[decision])}.
+            </p>
+          </div>
+        </section>
         <section className="card stack">
           <p className="kicker" style={{ margin: 0 }}>
             If it passes

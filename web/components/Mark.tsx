@@ -8,8 +8,9 @@ const petals = (rot: number) => {
   }
   return d;
 };
-const A = petals(0);
-const B = petals(Math.PI / 6);
+/** The rosette's two interlaced petal paths, in a -16..16 box (also drawn by OgCard). */
+export const MARK_PETALS = [petals(0), petals(Math.PI / 6)] as const;
+const [A, B] = MARK_PETALS;
 
 export function Mark({ size = 24 }: { size?: number }) {
   return (

@@ -1087,6 +1087,20 @@ a.v-row:hover strong {
   min-width: 0;
 }
 
+/* Proposing a vote: the rule it will be decided by, drawn beside its sentence. */
+.prop-rule {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  font-weight: 500;
+}
+/* A unit chosen beside a number keeps room for its longest word. */
+.fields select,
+.row > select {
+  min-width: 7.5em;
+}
+
 /* A name that is saved says so beside the field, in place of the button that saved it. */
 .saved-mark {
   flex: none;

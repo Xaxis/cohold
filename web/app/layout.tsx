@@ -35,9 +35,11 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_ORIGIN ?? "https://cohold.space"),
-  title: { default: "Cohold: own what you back", template: "%s · Cohold" },
+  title: { default: "Cohold: the cap table nobody can quietly edit", template: "%s · Cohold" },
   description:
-    "Raise money by selling real ownership, under one signed charter that binds founders too. Every share, vote and rule is checkable against Bitcoin by anyone.",
+    "A venture's shares, charter and votes, kept as records its owners sign with Bitcoin keys. One charter binds founders too, and anyone can check every line against Bitcoin.",
+  openGraph: { siteName: "Cohold", type: "website" },
+  twitter: { card: "summary_large_image" },
   other: {
     "cohold-build": process.env.COHOLD_BUILD ?? "dev",
     // Proves to ochk.app that Cohold's orangecheck project owns this domain (public by design).

@@ -105,6 +105,24 @@ main:has(.v-head) {
   }
 }
 
+/* At the tip, "Now" is where the reader already is: it reads as a live mark, not a dead button. */
+.travel .btn[disabled] {
+  opacity: 1;
+  border-color: transparent;
+  color: var(--brass);
+  cursor: default;
+}
+.travel .btn[disabled]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--brass);
+}
+.travel .btn[disabled]:hover {
+  background: transparent;
+  color: var(--brass);
+}
+
 /* The ruler's readout: vermilion when it projects ahead, brass for now and the past. */
 .travel output.ahead b {
   color: var(--seal-ink);
