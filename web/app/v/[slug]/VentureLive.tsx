@@ -21,7 +21,7 @@ import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
 import { SealLock } from "@/components/SealLock";
 import { clocksOf } from "@/lib/clocks";
-import { ruleCounts } from "@/lib/votes";
+import { ruleShort } from "@/lib/votes";
 import { EmbedBadge } from "./EmbedBadge";
 
 export interface WireRecord {
@@ -216,6 +216,20 @@ export function VentureLive({
               Now
             </button>
           </div>
+          <p className="ruler-legend" aria-hidden="true">
+            <span>
+              <i /> a signed record
+            </span>
+            <span>
+              <i className="clk" /> a clock falls due
+            </span>
+            <span>
+              <i className="vote" /> a vote closes
+            </span>
+            <span>
+              <i className="now" /> now
+            </span>
+          </p>
           <span id="at-keys" className="sr-only">
             Arrow keys move a day. Square brackets move a month, curly braces a year, n returns to
             now.
@@ -250,7 +264,7 @@ export function VentureLive({
               <h2 id="own-h">Who owns it</h2>
               <p className="num">
                 {fmt(s.totals.outstanding)} shares and {fmt(s.totals.votes)} votes at block{" "}
-                {fmt(at)}. Solid: vested. Pale: still vesting.
+                {fmt(at)}. Each owner's bar fills as their shares vest.
               </p>
             </header>
             <div className="own">
@@ -289,7 +303,11 @@ export function VentureLive({
                               <i style={{ width: pctOf(h.vested, h.outstanding) }} />
                             </span>
                             <span className="small muted num">
-                              {fmt(h.vested)} vested ({pctOf(h.vested, h.outstanding, 0)})
+                              {h.vested === 0
+                                ? "nothing vested yet"
+                                : h.vested >= h.outstanding
+                                  ? "fully vested"
+                                  : `${fmt(h.vested)} vested (${pctOf(h.vested, h.outstanding, 0)})`}
                             </span>
                           </td>
                           <td className="r pct">{pctOf(h.votes_bp, 10_000, 2)}</td>
@@ -388,9 +406,7 @@ export function VentureLive({
                             <RuleGlyph rule={p.rule} size={92} />
                             <figcaption>
                               <b>The rule</b>
-                              {p.rule.by === "founders"
-                                ? "every founder agrees"
-                                : `at least ${String(ruleCounts(p.rule).cast)} of 100 take part, ${String(ruleCounts(p.rule).yes)} say yes`}
+                              {ruleShort(p.rule)}
                             </figcaption>
                           </figure>
                           <span className="vs" aria-hidden="true">
@@ -530,17 +546,12 @@ export function VentureLive({
                 <ul className="plain decide-grid">
                   {(Object.keys(DECISION_NAMES) as (keyof typeof DECISION_NAMES)[]).map((k) => {
                     const r = s.charter.decisions[k];
-                    const c = ruleCounts(r);
                     return (
                       <li key={k}>
                         <RuleGlyph rule={r} size={54} />
                         <span>
                           <span className="d-name">{DECISION_NAMES[k]}</span>
-                          <span className="d-count num">
-                            {r.by === "founders"
-                              ? "every founder"
-                              : `${String(c.cast)} vote · ${String(c.yes)} yes`}
-                          </span>
+                          <span className="d-count">{ruleShort(r)}</span>
                         </span>
                       </li>
                     );

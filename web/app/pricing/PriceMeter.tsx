@@ -38,20 +38,6 @@ export function PriceMeter() {
             onChange={(e) => setOwners(Number(e.target.value))}
           />
         </div>
-        <div className="pr-field">
-          <label htmlFor={raiseId}>
-            Raised so far <b className="num">{usd(raised)}</b>
-          </label>
-          <input
-            id={raiseId}
-            type="range"
-            min={0}
-            max={RAISES.length - 1}
-            value={raiseAt}
-            aria-valuetext={usd(raised)}
-            onChange={(e) => setRaiseAt(Number(e.target.value))}
-          />
-        </div>
         {/* One dot per owner: the first 25 in the ink of Open, every one after in brass. */}
         <div className="pr-dots" aria-hidden="true">
           {Array.from({ length: owners }, (_, i) => (
@@ -70,6 +56,20 @@ export function PriceMeter() {
             <i className="on more" /> every owner after
           </span>
         </p>
+        <div className="pr-field">
+          <label htmlFor={raiseId}>
+            Raised so far <b className="num">{usd(raised)}</b>
+          </label>
+          <input
+            id={raiseId}
+            type="range"
+            min={0}
+            max={RAISES.length - 1}
+            value={raiseAt}
+            aria-valuetext={usd(raised)}
+            onChange={(e) => setRaiseAt(Number(e.target.value))}
+          />
+        </div>
       </div>
 
       <div className="pr-price" aria-live="polite">

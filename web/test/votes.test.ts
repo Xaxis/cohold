@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defaultCharter } from "@cohold/protocol";
-import { dots, ruleCounts } from "../lib/votes.ts";
+import { dots, ruleCounts, ruleShort } from "../lib/votes.ts";
 
 const d = defaultCharter().decisions;
 
@@ -40,4 +40,16 @@ test("a count becomes whole dots: never more than 100, and any part above zero s
   const partial = dots([6_000_000, 1_000_000, 0], 10_000_000);
   assert.deepEqual(partial, [60, 10, 0]);
   assert.deepEqual(dots([5, 5, 5], 0), [0, 0, 0]);
+});
+
+test("a rule's caption says its turnout and its yes share the way people say them", () => {
+  const d = defaultCharter().decisions;
+  assert.equal(ruleShort(d.general), "a third take part, over half say yes");
+  assert.equal(ruleShort(d.founder_remove), "half take part, over two thirds say yes");
+  assert.equal(ruleShort(d.amend), "half take part, over three quarters say yes");
+  assert.equal(ruleShort({ by: "founders" }), "every founder agrees");
+  assert.equal(
+    ruleShort({ by: "vote", threshold_bp: 6000, quorum_bp: 0, founder_consent: true }),
+    "any turnout, over 60% say yes, every founder agrees",
+  );
 });

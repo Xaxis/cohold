@@ -13,6 +13,25 @@ export function ruleCounts(rule: DecisionRule): { cast: number; yes: number } {
   return { cast, yes };
 }
 
+/** A share of votes as people say it: "a third", "half", "two thirds", or a percentage. */
+function share(bp: number): string {
+  if (bp === 3333 || bp === 3334) return "a third";
+  if (bp === 5000) return "half";
+  if (bp === 6666 || bp === 6667) return "two thirds";
+  if (bp === 7500) return "three quarters";
+  return `${(bp / 100).toFixed(2).replace(/\.?0+$/, "")}%`;
+}
+
+/**
+ * A rule in a few words, the same everywhere a rule is labelled: "a third take part, over half say
+ * yes". The full sentence is the protocol's ruleText; this is its caption.
+ */
+export function ruleShort(rule: DecisionRule): string {
+  if (rule.by === "founders") return "every founder agrees";
+  const turnout = rule.quorum_bp > 0 ? `${share(rule.quorum_bp)} take part` : "any turnout";
+  return `${turnout}, over ${share(rule.threshold_bp)} say yes${rule.founder_consent ? ", every founder agrees" : ""}`;
+}
+
 export function ruleWords(rule: DecisionRule): string {
   if (rule.by === "founders") return "Every seated founder must agree.";
   const { cast, yes } = ruleCounts(rule);

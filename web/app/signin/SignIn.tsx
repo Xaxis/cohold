@@ -36,6 +36,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
   const [cooldown, setCooldown] = useState(0);
   const [passkeys, setPasskeys] = useState(false);
   const [joinName, setJoinName] = useState("");
+  const [joining, setJoining] = useState(false);
   const codeRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setPasskeys(passkeysAvailable()), []);
@@ -170,43 +171,57 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
         <>
           <h1 style={{ fontSize: "1.8rem", margin: 0 }}>Sign in or join</h1>
           {passkeys ? (
-            <button
-              type="button"
-              className="btn primary big"
-              disabled={!!busy}
-              style={{ width: "100%" }}
-              onClick={() => void withPasskey()}
-            >
-              {busy === "passkey" ? "Waiting for your passkey…" : "Sign in with your passkey"}
-            </button>
+            <div className="signin-ways">
+              <span className="label">With a passkey</span>
+              <button
+                type="button"
+                className={joining ? "btn big" : "btn primary big"}
+                disabled={!!busy}
+                onClick={() => {
+                  setJoining(false);
+                  void withPasskey();
+                }}
+              >
+                {busy === "passkey" ? "Waiting…" : "Sign in"}
+              </button>
+              <button
+                type="button"
+                className={joining ? "btn primary big" : "btn big"}
+                aria-expanded={joining}
+                aria-controls="join-panel"
+                disabled={!!busy}
+                onClick={() => setJoining((j) => !j)}
+              >
+                Create an account
+              </button>
+            </div>
           ) : null}
-          {passkeys ? (
-            <details>
-              <summary className="small">New here? Join with just a passkey, no email</summary>
-              <div className="stack">
-                <div className="field">
-                  <label htmlFor="jname">The name you sign with</label>
-                  <input
-                    id="jname"
-                    value={joinName}
-                    onChange={(e) => setJoinName(e.target.value)}
-                    autoComplete="name"
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="btn primary"
-                  disabled={!!busy}
-                  onClick={() => void joinWithPasskey()}
-                >
-                  {busy === "join" ? "Waiting for your passkey…" : "Make my passkey and join"}
-                </button>
-                <p className="hint" style={{ margin: 0 }}>
-                  Your passkey becomes your signing key too. Add an email later if you want
-                  invitations and notices by mail.
-                </p>
+          {passkeys && joining ? (
+            <div className="stack join-panel" id="join-panel">
+              <div className="field">
+                <label htmlFor="jname">The name you sign with</label>
+                <input
+                  id="jname"
+                  value={joinName}
+                  onChange={(e) => setJoinName(e.target.value)}
+                  autoComplete="name"
+                  // biome-ignore lint/a11y/noAutofocus: the reader just asked for this field
+                  autoFocus
+                />
               </div>
-            </details>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={!!busy}
+                onClick={() => void joinWithPasskey()}
+              >
+                {busy === "join" ? "Waiting for your passkey…" : "Make my passkey and join"}
+              </button>
+              <p className="hint" style={{ margin: 0 }}>
+                Your passkey becomes your signing key. No email needed: add one later for
+                invitations and notices by mail.
+              </p>
+            </div>
           ) : null}
           <form
             className="stack signin-email"
@@ -217,7 +232,7 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
           >
             <p className={passkeys ? "or" : "muted"} style={{ margin: 0 }}>
               {passkeys
-                ? "Or with an email code"
+                ? "Other ways: an email code"
                 : "We'll email you a six-digit code. No password to keep."}
             </p>
             <div className="field">

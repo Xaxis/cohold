@@ -21,8 +21,9 @@ co-founders, then freezes it into a formation record for everyone to sign.
 - builder: beside the form, "The certificate, as it will read" draws the venture's share
   certificate live from the draft (name, tagline, founders, shares; "Not formed yet: a draft"),
   above the charter's text.
-- home: `/home` is the member's desk: their seal and name; until set up, a three-step path (name,
-  signing key, first venture; done steps stamped); records waiting for their signature as slips
+- home: `/home` is the member's desk: their seal and name, keys and sign-out in one line; until set
+  up, a two-step path (name, signing key; a done step shrinks to a line marked "Done"), gone once
+  both are done; records waiting for their signature as slips
   to `/r/<id>`; their ventures as register lines (a blank line to start one when none); charters in
   progress with a three-step meter. The owner also gets "Owner's desk".
 
@@ -39,8 +40,8 @@ and has both founders sign. Proves it when it prints the formation id and the ve
 becomes public at `/v/<slug>`.
 
 In a browser: open `/drafts/<id>`, change a founder's shares, wait a second, reload: the
-change persisted. Under "Who decides what" each decision is one line (its dots and "34 vote, 18
-yes"); a fresh draft shows no "changed" mark. Press Change on "Removing a founder without cause":
+change persisted. Under "Who decides what" each decision is one line (its dots and "a third take part, over half
+say yes", the caption `ruleShort` in `web/lib/votes.ts` gives every rule on every page); a fresh draft shows no "changed" mark. Press Change on "Removing a founder without cause":
 the editor reads the rule as a sentence ("For removing a founder without cause, more than two
 thirds ..."). Press "Founders decide": the sentence changes, the line gains "changed", and a danger
 finding appears. In an amendment

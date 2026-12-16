@@ -126,6 +126,12 @@ export default async function PricingPage() {
         <h2 id="pr-plans-h" className="sr-only">
           Plans
         </h2>
+        <p className="pr-every">
+          <span className="label">Every plan</span>
+          {ROWS.filter((r) => r.has.every((h) => h === true))
+            .map((r) => r.text)
+            .join(" · ")}
+        </p>
         <table className="pr-table">
           <thead>
             <tr>
@@ -141,7 +147,7 @@ export default async function PricingPage() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((r) => (
+            {ROWS.filter((r) => !r.has.every((h) => h === true)).map((r) => (
               <tr key={r.text}>
                 <th scope="row">
                   {r.text}

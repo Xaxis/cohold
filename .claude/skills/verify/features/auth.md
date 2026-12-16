@@ -7,10 +7,10 @@ OrangeCheck; then attach more keys to the account.
 
 ## Sub-features
 
-- page: `/signin` leads with "Sign in with your passkey" (the black primary) and the "New here?
-  Join with just a passkey, no email" disclosure, then "Or with an email code", then orangecheck. On
-  a phone the form comes before the explanation. `/key` shows a saved name as "Saved" beside the
-  field; once a key exists, its passkey button reads "Add a passkey key" and is no longer primary.
+- page: `/signin` opens with two equal buttons under "With a passkey", "Sign in" and "Create an
+  account" (which opens the name field and "Make my passkey and join"), then "Other ways: an email
+  code", then orangecheck. On a phone the form comes before the explanation. `/key` shows a saved
+  name as "Saved" beside the field; once a key exists, its passkey button reads "Add a passkey key" and is no longer primary.
 - code: `POST /api/auth/code {"email"}` mails a code; `POST /api/auth/verify {"email","code"}` signs in.
 - key: `POST /api/auth/challenge {}` returns `{id, statement}`; `POST /api/auth/key` with a
   BIP-322 signature of the statement signs in, or joins with `"create":true`.

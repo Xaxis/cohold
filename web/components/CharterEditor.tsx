@@ -16,7 +16,7 @@ import {
   ruleText,
 } from "@cohold/protocol";
 import { useState } from "react";
-import { ruleCounts } from "@/lib/votes";
+import { ruleShort } from "@/lib/votes";
 import { fmt } from "./format";
 import { RuleGlyph } from "./RuleGlyph";
 
@@ -27,7 +27,6 @@ export function Num({
   value,
   onChange,
   min = 0,
-  step = 1,
   hint,
   id,
 }: {
@@ -35,7 +34,6 @@ export function Num({
   value: number;
   onChange: (n: number) => void;
   min?: number;
-  step?: number;
   hint?: string;
   id: string;
 }) {
@@ -44,12 +42,14 @@ export function Num({
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
-        type="number"
+        type="text"
         inputMode="numeric"
-        min={min}
-        step={step}
-        value={Number.isFinite(value) ? value : 0}
-        onChange={(e) => onChange(Math.max(min, Math.floor(Number(e.target.value) || 0)))}
+        autoComplete="off"
+        value={fmt(Number.isFinite(value) ? value : 0)}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/\D/g, "").slice(0, 15);
+          onChange(Math.max(min, Number(digits || "0")));
+        }}
       />
       {hint ? <p className="hint">{hint}</p> : null}
     </div>
@@ -224,11 +224,7 @@ export function RuleEditor({
         </div>
         <div className="rule-ed-glyph">
           <RuleGlyph rule={rule} size={120} />
-          <span className="small muted num">
-            {rule.by === "founders"
-              ? "every founder"
-              : `${String(ruleCounts(rule).cast)} vote · ${String(ruleCounts(rule).yes)} yes`}
-          </span>
+          <span className="small muted num">{ruleShort(rule)}</span>
         </div>
       </div>
     </fieldset>
@@ -340,9 +336,7 @@ export function CharterEditor({
                   <span className="rule-row-say">
                     <strong>{name}</strong>
                     <span className="small muted">
-                      {r.by === "founders"
-                        ? "Founders decide: every seated founder must agree."
-                        : `${String(ruleCounts(r).cast)} vote, ${String(ruleCounts(r).yes)} yes${r.founder_consent ? ", and every founder agrees" : ""}`}
+                      {r.by === "founders" ? "Founders decide: every founder agrees" : ruleShort(r)}
                     </span>
                   </span>
                   {changed ? <span className="pill warn">changed</span> : null}
@@ -448,7 +442,6 @@ export function CharterEditor({
             id="spend"
             label="Spending above this needs a vote (sats)"
             value={c.treasury.spend_vote_above_sats}
-            step={100000}
             onChange={(n) =>
               setC((x) => {
                 x.treasury.spend_vote_above_sats = n;

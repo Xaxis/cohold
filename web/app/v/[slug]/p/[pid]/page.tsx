@@ -7,7 +7,7 @@ import { RuleGlyph, TallyGlyph } from "@/components/RuleGlyph";
 import { ScrollX } from "@/components/ScrollX";
 import { Seal } from "@/components/Seal";
 import { carryOutFor, passingWords, resultNow } from "@/lib/resolve";
-import { ruleCounts } from "@/lib/votes";
+import { ruleShort } from "@/lib/votes";
 import { getViewer } from "@/server/auth/viewer";
 import { ballotProblem, trialBallot, ventureView } from "@/server/register/store";
 import { findVenture } from "@/server/ventures";
@@ -108,9 +108,7 @@ export default async function ProposalPage({
                 <RuleGlyph rule={p.rule} size={104} />
                 <figcaption>
                   <b>The rule</b>
-                  {p.rule.by === "founders"
-                    ? "every founder agrees"
-                    : `at least ${String(ruleCounts(p.rule).cast)} of 100 take part, ${String(ruleCounts(p.rule).yes)} say yes`}
+                  {ruleShort(p.rule)}
                 </figcaption>
               </figure>
               <span className="vs" aria-hidden="true">

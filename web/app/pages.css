@@ -932,7 +932,7 @@ a.v-row:hover strong {
 .md-path ol {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -1186,8 +1186,7 @@ a.v-row:hover strong {
   }
 }
 .pr-meter {
-  /* Owners past the free 25: brass on paper; in the dark, where brass and the engrave ink are both
-     gold, the seal's red keeps the two apart. */
+  /* Owners past the free 25 are amber, against the first 25 in signature blue, in both themes. */
   --pr-more: var(--brass);
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -1195,8 +1194,7 @@ a.v-row:hover strong {
   align-items: center;
   padding: 32px;
   background: var(--card);
-  border: 1px solid var(--rule);
-  border-color: var(--ink);
+  border: 1px solid var(--ink);
 }
 .pr-venture {
   display: grid;
@@ -1349,6 +1347,15 @@ a.v-row:hover strong {
 }
 .pr-plans {
   margin-top: 8px;
+}
+.pr-every {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 18px;
+  font-size: 1.02rem;
+  color: var(--ink-2);
 }
 .pr-table {
   table-layout: fixed;
@@ -1543,14 +1550,6 @@ a.v-row:hover strong {
 }
 .pr-close .row {
   justify-content: center;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pr-meter {
-    --pr-more: var(--seal);
-  }
-}
-:root[data-theme="dark"] .pr-meter {
-  --pr-more: var(--seal);
 }
 @media (max-width: 900px) {
   .pr-meter {

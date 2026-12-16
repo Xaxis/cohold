@@ -189,7 +189,7 @@ const section = (page: Page, heading: string) =>
 async function joinWithPasskey(f: Founder): Promise<void> {
   const { page } = f;
   await see(page, page.getByRole("heading", { name: "Sign in or join" }), "sign-in page");
-  await page.getByText("New here? Join with just a passkey, no email").click();
+  await page.getByRole("button", { name: "Create an account" }).click();
   await enter(page.getByLabel("The name you sign with"), f.name);
   await press(page.getByRole("button", { name: "Make my passkey and join" }));
 }
@@ -358,11 +358,12 @@ try {
   await joinWithPasskey(a);
   await reach(a.page, /\/home$/, "home page after joining");
   await see(a.page, a.page.getByRole("heading", { name: A_NAME, level: 1 }), "A's desk");
-  // Joining with a passkey makes the signing key too, so the desk marks that step done.
+  // Joining with a passkey names A and makes the signing key too, so the desk counts one key and
+  // asks for no more setup.
+  await see(a.page, a.page.getByText(/1 signing key/), "A's one signing key on the desk");
   check(
-    (await a.page.locator("li", { hasText: "Make your signing key" }).getByText("Done").count()) ===
-      1,
-    "the desk asks A for a signing key after a passkey join",
+    (await a.page.getByText("Make your signing key").count()) === 0,
+    "the desk still asks A for a signing key after a passkey join",
   );
   await shot(a.page, "a-home");
   a.address = await passkeyKey(a);
@@ -412,7 +413,7 @@ try {
   check(
     (await venture.getByLabel("Name", { exact: true }).inputValue()) === VENTURE &&
       (await f2.getByLabel("Name", { exact: true }).inputValue()) === B_NAME &&
-      (await f2.getByLabel("Shares").inputValue()) === "4000000",
+      (await f2.getByLabel("Shares").inputValue()).replaceAll(",", "") === "4000000",
     "the builder lost the venture's name or the second founder on reload",
   );
   await shot(a.page, "a-builder");

@@ -696,6 +696,25 @@ select {
   font-size: 0.94rem;
   padding-right: 6px;
 }
+/* The two ways in with a passkey, side by side and equal: back again, or new here. */
+.signin-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.signin-ways > .label {
+  grid-column: 1 / -1;
+}
+.signin-ways .btn {
+  padding: 0 12px;
+  white-space: normal;
+  text-align: center;
+}
+.join-panel {
+  padding: 16px;
+  background: var(--paper-2);
+}
+
 /* The line between the passkey and the email code on the sign-in card. */
 .signin-email .or {
   display: flex;
@@ -1384,7 +1403,7 @@ pre.shell .p {
 }
 .ruler .yr {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 11px;
   fill: var(--ink-3);
 }
 .ruler .past {
@@ -1403,7 +1422,7 @@ pre.shell .p {
   stroke-width: 1.5;
 }
 .ruler .vote {
-  fill: var(--seal);
+  fill: var(--ink);
 }
 .ruler .ml {
   font-family: var(--mono);
@@ -1444,7 +1463,17 @@ pre.shell .p {
   border: 1.5px solid var(--brass);
 }
 .ruler-legend i.vote {
-  background: var(--seal);
+  background: var(--ink);
+}
+.travel .ruler-legend {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+}
+@media (max-width: 700px) {
+  .travel .ruler-legend {
+    display: none;
+  }
 }
 .ruler-legend i.now {
   width: 2px;

@@ -44,14 +44,8 @@ export default async function Home() {
       href: "/key",
       go: "Make a key",
     },
-    {
-      done: ventures.length > 0 || drafts.length > 0,
-      title: "Start or join a venture",
-      say: "Write a charter with your co-founders, or accept an invitation.",
-      href: null,
-      go: null,
-    },
   ];
+  // Setting up is a name and a key; the first venture is asked for where ventures are listed.
   const ready = steps.every((x) => x.done);
   const stage: Record<string, [string, number]> = {
     editing: ["Being drafted", 1],
@@ -166,7 +160,7 @@ export default async function Home() {
           ))}
           {ventures.length ? null : (
             <li className="v-row v-next md-first">
-              <span className="v-no">________</span>
+              <span className="v-no" />
               <Seal hex="your-first-venture" size={56} label="YOURS" className="dim" />
               <span className="v-what">
                 <strong>Your first venture goes here</strong>
