@@ -88,9 +88,11 @@ it), choose Bitcoin wallet in the popup, sign its message with a throwaway key
 (`@orangecheck/bip322` `signMessage`), and the page lands signed in. Before deleting the run's
 people, read the full did of every orangecheck account the run made: `people.did_oc`, or for an
 identity linked and then unlinked, the `actor` of its `auth.linked_oc` row in `audit_log` (the
-cleanup deletes both). Send the orangecheck lead session each full did with its wallet address,
-and say which accounts are kept: only the one Cohold holds (`COHOLD_OC_WALLET_KEY`) and real
-people's. orangecheck can't tell run accounts from strays without the full list.
+cleanup deletes both). The orangecheck lead session keeps the list: send it one summary a day
+(each full did a run made, with its wallet where there is one, which were deleted, and which are
+kept: only the one Cohold holds, `COHOLD_OC_WALLET_KEY`, and real people's), and message it at once
+only when a delete fails or an identity is left behind. A browser flow run makes two identities
+through Connect; `forget-venture.ts` deletes them and prints their full dids.
 
 ## Gotchas
 
