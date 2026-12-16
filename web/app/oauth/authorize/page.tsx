@@ -92,7 +92,7 @@ export default async function AuthorizePage({
           Connect an app
         </p>
         <h2 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.6rem)", margin: 0 }}>
-          It can read and prepare. <em>Only you can sign.</em>
+          It can read and prepare. Only you can sign.
         </h2>
         <p className="lede" style={{ fontSize: "1.1rem", margin: 0 }}>
           An app you connect works through your account the way you would on this site. Anything

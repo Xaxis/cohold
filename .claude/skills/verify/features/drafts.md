@@ -20,7 +20,7 @@ co-founders, then freezes it into a formation record for everyone to sign.
   above the charter's text.
 - home: `/home` is the member's desk: their seal and name; until set up, a three-step path (name,
   signing key, first venture; done steps stamped); records waiting for their signature as slips
-  to `/r/<id>`; their ventures as certificates (a ghost certificate when none); charters in
+  to `/r/<id>`; their ventures as register lines (a blank line to start one when none); charters in
   progress with a three-step meter. The owner also gets "Owner's desk".
 
 ## How to reach it

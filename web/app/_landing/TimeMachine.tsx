@@ -14,8 +14,6 @@ import {
 } from "@cohold/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "@/components/format";
-import { OwnershipRing } from "@/components/OwnershipRing";
-import { Ruler } from "@/components/Ruler";
 
 const TERM = 2 * BLOCKS_PER_YEAR;
 const WINDOW = 4 * BLOCKS_PER_WEEK;
@@ -66,6 +64,9 @@ const MOMENTS: Moment[] = [
     text: "Ada and Ben are fully vested. Cy keeps vesting on Cy's own clock.",
   },
 ];
+
+/** Where each moment's label sits on its tick, so the two a month apart read side by side. */
+const ALIGN = ["start", "", "", "end low", "start", "end"];
 
 const OWNERS = [
   { key: "ada", name: "Ada", role: "founder", shares: 6_000_000, from: 0 },
@@ -146,126 +147,127 @@ export function TimeMachine({ tip, now }: { tip: number; now: number }) {
     const vested = timeVested(o.shares, defaultVesting(formed + o.from), h);
     return { ...o, tone: i, vested };
   });
-  const total = owners.reduce((n, o) => n + o.shares, 0);
-  const vestedAll = owners.reduce((n, o) => n + o.vested, 0);
   const past = MOMENTS.filter((m) => since >= m.at);
   const moment = past[past.length - 1];
   const next = MOMENTS.find((m) => since < m.at);
   const termIdx = since < 0 ? -1 : since < TERM ? 0 : 1;
   const termUsed = since < 0 ? 0 : ((since % TERM) / TERM) * 100;
 
+  const span = max - min;
+  const at = (x: number) => ((x - min) / span) * 100;
+  const cells = Math.round(span / BLOCKS_PER_MONTH);
+  const most = Math.max(...OWNERS.map((o) => o.shares));
+  const win = (WINDOW / TERM) * 100;
+
   return (
-    <div className="tm" ref={box}>
-      <div className="tm-stage">
-        <OwnershipRing
-          owners={owners.map((o) => ({
-            key: o.key,
-            shares: o.shares,
-            vested: o.vested,
-            tone: o.tone,
-          }))}
-          size={248}
-        >
-          <span className="tm-mid-n num">{since < 0 ? "0" : fmt(vestedAll)}</span>
-          <span className="tm-mid-l">shares vested</span>
-          <span className="tm-mid-s num">of {fmt(since < 0 ? 0 : total)}</span>
-        </OwnershipRing>
-        <div className="tm-side">
-          <div className="tm-clock">
-            <span className="tm-block num">block {fmt(h)}</span>
-            <span className="tm-date">
-              {monthOf(h, tip, now)}
-              {since >= 0
-                ? ` · ${since < BLOCKS_PER_MONTH ? "just formed" : `${age(since)} in`}`
-                : " · before formation"}
-            </span>
-          </div>
-          <ul className="tm-owners plain">
-            {OWNERS.map((o, i) => {
-              const live = owners.find((x) => x.key === o.key);
-              return (
-                <li key={o.key} className={`o${String(i)}${live ? "" : " off"}`}>
-                  <span className="sw" aria-hidden="true" />
-                  <span className="nm">
-                    {o.name} <small>{o.role}</small>
-                  </span>
-                  <span className="bar-v" aria-hidden="true">
-                    <i style={{ width: `${live ? (live.vested / o.shares) * 100 : 0}%` }} />
-                  </span>
-                  <span className="vv num">
-                    {live ? `${fmt(live.vested)} / ${fmt(o.shares)}` : "not yet issued"}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="tm-seats">
-            <span className="label">Founders&apos; seats</span>
-            <div className="tm-terms" aria-hidden="true">
-              {[0, 1].map((t) => (
-                <span
-                  key={t}
-                  className={`tm-term${termIdx === t ? " on" : termIdx > t ? " done" : ""}`}
-                >
-                  <i
-                    style={{ width: termIdx === t ? `${termUsed}%` : termIdx > t ? "100%" : "0%" }}
-                  />
-                  <b />
-                </span>
-              ))}
-            </div>
-            <span className="small muted">
-              Term {termIdx < 1 ? 1 : 2} of 2 shown · the hatched end is the window for a renewal
-              vote
-            </span>
-          </div>
+    <div className="bc" ref={box}>
+      <div className="bc-read">
+        <div className="bc-height">
+          <span className="label">Block height</span>
+          <span className="bc-block num">{fmt(h)}</span>
         </div>
-      </div>
-      <p className="tm-moment" aria-live="off">
-        {since < 0 ? "Before formation: nothing is signed, nothing exists." : moment?.text}
-        {next ? (
-          <span className="tm-next">
-            Next: {next.short.toLowerCase()} in about{" "}
-            {Math.max(1, Math.round((next.at - since) / BLOCKS_PER_MONTH))} months
+        <div className="bc-when">
+          <span className="label">{monthOf(h, tip, now)}</span>
+          <span>
+            {since < 0
+              ? "Before formation"
+              : since < BLOCKS_PER_MONTH
+                ? "Just formed"
+                : `${age(since)} in`}
           </span>
-        ) : null}
-      </p>
-      <div className="tm-controls">
+        </div>
         <button
           type="button"
-          className="btn small primary tm-play"
+          className="btn primary bc-play"
           onClick={() => (playing ? stop() : play(h >= max - BLOCKS_PER_MONTH ? formed : h))}
         >
           {playing ? "Pause" : "Play four years"}
         </button>
-        <div className="ruler tm-ruler">
-          <Ruler
-            min={min}
-            max={max}
-            tip={tip}
-            now={now}
-            labels
-            marks={MOMENTS.map((m, i) => ({
-              h: formed + m.at,
-              kind: m.kind,
-              label: m.short,
-              row: i % 2,
-            }))}
-          />
-          <input
-            type="range"
-            min={min}
-            max={max}
-            step={144}
-            value={h}
-            onChange={(e) => {
-              stop();
-              setH(Number(e.target.value));
-            }}
-            aria-label="Block height"
-            aria-valuetext={`block ${fmt(h)}, ${monthOf(h, tip, now)}`}
-          />
+      </div>
+      <ul className="bc-rows plain">
+        {OWNERS.map((o, i) => {
+          const live = owners.find((x) => x.key === o.key);
+          return (
+            <li key={o.key} className={`o${String(i)}${live ? "" : " off"}`}>
+              <span className="nm">
+                {o.name} <small>{o.role}</small>
+              </span>
+              <span className="bc-bar" aria-hidden="true">
+                <span style={{ width: `${(o.shares / most) * 100}%` }}>
+                  <i style={{ width: `${live ? (live.vested / o.shares) * 100 : 0}%` }} />
+                </span>
+              </span>
+              <span className="vv num">
+                {live ? `${fmt(live.vested)} of ${fmt(o.shares)}` : "not issued yet"}
+              </span>
+            </li>
+          );
+        })}
+        <li className="bc-seat">
+          <span className="nm">
+            Seats <small>founders</small>
+          </span>
+          <span className="bc-terms" aria-hidden="true">
+            {[0, 1].map((t) => (
+              <span
+                key={t}
+                className={`bc-term${termIdx === t ? " on" : termIdx > t ? " done" : ""}`}
+                style={{ "--win": `${String(win)}%` } as React.CSSProperties}
+              >
+                <i
+                  style={{ width: termIdx === t ? `${termUsed}%` : termIdx > t ? "100%" : "0%" }}
+                />
+              </span>
+            ))}
+          </span>
+          <span className="vv">
+            {termIdx < 0 ? "not seated yet" : `term ${String(termIdx + 1)} of 2`}
+          </span>
+        </li>
+      </ul>
+      <p className="bc-moment">
+        {since < 0 ? "Before formation: nothing is signed, nothing exists." : moment?.text}
+        {next ? (
+          <span className="bc-next">
+            Next, {next.short.toLowerCase()}: in about{" "}
+            {Math.max(1, Math.round((next.at - since) / BLOCKS_PER_MONTH))} months
+          </span>
+        ) : null}
+      </p>
+      <div className="bc-track">
+        <div className="bc-cells" aria-hidden="true">
+          {Array.from({ length: cells }, (_, i) => (
+            <i
+              // biome-ignore lint/suspicious/noArrayIndexKey: one cell per month, fixed
+              key={i}
+              className={min + i * BLOCKS_PER_MONTH <= h ? "past" : undefined}
+            />
+          ))}
         </div>
+        <ol className="bc-marks plain" aria-hidden="true">
+          {MOMENTS.map((m, i) => (
+            <li
+              key={m.short}
+              className={`${m.kind}${since >= m.at ? " past" : ""}${ALIGN[i] ? ` ${ALIGN[i]}` : ""}`}
+              style={{ left: `${at(formed + m.at)}%` }}
+            >
+              <span>{m.short}</span>
+            </li>
+          ))}
+        </ol>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={144}
+          value={h}
+          onChange={(e) => {
+            stop();
+            setH(Number(e.target.value));
+          }}
+          aria-label="Block height"
+          aria-valuetext={`block ${fmt(h)}, ${monthOf(h, tip, now)}`}
+        />
       </div>
     </div>
   );

@@ -1,12 +1,11 @@
 /**
- * A venture as the paper it would have been a century ago: a share certificate. An engraved
- * border, the venture's own rosette printed faintly beneath, its owners and their holdings, the
- * founders' signature lines and the block it was formed at. Everything on it comes from the
- * register, so it is a picture of the record, not a claim beside it.
+ * A venture's register at a glance: its seal, its name, who holds what (drawn as one bar split by
+ * holding, then listed) and who signed it. Everything on it comes from the register, so it is a
+ * picture of the record, not a claim beside it.
  */
+import type { CSSProperties } from "react";
 import { fmt, short } from "./format";
 import { Seal } from "./Seal";
-import { Tilt } from "./Tilt";
 
 export interface CertOwner {
   name: string;
@@ -28,11 +27,11 @@ export function Certificate({
   formed,
   owners,
   turning = false,
-  sealSize = 136,
+  sealSize = 96,
   stamp,
   className,
 }: {
-  /** The formation record's id: the seal and the certificate's number. */
+  /** The formation record's id: the seal and the register's number. */
   id: string;
   name: string;
   /** The page's own title when the certificate heads it. */
@@ -43,7 +42,7 @@ export function Certificate({
   owners: CertOwner[];
   turning?: boolean;
   sealSize?: number;
-  /** A rubber stamp pressed on the corner, e.g. "Confirmed by Bitcoin". */
+  /** A status pressed beside the name, e.g. "Confirmed by Bitcoin". */
   stamp?: React.ReactNode;
   className?: string;
 }) {
@@ -51,67 +50,61 @@ export function Certificate({
   const signers = owners.filter((o) => o.founder);
   const Name = nameAs;
   return (
-    <Tilt className={`cert${className ? ` ${className}` : ""}`}>
-      <div className="cert-paper">
-        <div className="cert-under" aria-hidden="true">
-          <Seal hex={id} size={560} label={name.toUpperCase()} mono />
-        </div>
-        <span className="cert-edge t" aria-hidden="true" />
-        <span className="cert-edge b" aria-hidden="true" />
-        <span className="cert-edge l" aria-hidden="true" />
-        <span className="cert-edge r" aria-hidden="true" />
-        {stamp ? <div className="cert-stamp">{stamp}</div> : null}
-        <div className="cert-top">
-          <span>Certificate of ownership</span>
-          <span className="mono">No. {id.slice(0, 8)}</span>
-        </div>
-        <div className="cert-mast">
-          <div className="cert-seal">
-            <Seal
-              hex={id}
-              size={sealSize}
-              label={name.toUpperCase()}
-              turning={turning}
-              title={`${name}'s seal, cut from record ${id.slice(0, 8)}`}
-            />
-          </div>
-          <div>
-            <p className="cert-pre">The register of</p>
-            <Name className="cert-name">{name}</Name>
-            {tagline ? <p className="cert-tag">{tagline}</p> : null}
-          </div>
-        </div>
-        <p className="cert-pre">records these owners, under one signed charter:</p>
-        <ul className="cert-owners">
-          {owners.slice(0, 5).map((o, i) => (
-            <li key={o.address} className={`o${String(i % 6)}`}>
-              <span className="who">{o.name}</span>
-              <span className="lead" aria-hidden="true" />
-              <span className="num">{fmt(o.shares)}</span>
-              <span className="pc num">{total ? share(o.shares, total) : ""}</span>
-            </li>
-          ))}
-          {owners.length > 5 ? <li className="more">and {fmt(owners.length - 5)} more</li> : null}
-        </ul>
-        <div className="cert-foot">
-          {signers.slice(0, 3).map((s) => (
-            <div key={s.address} className="sig">
-              <span className="sig-name">{s.name}</span>
-              <span className="sig-key">{short(s.address, 6)}</span>
-            </div>
-          ))}
-          <div className="cert-block">
-            {formed > 0 ? (
-              <>
-                <span>Formed at block</span>
-                <b className="num">{fmt(formed)}</b>
-              </>
-            ) : (
-              <span>Not formed yet: a draft</span>
-            )}
-          </div>
-        </div>
+    <div className={`cert${className ? ` ${className}` : ""}`}>
+      <div className="cert-top">
+        <span>Register No. {id.slice(0, 8)}</span>
+        {formed > 0 ? (
+          <span className="block">formed at block {fmt(formed)}</span>
+        ) : (
+          <span>Not formed yet: a draft</span>
+        )}
       </div>
-    </Tilt>
+      <div className="cert-mast">
+        <Seal
+          hex={id}
+          size={sealSize}
+          label={name.toUpperCase()}
+          turning={turning}
+          title={`${name}'s seal, cut from record ${id.slice(0, 8)}`}
+        />
+        <div className="cert-title">
+          <Name className="cert-name">{name}</Name>
+          {tagline ? <p className="cert-tag">{tagline}</p> : null}
+        </div>
+        {stamp ? <div className="cert-stamp">{stamp}</div> : null}
+      </div>
+      {total > 0 ? (
+        <div className="cert-split" aria-hidden="true">
+          {owners.map((o, i) => (
+            <i
+              key={o.address}
+              className={`o${String(i % 6)}`}
+              style={{ "--w": String(o.shares / total) } as CSSProperties}
+            />
+          ))}
+        </div>
+      ) : null}
+      <ul className="cert-owners">
+        {owners.slice(0, 5).map((o, i) => (
+          <li key={o.address} className={`o${String(i % 6)}`}>
+            <span className="who">{o.name}</span>
+            <span className="key">{short(o.address, 6)}</span>
+            <span className="num">{fmt(o.shares)}</span>
+            <span className="pc num">{total ? share(o.shares, total) : ""}</span>
+          </li>
+        ))}
+        {owners.length > 5 ? <li className="more">and {fmt(owners.length - 5)} more</li> : null}
+      </ul>
+      {signers.length ? (
+        <div className="cert-foot">
+          <span className="cert-by">{formed > 0 ? "Signed by" : "To be signed by"}</span>
+          {signers.slice(0, 4).map((s) => (
+            <span key={s.address} className={`sig${formed > 0 ? " done" : ""}`}>
+              {s.name}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }

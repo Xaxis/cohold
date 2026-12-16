@@ -1,55 +1,107 @@
 /* A venture's page: its certificate, the ruler that travels its life, and its ledger. */
 
-.v-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: 48px;
+.v-head {
+  padding: 8px 0 32px;
+}
+main:has(.v-head) {
+  padding-top: 24px;
+}
+.v-top {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: 16px 0 56px;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
-.v-hero .cert-name {
-  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
-}
-.v-panel {
+.v-mast {
   display: grid;
-  gap: 22px;
-  align-content: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: center;
+  padding: 32px 0 28px;
 }
-.v-panel .live {
-  justify-self: start;
+.v-title h1 {
+  font-size: clamp(2.8rem, 7vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  line-height: 0.92;
+  margin: 0 0 0.25em;
+}
+.v-title .lede {
+  margin: 0 0 12px;
+}
+.v-formed {
   margin: 0;
+  color: var(--ink-2);
 }
-.v-panel .lede {
-  margin: 0;
+.v-formed .block {
+  font-size: 0.86em;
 }
-.v-panel .facts {
+.v-mast .seal-svg,
+.v-mast .seal-stack {
+  color: var(--engrave);
+}
+.v-split {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.v-split i {
+  flex: var(--w) 1 0;
+  min-width: 3px;
+  background: var(--c);
+}
+.v-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 24px;
-  padding: 20px 0;
-  border-block: 1px solid var(--rule);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.v-facts > div {
+  padding: 12px 16px 14px 0;
 }
 .v-jump {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 22px;
+  padding-top: 12px;
 }
 .v-jump a {
-  padding: 5px 12px;
-  border: 1px solid var(--rule-2);
-  border-radius: 999px;
-  font-size: 0.84rem;
+  padding: 6px 0;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--ink-2);
   text-decoration: none;
 }
 .v-jump a:hover {
-  color: var(--ink);
-  border-color: var(--engrave);
+  color: var(--engrave);
+  text-decoration: underline;
 }
-@media (max-width: 1000px) {
-  .v-hero {
+@media (max-width: 900px) {
+  .v-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .v-mast {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 20px;
+    padding: 24px 0 20px;
+  }
+  .v-mast .seal-stack {
+    width: 132px;
+    height: 132px;
+    order: -1;
+  }
+  .v-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -60,39 +112,12 @@
 
 /* ───────────────────────────── The ledger */
 .ledger > section > header .idx {
-  font-family: var(--serif);
-  font-size: 2.6rem;
-  font-weight: 300;
-  line-height: 1;
-  color: var(--engrave);
-  margin-bottom: 10px;
+  display: none;
 }
 
 /* 01: who owns it */
 .own {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-}
-.ring-n {
-  font-family: var(--serif);
-  font-size: 1.7rem;
-  line-height: 1;
-}
-.ring-l {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.ring-s {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--brass);
-}
-table.owners .sw {
-  border-radius: 50%;
+  display: block;
 }
 table.owners .bar-v {
   display: block;
@@ -130,9 +155,12 @@ table.owners .bar-v {
   padding: 10px 0;
 }
 .tape .in {
-  font-family: var(--serif);
-  font-size: 1.2rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-align: right;
+  white-space: nowrap;
 }
 .tape .dot {
   justify-self: center;
@@ -192,13 +220,15 @@ table.owners .bar-v {
 /* 03: votes, each as its rule beside its count */
 .votes {
   display: grid;
-  gap: 16px;
+  gap: 0;
 }
 .vote-card {
-  padding: 22px 24px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--card);
+  padding: 20px 0 22px;
+  border-top: 1px solid var(--rule);
+}
+.vote-card:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .vote-top {
   display: flex;
@@ -207,7 +237,7 @@ table.owners .bar-v {
   gap: 16px;
 }
 .vote-top .title {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.3rem;
   color: var(--ink);
   text-decoration: none;
@@ -242,13 +272,13 @@ table.owners .bar-v {
 }
 .vote-viz figcaption b {
   font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
 }
 .vote-viz .vs {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--sans);
   color: var(--ink-3);
 }
 @media (max-width: 700px) {
@@ -263,17 +293,19 @@ table.owners .bar-v {
 /* 04: founders, each seat as a track through its term */
 .seats {
   display: grid;
-  gap: 14px;
+  gap: 0;
 }
 .seat2 {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 24px;
   align-items: center;
-  padding: 18px 20px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--card);
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.seat2:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .seat-who {
   display: flex;
@@ -284,7 +316,7 @@ table.owners .bar-v {
   display: grid;
 }
 .seat-who strong {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.2rem;
   font-weight: 500;
 }
@@ -294,7 +326,6 @@ table.owners .bar-v {
 .track {
   position: relative;
   height: 12px;
-  border-radius: 99px;
   background: var(--paper-2);
   overflow: hidden;
 }
@@ -302,7 +333,6 @@ table.owners .bar-v {
   position: absolute;
   inset: 0 auto 0 0;
   background: var(--engrave);
-  border-radius: 99px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .track i {
@@ -336,28 +366,23 @@ table.owners .bar-v {
   gap: 14px;
 }
 .letter {
-  padding: 20px 22px;
-  border-left: 3px solid var(--engrave);
-  background: var(--card);
-  border-radius: 0 12px 12px 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--engrave);
 }
 .letter .title {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.25rem;
   color: var(--ink);
   text-decoration: none;
 }
 .empty {
-  padding: 22px;
-  border: 1px dashed var(--rule-2);
-  border-radius: 12px;
+  padding: 0;
 }
 
 /* 06: the charter, with every decision rule drawn first */
 .decide {
   padding: 22px 24px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
 }
 .decide h3 {
@@ -426,7 +451,7 @@ table.owners .bar-v {
   gap: 4px 12px;
 }
 .chain-body strong {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.12rem;
   font-weight: 500;
 }

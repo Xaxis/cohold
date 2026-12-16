@@ -1,0 +1,85 @@
+/* The how page's drawings: records folding into one root, and the blocks a signature lands in. */
+.fold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+}
+.fold-chain {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.fold-chain::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 26px;
+  border-top: 1.5px dashed var(--rule-2);
+  z-index: -1;
+}
+.fold {
+  isolation: isolate;
+}
+.fold-rec,
+.fold-root {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.fold-rec code,
+.fold-root code {
+  font-size: 0.66rem;
+  color: var(--ink-3);
+}
+.fold-arrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--brass);
+  padding: 0 4px;
+  display: grid;
+  justify-items: center;
+}
+.fold-arrow::after {
+  content: "→";
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.sc-blocks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+.blk {
+  display: grid;
+  gap: 4px;
+  aspect-ratio: 1;
+  align-content: center;
+  justify-items: center;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  font-size: 0.6rem;
+  color: var(--ink-3);
+  text-align: center;
+  padding: 4px;
+}
+.blk b {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.68rem;
+  color: var(--ink-2);
+}
+.blk.hit {
+  border-color: var(--brass);
+  background: color-mix(in srgb, var(--brass) 14%, var(--paper));
+  transform: scale(1.12);
+  box-shadow: var(--lift-sm);
+}
+.blk.hit b,
+.blk.hit small {
+  color: var(--ink);
+}

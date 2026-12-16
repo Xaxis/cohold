@@ -15,7 +15,6 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { CharterText } from "@/components/CharterText";
 import { dateOfBlock, fmt, pctOf, short, whenBlock } from "@/components/format";
-import { OwnershipRing } from "@/components/OwnershipRing";
 import { RuleGlyph, TallyGlyph } from "@/components/RuleGlyph";
 import { Ruler, type RulerMark } from "@/components/Ruler";
 import { ScrollX } from "@/components/ScrollX";
@@ -169,8 +168,6 @@ export function VentureLive({
   const past = at < tip;
   const pending = s.entries.filter((e) => e.provisional || e.status === "pending").length;
   const clocks = clocksOf(s, at);
-  const total = s.holders.reduce((n, h) => n + h.outstanding, 0);
-  const vestedAll = s.holders.reduce((n, h) => n + h.vested, 0);
   const term = s.charter.founders.term_blocks;
   const renewal = s.charter.founders.renewal_window_blocks;
   const clauses = s.charter.clauses.length;
@@ -257,21 +254,6 @@ export function VentureLive({
               </p>
             </header>
             <div className="own">
-              {total > 0 ? (
-                <OwnershipRing
-                  owners={s.holders.map((h, i) => ({
-                    key: h.address,
-                    shares: h.outstanding,
-                    vested: h.vested,
-                    tone: i,
-                  }))}
-                  size={232}
-                >
-                  <span className="ring-n num">{fmt(total)}</span>
-                  <span className="ring-l">shares</span>
-                  <span className="ring-s num">{pctOf(vestedAll, total, 0)} vested</span>
-                </OwnershipRing>
-              ) : null}
               <div className="own-list">
                 <ScrollX label="Owners table">
                   <table className="owners">

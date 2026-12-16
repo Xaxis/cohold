@@ -10,16 +10,14 @@
   gap: 18px;
   padding: 28px;
   border: 1px solid var(--rule);
-  border-radius: 18px;
   background: var(--card);
-  box-shadow: var(--lift-sm);
+  border-color: var(--ink);
 }
 .instrument-form {
   display: flex;
   align-items: center;
   gap: 0;
   border: 1.5px solid var(--field);
-  border-radius: 999px;
   background: var(--paper);
   padding: 5px 5px 5px 22px;
 }
@@ -76,7 +74,6 @@
   left: 38px;
   right: 6px;
   height: 2px;
-  border-radius: 2px;
   background: var(--rule);
   transition: background 0.4s;
 }
@@ -153,7 +150,6 @@
   gap: 16px;
   padding: 56px 24px;
   border: 1.5px dashed var(--rule-2);
-  border-radius: 18px;
   text-align: center;
 }
 .v-ghost p {
@@ -168,87 +164,118 @@
 
 /* ───────────────────────────── Page heads */
 .page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 0 64px;
+  align-items: end;
+  max-width: none;
   padding-top: 24px;
+}
+.page-head > .kicker {
+  grid-column: 1 / -1;
 }
 .page-head h1 {
   font-size: clamp(2.5rem, 5.6vw, 4.6rem);
-  letter-spacing: -0.035em;
-  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.048em;
+  line-height: 0.98;
+  margin: 0;
+}
+.page-head > .lede {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
 }
 
-/* ───────────────────────────── The list of ventures: certificate stubs */
-.v-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+/* ───────────────────────────── The list of ventures: lines of a register */
+.v-list {
+  border-top: 2px solid var(--ink);
 }
-.v-card {
-  position: relative;
+.v-row {
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 40px 28px 30px;
-  border-radius: 10px;
-  background: var(--stock);
-  box-shadow: var(--lift-sm);
+  grid-template-columns: 7em 56px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
   color: var(--ink);
-  text-align: center;
   text-decoration: none;
-  overflow: hidden;
-  transition:
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.3s;
 }
-.v-card:hover {
-  transform: translateY(-4px) rotate(-0.4deg);
-  box-shadow: var(--lift);
+a.v-row:hover {
+  color: var(--ink);
+  background: var(--paper-2);
 }
-.v-card .cert-edge.t {
-  top: 10px;
+a.v-row:hover strong {
+  color: var(--engrave);
 }
-.v-card .cert-edge.b {
-  bottom: 10px;
-}
-.v-card .cert-edge.t,
-.v-card .cert-edge.b {
-  left: 10px;
-  right: 10px;
-}
-.v-card-top {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  gap: 10px;
-  font-family: var(--serif);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
+.v-row-head {
+  padding: 10px 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
-  margin-bottom: 8px;
 }
-.v-card-top .mono {
-  letter-spacing: 0.02em;
-  text-transform: none;
-  color: var(--brass);
+.v-no {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-3);
 }
-.v-card strong {
-  font-family: var(--serif);
-  font-size: 1.7rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+.v-what {
+  display: grid;
+  gap: 2px;
+}
+.v-what strong {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   line-height: 1.1;
-  margin-top: 6px;
 }
-.v-card-tag {
-  font-family: var(--serif);
+.v-what span {
   color: var(--ink-2);
-  max-width: 24em;
 }
-.v-card-go {
-  margin-top: 8px;
-  font-size: 0.84rem;
-  font-weight: 600;
+.v-when {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.v-next .v-what strong,
+.v-next .v-when {
   color: var(--engrave);
+}
+.v-next .v-what span {
+  color: var(--ink-3);
+}
+@media (max-width: 700px) {
+  .v-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .v-row .seal-svg {
+    width: 44px;
+    height: 44px;
+  }
+  .v-no,
+  .v-row-head {
+    display: none;
+  }
+  .v-when {
+    grid-column: 2;
+  }
+}
+
+.md-first .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .md-first > .row {
+    grid-column: 2;
+  }
 }
 
 /* ───────────────────────────── Sign in: the key ceremony */
@@ -258,7 +285,6 @@
   gap: 10px;
   padding: 18px 20px;
   border: 1px solid var(--rule);
-  border-radius: 16px;
   background: var(--card);
 }
 .cer-step {
@@ -297,8 +323,7 @@
   border-right: 0;
 }
 .door > .card {
-  box-shadow: var(--lift);
-  border-radius: 16px;
+  border-color: var(--ink);
   padding: 30px;
 }
 
@@ -388,7 +413,7 @@
   color: var(--engrave);
 }
 .how-part > p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.12rem;
   line-height: 1.65;
   color: var(--ink-2);
@@ -407,7 +432,6 @@
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--rule);
-  border-radius: 10px;
   background: var(--card);
 }
 .rec + .rec::before {
@@ -453,7 +477,6 @@
   gap: 2px;
   padding: 12px 14px;
   border: 1px solid var(--rule-2);
-  border-radius: 10px;
   background: var(--card);
 }
 .cp + .cp::before {
@@ -465,7 +488,7 @@
   border-top: 1.5px solid var(--rule-2);
 }
 .cp b {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-weight: 500;
 }
 .cp small {
@@ -482,10 +505,9 @@
   grid-template-columns: 170px minmax(0, 1fr);
   gap: 16px;
   padding: 12px 16px;
-  border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--rule);
-  font-family: var(--serif);
+  font-family: var(--sans);
   color: var(--ink-2);
 }
 .who-list b {
@@ -509,7 +531,6 @@
   }
   .how-toc a {
     border: 1px solid var(--rule-2);
-    border-radius: 999px;
     padding: 4px 12px;
     margin: 0;
     font-size: 0.84rem;
@@ -572,7 +593,6 @@
   margin-top: 0;
 }
 .nav > a.btn[aria-current="page"] {
-  border-radius: 999px;
   box-shadow: none;
   background: var(--paper-2);
 }
@@ -690,7 +710,7 @@
   fill: var(--ink-2);
 }
 .pv-label {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 15px;
   fill: var(--ink);
 }
@@ -757,7 +777,6 @@
   min-height: 36px;
   padding: 4px 14px;
   border: 1px solid var(--rule-2);
-  border-radius: 999px;
   background: var(--card);
   color: var(--ink-2);
   font: inherit;
@@ -786,7 +805,6 @@
   min-height: 15rem;
   padding: 22px 24px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
 }
 .pv-detail h3 {
@@ -801,7 +819,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   border: 1px solid var(--rule);
-  border-radius: 16px;
   background: var(--card);
   overflow: hidden;
 }
@@ -819,7 +836,6 @@
   position: absolute;
   top: 26px;
   right: 26px;
-  rotate: -5deg;
 }
 .pv-col h2 {
   font-size: 1.5rem;
@@ -912,7 +928,6 @@
   gap: 14px;
   padding: 18px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
 }
 .md-path li.done {
@@ -923,11 +938,11 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 50%;
-  border: 2px solid var(--brass);
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  color: var(--brass);
+  border: 2px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--ink);
 }
 .md-path li.done .md-step {
   border-color: var(--engrave);
@@ -940,7 +955,6 @@
   justify-items: start;
 }
 .md-done {
-  rotate: -4deg;
   font-size: 0.66rem;
 }
 .md-slips ul,
@@ -959,7 +973,6 @@
   padding: 14px 18px;
   border: 1px solid color-mix(in srgb, var(--seal) 45%, var(--rule));
   border-left: 4px solid var(--seal);
-  border-radius: 12px;
   background: var(--card);
   color: var(--ink);
   text-decoration: none;
@@ -968,55 +981,12 @@
   display: grid;
 }
 .slip:hover {
-  box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--seal) 80%, transparent);
+  background: var(--seal-wash);
 }
 .slip-go {
   font-weight: 600;
   color: var(--seal-ink);
   white-space: nowrap;
-}
-.md-ghost {
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  align-items: center;
-  gap: 32px;
-  padding: 28px;
-  border: 1px dashed var(--rule-2);
-  border-radius: 18px;
-}
-.md-ghost h3 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-}
-.md-ghost p {
-  margin: 0 0 16px;
-  max-width: 34rem;
-}
-.md-ghost-cert {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 22px;
-  border: 1.5px dashed var(--rule-2);
-  border-radius: 10px;
-  background: repeating-linear-gradient(
-    45deg,
-    transparent 0 10px,
-    color-mix(in srgb, var(--rule) 30%, transparent) 10px 11px
-  );
-  color: var(--ink-3);
-}
-.md-ghost-cert .v-card-top {
-  width: 100%;
-}
-.md-ghost-line {
-  width: 70%;
-  height: 10px;
-  border-radius: 99px;
-  background: var(--rule);
-}
-.md-ghost-line.short {
-  width: 45%;
 }
 .md-draft {
   display: grid;
@@ -1025,7 +995,6 @@
   gap: 14px;
   padding: 12px 16px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
   background: var(--card);
   color: var(--ink);
   text-decoration: none;
@@ -1043,7 +1012,6 @@
 .md-meter i {
   width: 28px;
   height: 6px;
-  border-radius: 99px;
   background: var(--paper-2);
 }
 .md-meter i.on {
@@ -1059,10 +1027,6 @@
   }
   .md-path ol {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .md-ghost {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 20px;
   }
   .slip {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1088,12 +1052,6 @@
 }
 .draft-cert {
   min-width: 0;
-}
-.draft-cert .cert-paper {
-  padding: 46px 46px 36px;
-}
-.draft-cert .cert-under {
-  display: none;
 }
 
 /* /key: the two setup cards read as numbered steps, each marked done once it is. */
@@ -1132,12 +1090,39 @@
   padding-bottom: 48px;
 }
 .pr-head {
-  max-width: 46rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-areas:
+    "kick kick"
+    "title lede";
+  gap: 0 64px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+.pr-head .kicker {
+  grid-area: kick;
 }
 .pr-head h1 {
-  font-size: clamp(2.4rem, 5.4vw, 4.2rem);
-  margin: 6px 0 14px;
+  grid-area: title;
+  font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -0.048em;
+  margin: 0;
   text-wrap: balance;
+}
+.pr-head .lede {
+  grid-area: lede;
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .pr-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "kick"
+      "title"
+      "lede";
+    gap: 14px;
+  }
 }
 .pr-meter {
   /* Owners past the free 25: brass on paper; in the dark, where brass and the engrave ink are both
@@ -1150,8 +1135,7 @@
   padding: 32px;
   background: var(--card);
   border: 1px solid var(--rule);
-  border-radius: 14px;
-  box-shadow: var(--lift-sm);
+  border-color: var(--ink);
 }
 .pr-venture {
   display: grid;
@@ -1180,6 +1164,7 @@
 .pr-dots {
   display: grid;
   grid-template-columns: repeat(50, minmax(0, 1fr));
+  align-content: start;
   gap: 3px;
 }
 .pr-dots i,
@@ -1249,15 +1234,18 @@
   text-align: center;
 }
 .pr-tier {
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-3);
 }
 .pr-amount {
-  font-family: var(--serif);
-  font-size: 2.6rem;
+  font-family: var(--sans);
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
   line-height: 1.05;
   color: var(--ink);
 }
@@ -1286,8 +1274,7 @@
   top: 0.62em;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid var(--engrave);
+  background: var(--engrave);
 }
 .pr-says li.pr-pilot {
   padding-left: 0;
@@ -1300,75 +1287,121 @@
   display: none;
 }
 .pr-plans {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  align-items: stretch;
+  margin-top: 8px;
 }
-.pr-plan {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 44px 30px 46px;
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  min-width: 0;
+.pr-table {
+  table-layout: fixed;
+  border-top: 2px solid var(--ink);
 }
-.pr-plan.main {
-  border-color: var(--engrave);
-  box-shadow: var(--lift-sm);
+.pr-table thead th,
+.pr-table thead td {
+  width: 22%;
+  vertical-align: top;
+  padding: 22px 18px 20px;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
 }
-.pr-plan h3 {
-  font-size: 1.6rem;
-  margin: 0;
+.pr-table thead td {
+  width: 34%;
 }
-.pr-plan header p {
-  margin: 2px 0 0;
+.pr-table thead th > span {
+  display: block;
 }
-.pr-plan-price {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
+.pr-name {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
-.pr-plan-price .num {
-  font-family: var(--serif);
-  font-size: 2.4rem;
+.pr-big {
+  margin: 10px 0 4px;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
   line-height: 1;
 }
-.pr-plan ul {
-  list-style: none;
-  padding: 14px 0 0;
-  margin: 0;
-  border-top: 1px dashed var(--rule-2);
-  display: grid;
-  gap: 9px;
-  font-size: 0.95rem;
+.pr-per,
+.pr-who {
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.pr-who {
+  margin-top: 6px;
   color: var(--ink-2);
 }
-.pr-plan li {
-  padding-left: 16px;
-  position: relative;
+.pr-table .main {
+  background: var(--paper-2);
 }
-.pr-plan li::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 0.6em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--engrave);
+.pr-table tbody th {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+.pr-table tbody td {
+  padding-left: 18px;
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+.pr-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.pr-yes,
+.pr-no {
+  display: inline-block;
+  vertical-align: middle;
+}
+.pr-yes {
+  width: 14px;
+  height: 8px;
+  border-left: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  rotate: -45deg;
+  translate: 0 -3px;
+}
+.pr-no {
+  width: 12px;
+  height: 1.5px;
+  background: var(--rule-2);
+}
+@media (max-width: 700px) {
+  .pr-table thead th,
+  .pr-table thead td,
+  .pr-table tbody td,
+  .pr-table tbody th {
+    padding: 10px 6px;
+  }
+  .pr-table thead td {
+    width: 31%;
+  }
+  .pr-big {
+    font-size: 1.3rem;
+  }
+  .pr-name {
+    font-size: 0.95rem;
+  }
+  .pr-table thead th > .pr-per,
+  .pr-table thead th > .pr-who {
+    display: none;
+  }
+  .pr-table tbody th {
+    font-size: 0.82rem;
+  }
+  .pr-table tbody td {
+    font-size: 0.78rem;
+  }
 }
 .pr-soon {
   display: inline-block;
   margin-left: 8px;
   padding: 0 6px;
   border: 1px solid var(--brass);
-  border-radius: 4px;
   font-family: var(--mono);
   font-size: 0.68rem;
   line-height: 1.5;
@@ -1376,7 +1409,7 @@
   vertical-align: 0.1em;
 }
 .pr-soon-note {
-  margin: -36px 0 0;
+  margin: 16px 0 0;
 }
 .pr-soon-note .pr-soon {
   margin: 0 6px 0 0;
@@ -1397,49 +1430,44 @@
 .pr-never li {
   display: grid;
   justify-items: start;
-  gap: 12px;
-  padding: 22px 0 0;
+  gap: 8px;
+  padding: 18px 0 0;
   border-top: 2px solid var(--ink);
   color: var(--ink-2);
 }
-.pr-asked {
-  max-width: 46rem;
+.pr-never s {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--ink);
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 0.09em;
 }
-.pr-asked details {
+.pr-asked dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+}
+.pr-asked dl > div {
+  padding: 18px 0 20px;
   border-top: 1px solid var(--rule);
-  padding: 4px 0;
 }
-.pr-asked details:last-of-type {
-  border-bottom: 1px solid var(--rule);
+.pr-asked dt {
+  font-weight: 650;
+  font-size: 1.08rem;
+  letter-spacing: -0.015em;
+  margin-bottom: 6px;
 }
-.pr-asked summary {
-  cursor: pointer;
-  padding: 14px 0;
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  list-style: none;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-.pr-asked summary::-webkit-details-marker {
-  display: none;
-}
-.pr-asked summary::before {
-  content: "+";
-  font-family: var(--mono);
-  color: var(--engrave);
-  width: 1ch;
-  flex: none;
-  transition: rotate 0.2s ease;
-}
-.pr-asked details[open] summary::before {
-  rotate: 45deg;
-}
-.pr-asked details p {
-  margin: 0 0 16px;
+.pr-asked dd {
+  margin: 0;
   color: var(--ink-2);
-  max-width: 40em;
+}
+@media (max-width: 760px) {
+  .pr-asked dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .pr-close {
   text-align: center;
@@ -1472,9 +1500,6 @@
   .pr-plans,
   .pr-never ul {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .pr-soon-note {
-    margin-top: -36px;
   }
 }
 @media (max-width: 600px) {
@@ -1536,7 +1561,6 @@
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--rule-2);
-  border-radius: 6px;
   outline: 1px solid var(--rule);
   outline-offset: -9px;
   padding: clamp(24px, 5vw, 48px);
@@ -1554,22 +1578,6 @@
 }
 
 /* The register's next line, left blank: a dashed, unsigned certificate that starts a venture. */
-.v-card.v-next {
-  background: transparent;
-  box-shadow: none;
-  border: 1.5px dashed var(--rule-2);
-  color: var(--ink-2);
-}
-.v-card.v-next strong {
-  font-style: italic;
-}
-.v-card.v-next:hover {
-  border-color: var(--seal);
-  background: var(--card);
-}
-.v-card.v-next .v-card-go {
-  color: var(--seal-ink);
-}
 
 /* Who decides what: each decision a line (its rule as dots, in words), one editor open at a time. */
 .rule-rows {

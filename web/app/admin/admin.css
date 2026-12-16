@@ -18,7 +18,7 @@
 }
 .adm-brand strong {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.1;
@@ -35,7 +35,6 @@
   gap: 12px;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 10px;
   color: var(--ink-2);
   text-decoration: none;
   font-size: 0.95rem;
@@ -63,7 +62,6 @@
   margin-left: auto;
   min-width: 22px;
   padding: 1px 7px;
-  border-radius: 999px;
   background: var(--seal);
   color: #fff;
   font-size: 0.74rem;
@@ -108,7 +106,6 @@
 /* Needs you */
 .needs {
   padding: 20px 22px;
-  border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--seal) 40%, var(--rule));
   background: color-mix(in srgb, var(--seal) 6%, var(--card));
 }
@@ -140,7 +137,6 @@
   justify-content: space-between;
   gap: 4px 16px;
   padding: 10px 14px;
-  border-radius: 10px;
   background: var(--card);
   border-left: 3px solid var(--warn);
 }
@@ -159,7 +155,6 @@
   gap: 4px;
   padding: 16px 18px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
   color: var(--ink);
   text-decoration: none;
@@ -169,12 +164,13 @@ a.kpi:hover {
 }
 .kpi-label {
   font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
 }
 .kpi-value {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 2.3rem;
   line-height: 1.05;
 }
@@ -194,7 +190,6 @@ a.kpi:hover {
   margin: 0;
   padding: 16px 18px 12px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
 }
 .bars figcaption {
@@ -208,7 +203,7 @@ a.kpi:hover {
 }
 .bars-total {
   grid-row: span 2;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 2rem;
   line-height: 1;
 }
@@ -257,7 +252,6 @@ a.kpi:hover {
   transform: translate(-50%, -100%);
   display: grid;
   padding: 6px 10px;
-  border-radius: 8px;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.78rem;
@@ -291,7 +285,6 @@ a.kpi:hover {
 .panel {
   padding: 20px 22px;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
   min-width: 0;
 }
@@ -317,7 +310,6 @@ a.kpi:hover {
   display: flex;
   gap: 2px;
   height: 14px;
-  border-radius: 99px;
   overflow: hidden;
   background: var(--paper-2);
 }
@@ -362,7 +354,6 @@ a.kpi:hover {
 .idkey {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
 }
 
 /* The pipeline of drafts */
@@ -384,7 +375,6 @@ a.kpi:hover {
 }
 .pipe li:first-child {
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
-  border-radius: 10px 0 0 10px;
 }
 .pipe li.formed {
   background: color-mix(in srgb, var(--engrave) 20%, var(--paper-2));
@@ -393,7 +383,7 @@ a.kpi:hover {
   background: color-mix(in srgb, var(--seal) 14%, var(--paper-2));
 }
 .pipe b {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.6rem;
   font-weight: 400;
   line-height: 1;
@@ -474,7 +464,6 @@ a.kpi:hover {
 .chips a {
   padding: 5px 12px;
   border: 1px solid var(--rule-2);
-  border-radius: 999px;
   color: var(--ink-2);
   text-decoration: none;
   font-size: 0.86rem;
@@ -490,7 +479,6 @@ a.kpi:hover {
   position: relative;
   overflow-x: auto;
   border: 1px solid var(--rule);
-  border-radius: 14px;
   background: var(--card);
 }
 .panel .adm-table-wrap {
@@ -506,9 +494,10 @@ a.kpi:hover {
   padding: 10px 14px;
   text-align: left;
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
   border-bottom: 1px solid var(--rule);
   white-space: nowrap;
@@ -570,8 +559,9 @@ a.kpi:hover {
 }
 .facts-list dt {
   font-size: 0.74rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
 }
 .facts-list dd {
@@ -627,14 +617,12 @@ a.kpi:hover {
 }
 .hb-track {
   height: 12px;
-  border-radius: 0 4px 4px 0;
   background: var(--paper-2);
 }
 .hb-fill {
   display: block;
   height: 100%;
   min-width: 2px;
-  border-radius: 0 4px 4px 0;
   background: var(--engrave);
 }
 .hb-n {
@@ -655,7 +643,6 @@ a.kpi:hover {
   align-content: start;
   padding: 20px;
   border: 1px solid var(--rule);
-  border-radius: 16px;
   background: var(--card);
 }
 .vcard.unlisted {
@@ -693,13 +680,14 @@ a.kpi:hover {
 }
 .vstats dt {
   font-size: 0.68rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
 }
 .vstats dd {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.4rem;
 }
 .vcard footer {
@@ -782,7 +770,6 @@ a.kpi:hover {
   .pipe li,
   .pipe li:first-child {
     clip-path: none;
-    border-radius: 10px;
   }
   .feed li,
   .feed.big li {

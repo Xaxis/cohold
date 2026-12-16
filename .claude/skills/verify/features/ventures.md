@@ -12,10 +12,11 @@ folded from signed records; plus the pages to propose, vote and act as a founder
   section's "Show this register on your own site" (`EmbedBadge.tsx`) previews it and copies the
   linked `<img>` code. Check: `curl -s localhost:$PORT/v/demo-co/badge.svg | head -c 200` answers
   `<svg ... aria-label="Demo Co.: a register on Cohold, 2 owners · formed at block ...">`.
-- page: `/v/<slug>` opens with the venture as a share certificate (`Certificate.tsx`): its seal
-  (drawn from its formation id by `web/lib/seal.ts`), its name as the page's `<h1>`, its owners
-  and the founders' signature lines. Beside it is a panel of facts and links to the sections.
-  Below comes a ledger of numbered sections, each a `<section>` with its `<h2>`:
+- page: `/v/<slug>` opens with a register head: "Register No." and "Live at block", the name as the
+  page's `<h1>` with its tagline and who signed it at which block, its turning seal (drawn from its
+  formation id by `web/lib/seal.ts`), one bar split by holding, a row of facts and links to the
+  sections. Below comes a ledger of sections (numbered in the markup, not shown), each a
+  `<section>` with its `<h2>`:
   - 01 "Who owns it": the ownership ring (`OwnershipRing.tsx`; solid is vested, pale still
     vesting) and the owners table, which becomes stacked rows on a phone;
   - 02 "On the clock": a tape of what falls due next;
@@ -40,7 +41,8 @@ folded from signed records; plus the pages to propose, vote and act as a founder
   count's, the ballots and the rule; signed-in holders vote;
   anyone records the result once it is decided.
 - act: `/v/<slug>/act` lets a seated founder post an update, move to a new key, or resign.
-- list: `/ventures` lists public ventures as certificate stubs.
+- list: `/ventures` lists public ventures as lines of a register (number, seal, name and tagline,
+  formed date), ending in a blank line "Your venture" that starts one.
 
 ## How to reach it
 

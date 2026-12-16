@@ -105,6 +105,7 @@ export function Replay({ lines, root, slug }: { lines: string[]; root: string; s
         b={root}
         labelA={gone ? "The saved copy's root" : "Cohold's root"}
         labelB="Your machine's"
+        size={220}
         ready={done}
         say={gone ? "Identical, with Cohold gone." : undefined}
       />

@@ -147,53 +147,39 @@ export default async function Home() {
             </span>
           ) : null}
         </div>
-        {ventures.length ? (
-          <ul className="plain v-grid">
-            {ventures.map((x) => (
-              <li key={x.id}>
-                <Link href={`/v/${x.slug}`} className="v-card">
-                  <span className="cert-edge t" aria-hidden="true" />
-                  <span className="cert-edge b" aria-hidden="true" />
-                  <span className="v-card-top">
-                    <span>Certificate of ownership</span>
-                    <span className="mono">No. {x.id.slice(0, 8)}</span>
-                  </span>
-                  <Seal hex={x.id} size={110} label={x.name.toUpperCase()} />
+        <ol className="plain v-list">
+          {ventures.map((x) => (
+            <li key={x.id}>
+              <Link href={`/v/${x.slug}`} className="v-row">
+                <span className="v-no">{x.id.slice(0, 8)}</span>
+                <Seal hex={x.id} size={56} label={x.name.toUpperCase()} />
+                <span className="v-what">
                   <strong>{x.name}</strong>
-                  {x.tagline ? <span className="v-card-tag">{x.tagline}</span> : null}
-                  <span className="v-card-go">
-                    Open the register <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="md-ghost">
-            <div className="md-ghost-cert" aria-hidden="true">
-              <span className="v-card-top">
-                <span>Certificate of ownership</span>
-                <span className="mono">No. ________</span>
+                  {x.tagline ? <span>{x.tagline}</span> : null}
+                </span>
+                <span className="v-when">
+                  Open the register<span aria-hidden="true"> →</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {ventures.length ? null : (
+            <li className="v-row v-next md-first">
+              <span className="v-no">________</span>
+              <Seal hex="your-first-venture" size={56} label="YOURS" className="dim" />
+              <span className="v-what">
+                <strong>Your first venture goes here</strong>
+                <span>
+                  Once you and your co-founders sign a charter, its register opens on this desk,
+                  checkable by anyone.
+                </span>
               </span>
-              <Seal hex="your-first-venture" size={96} label="YOURS" className="dim" />
-              <span className="md-ghost-line" />
-              <span className="md-ghost-line short" />
-            </div>
-            <div>
-              <h3>Your first certificate goes here</h3>
-              <p className="muted">
-                Once you and your co-founders sign a charter, the venture's register opens and your
-                share certificate appears on this desk, checkable by anyone.
-              </p>
-              <div className="row">
-                <StartVenture />
-                <Link href="/v/demo-co" className="btn ghost">
-                  See the demo venture
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
+              <Link href="/v/demo-co" className="v-when">
+                See the demo venture<span aria-hidden="true"> →</span>
+              </Link>
+            </li>
+          )}
+        </ol>
       </section>
 
       {drafts.length ? (

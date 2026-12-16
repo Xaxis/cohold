@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Seal } from "@/components/Seal";
+import "./how.css";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -101,9 +102,7 @@ export default function How() {
     <div className="wrap how">
       <header className="section-head page-head">
         <p className="kicker">How it works</p>
-        <h1>
-          Ownership as <em>signed records</em>
-        </h1>
+        <h1>Ownership as signed records</h1>
         <p className="lede">
           Cohold keeps no balance and no database of who owns what. It keeps records, each signed by
           the people it binds, and anyone can rebuild the whole venture from them.

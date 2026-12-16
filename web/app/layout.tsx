@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { IBM_Plex_Mono, Newsreader, Schibsted_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Mark } from "@/components/Mark";
@@ -21,11 +21,10 @@ const serif = Newsreader({
   style: ["normal", "italic"],
   axes: ["opsz"],
 });
-const sans = Instrument_Sans({
+const sans = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
-  axes: ["wdth"],
 });
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
@@ -48,8 +47,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1ede2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0f19" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0e" },
   ],
 };
 
@@ -123,7 +122,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         ) : null}
         <main id="main">{children}</main>
         <footer className="foot">
-          <div className="engraved" />
           <div className="wrap">
             <div className="cols">
               <div>
@@ -194,9 +192,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span>Records: canonical JSON · OC Stamps over BIP-322 · OpenTimestamps</span>
               <span>build {(process.env.COHOLD_BUILD ?? "dev").slice(0, 7)}</span>
             </div>
-          </div>
-          <div className="wordmark" aria-hidden="true">
-            Cohold
           </div>
         </footer>
       </body>

@@ -57,9 +57,12 @@ export function AgentDesk({
             </button>
           </p>
         ) : (
-          <button type="button" className="btn primary" onClick={() => setSigned(true)}>
-            Sign with your passkey
-          </button>
+          <div className="agent-sign">
+            <button type="button" className="btn seal big" onClick={() => setSigned(true)}>
+              Sign with your passkey
+            </button>
+            <span className="small muted">A demo: nothing is signed or sent.</span>
+          </div>
         )}
       </div>
     </div>

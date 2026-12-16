@@ -7,38 +7,48 @@ OpenTimestamps proofs moving.
 
 ## Sub-features
 
-- landing: `/` ("Own what you back. Govern what you own."), built from `web/app/_landing/`:
-  - the hero: a live share certificate of the demo venture (the newest listed venture's when there
-    is no `demo-co`, a fixed one with no database), its owners and seal drawn from the register,
-    above a ticker of its real records;
-  - "What changes": a bento of four drawings (`Art.tsx`);
-  - "Rules you can see before you sign": six default-charter rules as cards, with each vote rule
-    drawn as a hundred dots (`RuleGlyph`);
-  - "Time is counted in blocks": `TimeMachine.tsx`, four years of a made-up venture to drag or
-    play, vesting from the protocol's own `timeVested`;
-  - "How a venture forms": `Story.tsx`, four scenes that change as the steps scroll past (on a
-    phone each step carries its scene);
-  - "Your assistant drafts. Only your key signs.": `AgentDesk.tsx`, an exchange in which an
-    assistant connected over MCP prepares a vote under the default charter; the record reads "Not
-    binding yet" until "Sign with your passkey" stamps it "Signed" (nothing is sent);
-  - "Rebuild it yourself": `Replay.tsx` types out the verifier's real lines for the venture
-    (built on the server from its confirmed state, in `verify/cli.ts`'s words), then the two
-    state-root seals slide together (`SealLock`). Its switch "Cohold is gone" retypes the same
-    lines from `./<slug>.bundle.json` (the verifier reads a saved bundle) and the seals still lock;
+- landing: `/` ("The cap table nobody can quietly edit."), built from `web/app/_landing/`. Each
+  section is headed like a register page: its name in a mono margin (`.sec-head`), then the title.
+  - the hero: `Tamper.tsx`, the demo venture's real holdings (the newest listed venture's when
+    there is no `demo-co`; no hero register without a database) under a seal drawn from its
+    confirmed state root. Each holding is an input: change it and the browser folds the root again
+    with the protocol's own `stateRootOf`; the seal and root change, the differing characters are
+    marked, and "Doesn't match" names the edit, with "Put it back";
+  - "The charter": `RuleBench.tsx`, five default-charter decisions to pick; sliders for the yes
+    share and the turnout, or "The founders alone". The sentence is the protocol's `explain()`, the
+    dots are `RuleGlyph`, the field below is what the software enforces, and the protocol's `lint()`
+    lists what is dangerous or worth a look ("The founders alone" on "Remove a founder" is danger);
+  - "The clock": `TimeMachine.tsx` (classes `bc-`), four years of a made-up venture on a strip of
+    monthly block cells to drag or play, vesting from the protocol's own `timeVested`;
+  - "Your assistant": `AgentDesk.tsx`, an exchange in which an assistant connected over MCP
+    prepares a vote under the default charter; the record reads "Not binding yet" until "Sign with
+    your passkey" stamps it "Signed" (nothing is sent);
+  - "Without us": `Replay.tsx` types out the verifier's real lines for the venture (built on the
+    server from its confirmed state, in `verify/cli.ts`'s words), then the two state-root seals
+    slide together (`SealLock`). Its switch "Cohold is gone" retypes the same lines from
+    `./<slug>.bundle.json` (the verifier reads a saved bundle) and the seals still lock;
   - a closing call to action, with the pilot and pricing line from `web/lib/pricing.ts`.
 - design system:
-  - tokens and the base components are in `web/app/globals.css`: paper by day, the vault by night,
-    and `.vault` forces the night palette on a band;
-  - the shared pieces are in `web/app/system.css`: arrival on scroll, the certificate, the rule
-    glyph, the ownership ring, the rubber stamp and the seal lock;
-  - each page area has its own stylesheet: `landing.css`, `venture.css` and `pages.css`;
+  - tokens and the base components are in `web/app/globals.css`: white paper and black ink by day,
+    near-black by night, and `.vault` forces the night palette on a band. Colour means something:
+    signature blue (`--engrave`, `--seal`) for what is signed or asks to be, amber (`--brass`) for
+    Bitcoin block heights, red (`--danger`) for what doesn't match. Controls are square;
+  - type: Schibsted Grotesk sets the page, IBM Plex Mono what a machine checks, and Newsreader only
+    a charter's clauses (`.charter`);
+  - the shared pieces are in `web/app/system.css`: arrival on scroll, the register card
+    (`Certificate.tsx`: seal, name, a bar split by holding, holders, who signed), the rule glyph, the
+    ownership ring, printed status tags (`.stamp`), the seal lock and `.live`;
+  - each page area has its own stylesheet: `landing.css`, `venture.css`, `pages.css` and
+    `how/how.css`;
   - seals come from `web/lib/seal.ts`, drawn by `web/components/Seal.tsx` in iris ink
     (`--iris-0` to `--iris-3`);
-  - the other components are `Certificate.tsx` (tilts toward the mouse via `Tilt.tsx`),
-    `RuleGlyph.tsx` (whose arithmetic is in `web/lib/votes.ts`), `OwnershipRing.tsx`,
-    `SealLock.tsx` and `Reveal.tsx`;
-  - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`; the footer ends in an
-    engraved wordmark.
+  - owner colours `.o0` to `.o5` are a categorical palette checked for colour-blind separation in
+    both themes;
+  - the other components are `RuleGlyph.tsx` (whose arithmetic is in `web/lib/votes.ts`),
+    `OwnershipRing.tsx`, `SealLock.tsx` and `Reveal.tsx`;
+  - the header (`web/components/Nav.tsx`) is opaque and sticky; at 760 px and under its links
+    fold into a "Menu" disclosure that closes when one of its links is followed;
+  - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`.
 - how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
   who must sign what to how time is counted.
 - privacy: `/privacy` ("What leaves your hands"): `PrivacyMap.tsx` draws your device, Cohold
@@ -49,8 +59,9 @@ OpenTimestamps proofs moving.
   OpenTimestamps and the verifier's block explorers.
 - pricing: `/pricing` ("One price per venture."): `PriceMeter.tsx` lets the reader drag a
   venture's owners (2 to 500) and what it has raised; the seal's price changes only when owners
-  pass 25 (Open, $0, to Register), never with the raise. Then the three plans as certificates (what
-  ships during 2027 is tagged "2027"), what Cohold never charges for, questions, and a start. Every
+  pass 25 (Open, $0, to Register), never with the raise. Then the three plans as the columns of one
+  table (what ships during 2027 is tagged "2027"), what Cohold never charges for (struck out),
+  questions answered in plain text, and a start. Every
   price and the pilot's end come from `web/lib/pricing.ts`; nothing bills yet (the pilot is free).
 - terms: `/terms` ("The terms, set out like a charter"): numbered clauses in the charter's own
   style (`.charter`), in sections linked from a contents list. They quote the pilot's end from
@@ -83,10 +94,13 @@ S="$(grep '^CRON_SECRET=' .env | cut -d= -f2- | tr -d '"')"
 curl -s -H "authorization: Bearer $S" localhost:$PORT/api/cron/anchors
 ```
 
-Pricing and the landing's two demos, by hand in a browser: on `/pricing` drag Owners past 25 and
+Pricing and the landing's demos, by hand in a browser: on `/pricing` drag Owners past 25 and
 the seal turns from "Open $0" to "Register $990"; drag "Raised so far" and only the sentence under
-it changes. On `/`, "Sign with your passkey" stamps the prepared vote "Signed", and "Cohold is
-gone" retypes the verifier from `./demo-co.bundle.json` to the same root.
+it changes. On `/`, type one more share into Ben Founder's holding: the root and seal change and
+"Doesn't match. Nobody signed a register where Ben Founder holds 4,000,001." appears; "Put it back"
+restores the signed root. Under "The charter", press "The founders alone": the sentence changes and
+a "Dangerous" finding appears. "Sign with your passkey" stamps the prepared vote "Signed", and
+"Cohold is gone" retypes the verifier from `./demo-co.bundle.json` to the same root.
 
 Proves it when: every page answers 200 and `/no-such` 404; the cron answers 401 without the
 secret, and with it a body like
@@ -97,12 +111,12 @@ secret, and with it a body like
 ## Gotchas
 
 - `tools/site/shots.ts` runs with reduced motion, so it shows every block in place, still. To see
-  the motion (the arrival on scroll, the story scenes, the replay, the tilt), drive a context with
+  the motion (the arrival on scroll, the clock playing, the replay), drive a context with
   `reducedMotion: "no-preference"` and keep the dev socket up through `withoutHotReload`
   (`tools/lib/chromium.ts`). A context that drops every socket message never hydrates, and then no
   scene ever changes.
 - Class names here are global: a short generic one collides. `.term` once broke the shell blocks,
-  which are now `pre.shell`. Prefix a new component's classes (`tm-`, `cert-`, `story-`).
+  which are now `pre.shell`. Prefix a new component's classes (`tp-`, `rb-`, `bc-`, `cert-`). The terms page owns `tm-`.
 - A turning seal must stay a stack of `<svg>` elements turned by CSS (`.seal-stack`). Turning the
   `<g>` bands inside one SVG redraws thousands of segments every frame: SwiftShader screenshots
   then time out, and phones burn battery.

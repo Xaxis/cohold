@@ -16,308 +16,158 @@
   }
 }
 
-/* ───────────────────────────── The certificate */
+/* ───────────────────────────── The register card */
 .cert {
-  --rx: 0deg;
-  --ry: 0deg;
-  perspective: 1600px;
   width: 100%;
-}
-.cert.lean {
-  --rx: 5deg;
-  --ry: -12deg;
-}
-.cert-paper {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--stock);
-  border-radius: 6px;
-  padding: 50px 54px 40px;
-  box-shadow: var(--lift);
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.tilt[data-held] > .cert-paper {
-  transition-duration: 0.12s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cert-paper {
-    transform: none;
-  }
-}
-/* The light catching the foil: a soft glow at the pointer, and a band of iris across the sheet. */
-.cert-paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      circle at var(--mx, 30%) var(--my, 20%),
-      rgb(255 255 255 / 0.5),
-      transparent 42%
-    ),
-    linear-gradient(
-      115deg,
-      transparent calc(var(--mx, 30%) - 30%),
-      rgb(255 214 140 / 0.22) calc(var(--mx, 30%) - 12%),
-      rgb(140 210 255 / 0.2) var(--mx, 30%),
-      transparent calc(var(--mx, 30%) + 18%)
-    );
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.tilt[data-held] > .cert-paper::after {
-  opacity: 1;
-}
-.cert-paper::before {
-  content: "";
-  position: absolute;
-  inset: 30px;
-  border: 1px solid var(--rule-2);
-  pointer-events: none;
-}
-.cert-stamp {
-  position: absolute;
-  z-index: 2;
-  top: 118px;
-  right: 54px;
-}
-.cert-stamp .stamp {
-  font-size: 0.86rem;
-  padding: 6px 14px 5px;
-  rotate: -8deg;
-  background: color-mix(in srgb, var(--stock) 70%, transparent);
-}
-.cert-under {
-  position: absolute;
-  z-index: -1;
-  right: -150px;
-  top: 50%;
-  translate: 0 -50%;
-  opacity: 0.075;
-}
-.cert-under .seal-svg {
-  color: var(--engrave);
-}
-/* The engraved border: a braided wave on each edge. */
-.cert-edge {
-  position: absolute;
-  background: var(--engrave);
-  opacity: 0.6;
-}
-.cert-edge.t,
-.cert-edge.b {
-  left: 14px;
-  right: 14px;
-  height: 12px;
-  -webkit-mask: var(--wave-x) repeat-x center / 48px 12px;
-  mask: var(--wave-x) repeat-x center / 48px 12px;
-}
-.cert-edge.t {
-  top: 14px;
-}
-.cert-edge.b {
-  bottom: 14px;
-}
-.cert-edge.l,
-.cert-edge.r {
-  top: 14px;
-  bottom: 14px;
-  width: 12px;
-  -webkit-mask: var(--wave-y) repeat-y center / 12px 48px;
-  mask: var(--wave-y) repeat-y center / 12px 48px;
-}
-.cert-edge.l {
-  left: 14px;
-}
-.cert-edge.r {
-  right: 14px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  padding: 22px 26px 20px;
 }
 .cert-top {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-family: var(--serif);
-  font-size: 0.78rem;
-  letter-spacing: 0.26em;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--ink-3);
   padding-bottom: 14px;
   border-bottom: 1px solid var(--rule);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
-.cert-top .mono {
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: var(--brass);
+.cert-top .block {
+  font-size: inherit;
 }
 .cert-mast {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 26px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 20px;
   align-items: center;
   margin-bottom: 22px;
 }
-.cert-pre {
-  font-family: var(--serif);
-  font-style: italic;
-  color: var(--ink-3);
-  margin: 0 0 4px;
-  font-size: 0.98rem;
-}
 .cert-name {
-  font-family: var(--serif);
-  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1;
-  margin: 0 0 10px;
+  margin: 0;
   color: var(--ink);
 }
 .cert-tag {
-  font-family: var(--serif);
   color: var(--ink-2);
-  margin: 0 0 16px;
+  margin: 8px 0 0;
   max-width: 30em;
+}
+.cert-stamp {
+  align-self: start;
+}
+.cert-split {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-bottom: 14px;
+}
+.cert-split i {
+  flex: var(--w) 1 0;
+  min-width: 3px;
+  background: var(--c);
 }
 .cert-owners {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
-  display: grid;
-  gap: 6px;
 }
 .cert-owners li {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(16px, 1fr) auto 3.4em;
-  white-space: nowrap;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(7.5em, auto) 3.6em;
+  gap: 14px;
   align-items: baseline;
-  font-family: var(--serif);
-  font-size: 1.08rem;
+  white-space: nowrap;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
 }
 .cert-owners .who {
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .cert-owners .who::before {
   content: "";
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
   background: var(--c);
   margin-right: 10px;
-  vertical-align: 0.06em;
+  vertical-align: -0.02em;
 }
-.cert-owners .lead {
-  border-bottom: 1px dotted var(--rule-2);
-  translate: 0 -4px;
+.cert-owners .key {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--ink-3);
+}
+.cert-owners .num {
+  text-align: right;
 }
 .cert-owners .pc {
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--ink-3);
-  text-align: right;
 }
 .cert-owners .more {
   display: block;
-  font-style: italic;
   color: var(--ink-3);
 }
 .cert-foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 18px 36px;
-  margin-top: 30px;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+}
+.cert-by {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
 }
 .sig {
-  display: grid;
-  gap: 4px;
-  min-width: 150px;
+  color: var(--ink-2);
 }
-.sig-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.35rem;
-  line-height: 1.1;
-  padding: 0 4px 4px;
-  border-bottom: 1px solid var(--ink-3);
-}
-.sig-key {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  color: var(--ink-3);
-  padding-left: 4px;
-}
-.cert-block {
-  margin-left: auto;
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-}
-.cert-block span {
-  font-size: 0.64rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+/* A signature is the one thing printed in signature blue. */
+.sig.done {
+  color: var(--engrave);
   font-weight: 600;
 }
-.cert-block b {
-  font-family: var(--mono);
-  font-weight: 500;
-  font-size: 1.15rem;
-  color: var(--brass);
+.sig.done::after {
+  content: " \2713";
+}
+.cert-edge {
+  display: none;
 }
 @media (max-width: 700px) {
-  .cert-paper {
-    padding: 40px 30px 32px;
-  }
-  .cert-paper::before {
-    inset: 24px;
-  }
-  .cert-edge.t,
-  .cert-edge.b {
-    left: 10px;
-    right: 10px;
-  }
-  .cert-edge.t {
-    top: 10px;
-  }
-  .cert-edge.b {
-    bottom: 10px;
-  }
-  .cert-edge.l,
-  .cert-edge.r {
-    top: 10px;
-    bottom: 10px;
-  }
-  .cert-edge.l {
-    left: 10px;
-  }
-  .cert-edge.r {
-    right: 10px;
+  .cert {
+    padding: 18px 16px 16px;
   }
   .cert-mast {
-    gap: 16px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
   }
-  .cert-seal .seal-svg,
-  .cert-seal .seal-stack {
-    width: 84px;
-    height: 84px;
+  .cert-mast .seal-svg,
+  .cert-mast .seal-stack {
+    width: 64px;
+    height: 64px;
   }
-  .cert-top {
-    font-size: 0.66rem;
-    letter-spacing: 0.18em;
+  .cert-stamp {
+    grid-column: 1 / -1;
   }
-  .cert-block {
-    margin-left: 0;
-    justify-items: start;
+  .cert-owners li {
+    grid-template-columns: minmax(0, 1fr) auto 3.2em;
+  }
+  .cert-owners .key {
+    display: none;
   }
 }
 
@@ -342,7 +192,7 @@
 }
 .glyph .g-tick {
   fill: none;
-  stroke: var(--stock);
+  stroke: var(--paper);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -377,79 +227,32 @@
 /* ───────────────────────────── A vesting bar in an owner's ink */
 .bar-v {
   height: 8px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--c) 22%, transparent);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--rule);
   overflow: hidden;
 }
 .bar-v i {
   display: block;
   height: 100%;
   background: var(--c);
-  border-radius: 99px;
 }
 
-/* ───────────────────────────── The ownership ring */
-.ring {
-  position: relative;
-  flex: none;
-}
-.ring svg {
-  display: block;
-  overflow: visible;
-}
-.ring-track {
-  fill: none;
-  stroke: var(--paper-2);
-  stroke-width: 11;
-}
-.ring-un,
-.ring-v {
-  fill: none;
-  stroke-width: 11;
-}
-.ring-un {
-  stroke: color-mix(in srgb, var(--c) 26%, transparent);
-}
-.ring-v {
-  stroke: var(--c);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ring-un,
-  .ring-v {
-    transition:
-      stroke-dasharray 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-      stroke-dashoffset 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-}
-.ring-mid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  text-align: center;
-  gap: 2px;
-}
-
-/* ───────────────────────────── The rubber stamp */
+/* ───────────────────────────── A printed status */
 .stamp {
   display: inline-block;
-  padding: 3px 11px 2px;
-  border: 2px solid currentColor;
-  border-radius: 5px;
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-  font-family: var(--sans);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  padding: 2px 8px;
+  border: 1.5px solid currentColor;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.5;
-  color: var(--ok);
-  rotate: -5deg;
+  color: var(--ink-2);
   white-space: nowrap;
-  -webkit-mask: var(--grain) center / 140px 70px;
-  mask: var(--grain) center / 140px 70px;
+}
+.stamp.ok {
+  color: var(--engrave);
 }
 .stamp.danger {
   color: var(--danger);
@@ -475,8 +278,12 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
 }
+.lock .seal-svg {
+  width: min(var(--lock), 38vw);
+  height: auto;
+}
 .lock-ne {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 2.6rem;
   color: var(--danger);
 }
@@ -509,27 +316,26 @@
   grid-column: 1 / -1;
   text-align: center;
   margin: 8px 0 0;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.25rem;
+  font-weight: 600;
+  font-size: 1.15rem;
   color: var(--engrave);
 }
 
 /* ───────────────────────────── Shared textures, defined once */
 :root {
-  --stock: #fbf8f0;
+  --stock: #ffffff;
   --wave-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cg fill='none' stroke='black' stroke-width='0.9'%3E%3Cpath id='w' d='M-24 6Q-18-3-12 6T0 6T12 6T24 6T36 6T48 6T60 6'/%3E%3Cuse href='%23w' x='8'/%3E%3Cuse href='%23w' x='16'/%3E%3C/g%3E%3C/svg%3E");
   --wave-y: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='48'%3E%3Cg fill='none' stroke='black' stroke-width='0.9' transform='translate(12 0) rotate(90)'%3E%3Cpath id='w' d='M-24 6Q-18-3-12 6T0 6T12 6T24 6T36 6T48 6T60 6'/%3E%3Cuse href='%23w' x='8'/%3E%3Cuse href='%23w' x='16'/%3E%3C/g%3E%3C/svg%3E");
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='70'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --stock: #101827;
+    --stock: #101014;
   }
 }
 :root[data-theme="dark"],
 .vault {
-  --stock: #101827;
+  --stock: #101014;
 }
 
 /* ───────────────────────────── The owner's notice, on every page */
@@ -609,7 +415,7 @@
 }
 .working-what {
   margin: 4px 0 0;
-  font-family: var(--serif);
+  font-weight: 600;
   font-size: 1.3rem;
   color: var(--ink);
 }
@@ -663,5 +469,33 @@
   }
   75% {
     content: "...";
+  }
+}
+
+/* ───────────────────────────── Live: a register read at the current block */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.live i {
+  width: 8px;
+  height: 8px;
+  background: var(--brass);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live i {
+    animation: live 2.4s ease-in-out infinite;
+  }
+}
+@keyframes live {
+  50% {
+    opacity: 0.25;
   }
 }

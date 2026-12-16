@@ -52,13 +52,13 @@ export function PriceMeter() {
             onChange={(e) => setRaiseAt(Number(e.target.value))}
           />
         </div>
-        {/* One dot per owner, up to 500: the first 25 in the ink of Open, the rest in brass. */}
+        {/* One dot per owner: the first 25 in the ink of Open, every one after in brass. */}
         <div className="pr-dots" aria-hidden="true">
-          {Array.from({ length: MAX_OWNERS }, (_, i) => (
+          {Array.from({ length: owners }, (_, i) => (
             <i
-              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed grid of places
+              // biome-ignore lint/suspicious/noArrayIndexKey: one place per owner, fixed
               key={i}
-              className={i < owners ? (i < OPEN_OWNERS ? "on" : "on more") : undefined}
+              className={i < OPEN_OWNERS ? "on" : "on more"}
             />
           ))}
         </div>

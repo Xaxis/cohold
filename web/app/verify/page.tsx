@@ -17,9 +17,7 @@ export default async function VerifyPage({
     <div className="wrap">
       <header className="section-head" style={{ maxWidth: 860, marginBottom: 36 }}>
         <p className="kicker">Don&apos;t trust Cohold</p>
-        <h1>
-          Verify a venture, <em>in your browser</em>
-        </h1>
+        <h1>Verify a venture, in your browser</h1>
         <p className="lede">
           This page runs the same open code anyone can run: it verifies every signature, checks
           every timestamp against Bitcoin block headers from mempool.space, and rebuilds who owns

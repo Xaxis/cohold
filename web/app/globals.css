@@ -1,123 +1,117 @@
 /*
- * Cohold: the engraved register. A venture's papers are a share certificate's papers: bone stock,
- * near-black ink, an engraving colour for the guilloché (banknote green on paper, brass in the
- * vault at night), and one vermilion for the wax seal, which marks what asks for a signature.
- * Newsreader sets what is read as a document; Instrument Sans works the controls; IBM Plex Mono
- * prints what is checked by machine (hashes, addresses, record bytes).
+ * Cohold: a register, set like one. White paper (near-black at night), black type, hairline rules.
+ * Colour carries meaning and nothing else: signature blue marks what is signed or asks to be, amber
+ * marks a Bitcoin block height, red marks what does not match. Schibsted Grotesk sets the page; IBM
+ * Plex Mono prints what a machine checks (hashes, addresses, heights, record bytes); Newsreader
+ * sets a charter's clauses, the one place the page is a legal document.
  */
 :root {
-  --paper: #f1ede2;
-  --paper-2: #e8e3d5;
-  --card: #faf7ef;
-  --ink: #0d1524;
-  --ink-2: #374253;
-  --ink-3: #5a6372;
-  --rule: #d9d2c0;
-  --rule-2: #c2b9a2;
-  --field: #8c8371;
-  --engrave: #1d5a51;
-  --engrave-wash: #dfe9e3;
-  --brass: #7a5a1e;
-  --seal: #c2381f;
-  --seal-ink: #a82e17;
-  --seal-wash: #f5ddd3;
+  --paper: #ffffff;
+  --paper-2: #f4f4f1;
+  --card: #ffffff;
+  --ink: #0c0c10;
+  --ink-2: #3d3d46;
+  --ink-3: #676772;
+  --rule: #e6e6e2;
+  --rule-2: #cfcfc9;
+  --field: #8b8b95;
+  --engrave: #17389a;
+  --engrave-wash: #e8edf8;
+  --brass: #a35600;
+  --seal: #17389a;
+  --seal-ink: #0f2770;
+  --seal-wash: #e8edf8;
   --on-seal: #ffffff;
-  --ok: #1a6a44;
-  --ok-wash: #dcebdf;
-  --warn: #875800;
-  --warn-wash: #f3e6c8;
-  --danger: #a3202e;
-  --danger-wash: #f6dcdd;
-  --focus: #1f5fbf;
-  --header: rgb(241 237 226 / 0.86);
-  --iris-0: #a8691c;
-  --iris-1: #1d5a51;
-  --iris-2: #1c4e63;
-  --iris-3: #28335a;
-  --lift:
-    0 1px 1px rgb(13 21 36 / 0.04), 0 10px 30px -12px rgb(13 21 36 / 0.22),
-    0 48px 90px -36px rgb(13 21 36 / 0.32);
-  --lift-sm: 0 1px 1px rgb(13 21 36 / 0.04), 0 8px 22px -14px rgb(13 21 36 / 0.3);
+  --ok: #17663f;
+  --ok-wash: #e3f1e8;
+  --warn: #8a5300;
+  --warn-wash: #f8ecd6;
+  --danger: #c4250f;
+  --danger-wash: #fbe5e1;
+  --focus: #17389a;
+  --header: #ffffff;
+  --iris-0: #c2410c;
+  --iris-1: #17389a;
+  --iris-2: #0f2466;
+  --iris-3: #0c0c10;
+  --lift: 0 1px 2px rgb(12 12 16 / 0.06), 0 24px 48px -24px rgb(12 12 16 / 0.22);
+  --lift-sm: 0 1px 2px rgb(12 12 16 / 0.06), 0 10px 24px -16px rgb(12 12 16 / 0.25);
   --serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
   --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --radius: 8px;
+  --radius: 0px;
   --shadow: none;
   color-scheme: light;
 }
 
-/* The vault: the same register by lamplight. Also forced on a band with .vault. */
+/* Night: the same register, inverted. Also forced on a band with .vault. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0a0f19;
-    --paper-2: #101725;
-    --card: #0f1623;
-    --ink: #eee7d5;
-    --ink-2: #c0b9a7;
-    --ink-3: #918c80;
-    --rule: #1e2736;
-    --rule-2: #2d394d;
-    --field: #5b6880;
-    --engrave: #cda95f;
-    --engrave-wash: #1d1c17;
-    --brass: #d9b66b;
-    --seal: #ff7b5e;
-    --seal-ink: #ff9a82;
-    --seal-wash: #3a1d17;
-    --on-seal: #1a0d08;
-    --ok: #63cc93;
-    --ok-wash: #11261b;
-    --warn: #e8ba5c;
-    --warn-wash: #2a2214;
-    --danger: #f4858f;
-    --danger-wash: #2e1519;
-    --focus: #8ab4ff;
-    --header: rgb(10 15 25 / 0.82);
-    --iris-0: #ffd99a;
-    --iris-1: #d9b66b;
-    --iris-2: #8fc0a9;
-    --iris-3: #7f9fd0;
-    --lift:
-      0 1px 1px rgb(0 0 0 / 0.3), 0 14px 34px -12px rgb(0 0 0 / 0.6),
-      0 56px 100px -36px rgb(0 0 0 / 0.75);
-    --lift-sm: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+    --paper: #0b0b0e;
+    --paper-2: #141418;
+    --card: #101014;
+    --ink: #f1f1ee;
+    --ink-2: #c0c0c7;
+    --ink-3: #90909a;
+    --rule: #25252c;
+    --rule-2: #3a3a43;
+    --field: #6e6e7a;
+    --engrave: #8fb1f2;
+    --engrave-wash: #141c2e;
+    --brass: #f2a541;
+    --seal: #8fb1f2;
+    --seal-ink: #b7ccf7;
+    --seal-wash: #141c2e;
+    --on-seal: #0b0b0e;
+    --ok: #5fd08f;
+    --ok-wash: #10261a;
+    --warn: #f0bd5c;
+    --warn-wash: #2b2212;
+    --danger: #ff806f;
+    --danger-wash: #2f1512;
+    --focus: #8fb1f2;
+    --header: #0b0b0e;
+    --iris-0: #ffb36b;
+    --iris-1: #8fb1f2;
+    --iris-2: #5f86d6;
+    --iris-3: #f1f1ee;
+    --lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -24px rgb(0 0 0 / 0.8);
+    --lift-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -16px rgb(0 0 0 / 0.8);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"],
 .vault {
-  --paper: #0a0f19;
-  --paper-2: #101725;
-  --card: #0f1623;
-  --ink: #eee7d5;
-  --ink-2: #c0b9a7;
-  --ink-3: #918c80;
-  --rule: #1e2736;
-  --rule-2: #2d394d;
-  --field: #5b6880;
-  --engrave: #cda95f;
-  --engrave-wash: #1d1c17;
-  --brass: #d9b66b;
-  --seal: #ff7b5e;
-  --seal-ink: #ff9a82;
-  --seal-wash: #3a1d17;
-  --on-seal: #1a0d08;
-  --ok: #63cc93;
-  --ok-wash: #11261b;
-  --warn: #e8ba5c;
-  --warn-wash: #2a2214;
-  --danger: #f4858f;
-  --danger-wash: #2e1519;
-  --focus: #8ab4ff;
-  --header: rgb(10 15 25 / 0.82);
-  --iris-0: #ffd99a;
-  --iris-1: #d9b66b;
-  --iris-2: #8fc0a9;
-  --iris-3: #7f9fd0;
-  --lift:
-    0 1px 1px rgb(0 0 0 / 0.3), 0 14px 34px -12px rgb(0 0 0 / 0.6),
-    0 56px 100px -36px rgb(0 0 0 / 0.75);
-  --lift-sm: 0 1px 1px rgb(0 0 0 / 0.3), 0 10px 24px -14px rgb(0 0 0 / 0.7);
+  --paper: #0b0b0e;
+  --paper-2: #141418;
+  --card: #101014;
+  --ink: #f1f1ee;
+  --ink-2: #c0c0c7;
+  --ink-3: #90909a;
+  --rule: #25252c;
+  --rule-2: #3a3a43;
+  --field: #6e6e7a;
+  --engrave: #8fb1f2;
+  --engrave-wash: #141c2e;
+  --brass: #f2a541;
+  --seal: #8fb1f2;
+  --seal-ink: #b7ccf7;
+  --seal-wash: #141c2e;
+  --on-seal: #0b0b0e;
+  --ok: #5fd08f;
+  --ok-wash: #10261a;
+  --warn: #f0bd5c;
+  --warn-wash: #2b2212;
+  --danger: #ff806f;
+  --danger-wash: #2f1512;
+  --focus: #8fb1f2;
+  --header: #0b0b0e;
+  --iris-0: #ffb36b;
+  --iris-1: #8fb1f2;
+  --iris-2: #5f86d6;
+  --iris-3: #f1f1ee;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -24px rgb(0 0 0 / 0.8);
+  --lift-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -16px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
@@ -128,7 +122,7 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 150px;
+  scroll-padding-top: 120px;
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -143,51 +137,55 @@ body {
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  font-optical-sizing: auto;
+  font-feature-settings: "ss01" on;
 }
 ::selection {
   background: var(--engrave);
   color: var(--paper);
 }
 a {
-  color: var(--engrave);
-  text-underline-offset: 0.2em;
+  color: var(--ink);
+  text-underline-offset: 0.22em;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 a:hover {
+  color: var(--engrave);
   text-decoration-color: currentColor;
 }
 :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 3px;
+  outline-offset: 2px;
 }
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+  font-family: var(--sans);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
   margin: 0 0 0.5em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.3rem, 5vw, 4.1rem);
-  letter-spacing: -0.024em;
-  line-height: 1.02;
+  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
 }
 h1 em,
 h2 em {
-  color: var(--engrave);
+  font-style: normal;
+  color: inherit;
 }
 h2 {
-  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  letter-spacing: -0.032em;
+  line-height: 1.02;
 }
 h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
 }
 p {
   margin: 0 0 1em;
@@ -202,7 +200,6 @@ kbd,
 kbd {
   border: 1px solid var(--rule-2);
   border-bottom-width: 2px;
-  border-radius: 4px;
   padding: 0 0.4em;
   background: var(--card);
   font-size: 0.8em;
@@ -226,14 +223,14 @@ hr {
 
 /* ───────────────────────────── Layout */
 .wrap {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 40px;
 }
 .narrow {
   max-width: 780px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 40px;
 }
 @media (max-width: 700px) {
   .wrap,
@@ -243,20 +240,13 @@ hr {
 }
 main {
   min-height: 70vh;
-  padding: 40px 0 96px;
+  padding: 48px 0 112px;
 }
 
-/* The engraved rule: three sine waves braided, cut in the engraving colour. */
+/* A hairline, kept for the places that drew the old engraved rule. */
 .engraved {
-  height: 12px;
-  background: var(--engrave);
-  opacity: 0.55;
-  -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cg fill='none' stroke='black' stroke-width='0.9'%3E%3Cpath id='w' d='M-24 6Q-18-3-12 6T0 6T12 6T24 6T36 6T48 6T60 6'/%3E%3Cuse href='%23w' x='8'/%3E%3Cuse href='%23w' x='16'/%3E%3C/g%3E%3C/svg%3E")
-    repeat-x center / 48px 12px;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cg fill='none' stroke='black' stroke-width='0.9'%3E%3Cpath id='w' d='M-24 6Q-18-3-12 6T0 6T12 6T24 6T36 6T48 6T60 6'/%3E%3Cuse href='%23w' x='8'/%3E%3Cuse href='%23w' x='16'/%3E%3C/g%3E%3C/svg%3E")
-    repeat-x center / 48px 12px;
+  height: 1px;
+  background: var(--rule);
 }
 
 /* ───────────────────────────── Header and footer */
@@ -265,69 +255,72 @@ main {
   top: 0;
   z-index: 10;
   background: var(--header);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--rule);
 }
 .top .wrap {
   display: flex;
   align-items: center;
   gap: 24px;
-  height: 64px;
+  height: 60px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  gap: 9px;
+  font-family: var(--sans);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-decoration: none;
 }
+.brand:hover {
+  color: var(--ink);
+}
 .brand svg {
-  color: var(--engrave);
+  color: var(--ink);
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .brand:hover svg {
   transform: rotate(60deg);
+  color: var(--engrave);
 }
 .nav {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
   align-items: center;
-  font-size: 0.93rem;
+  font-size: 0.92rem;
+  font-weight: 500;
 }
 .nav > a {
   color: var(--ink-2);
   text-decoration: none;
   padding: 6px 12px;
-  border-radius: 999px;
 }
 .nav > a:hover {
   color: var(--ink);
-  background: var(--paper-2);
 }
 .nav > a[aria-current="page"] {
   color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--engrave);
-  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--ink);
 }
 .nav .btn {
-  margin-left: 8px;
+  margin-left: 10px;
 }
-@media (max-width: 700px) {
+.nav .btn[aria-current="page"] {
+  box-shadow: none;
+}
+.nav-menu {
+  display: none;
+}
+@media (max-width: 760px) {
   .top .wrap {
     gap: 8px;
   }
   .nav {
     gap: 0;
-    font-size: 0.88rem;
-  }
-  .nav > a {
-    padding: 6px 8px;
+    font-size: 0.9rem;
   }
   .nav .wide {
     display: none;
@@ -335,13 +328,69 @@ main {
   .nav .btn {
     margin-left: 4px;
   }
+  .nav-menu {
+    display: block;
+  }
+  .nav-menu summary {
+    display: grid;
+    place-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    margin-left: 6px;
+    border: 1px solid var(--ink);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .nav-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .nav-menu[open] summary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .nav-menu summary .when-open,
+  .nav-menu[open] summary .when-shut {
+    display: none;
+  }
+  .nav-menu[open] summary .when-open {
+    display: inline;
+  }
+  .nav-menu {
+    height: 34px;
+  }
+  .nav-menu-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 60px;
+    height: calc(100dvh - 60px);
+    display: grid;
+    align-content: start;
+    padding: 8px 16px 16px;
+    background: var(--paper);
+  }
+  .nav-menu-list a {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-menu-list a:last-child {
+    border-bottom: 0;
+  }
+  .nav-menu-list a[aria-current="page"] {
+    color: var(--engrave);
+  }
 }
 .theme {
   display: inline-grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-2);
@@ -355,24 +404,25 @@ main {
   margin-top: 0;
   color: var(--ink-3);
   font-size: 0.9rem;
+  border-top: 1px solid var(--ink);
 }
 .foot .engraved {
-  margin-bottom: 40px;
+  display: none;
 }
 .foot .cols {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
   gap: 32px;
-  padding-bottom: 32px;
+  padding: 48px 0 40px;
 }
 .foot h2 {
-  font-family: var(--sans);
+  font-family: var(--mono);
   font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 .foot ul {
   list-style: none;
@@ -382,11 +432,11 @@ main {
   gap: 8px;
 }
 .foot a {
-  color: var(--ink-2);
+  color: var(--ink);
   text-decoration: none;
 }
 .foot a:hover {
-  color: var(--ink);
+  color: var(--engrave);
   text-decoration: underline;
 }
 .foot .fine {
@@ -411,39 +461,32 @@ main {
 
 /* ───────────────────────────── Type helpers */
 .lede {
-  font-family: var(--serif);
-  font-size: clamp(1.15rem, 2vw, 1.38rem);
+  font-size: clamp(1.08rem, 1.5vw, 1.22rem);
   line-height: 1.5;
   color: var(--ink-2);
-  max-width: 38em;
+  max-width: 36em;
 }
+/* A section's label: printed like a register's column head, never a decoration. */
 .kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
-  font-weight: 600;
-  margin-bottom: 0.9em;
-}
-.kicker::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: var(--engrave);
-  flex: none;
+  margin-bottom: 1em;
 }
 .kicker a {
   color: var(--ink-2);
 }
 .label {
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
-  font-weight: 600;
 }
 .muted {
   color: var(--ink-3);
@@ -452,13 +495,13 @@ main {
   font-size: 0.89rem;
 }
 .num {
-  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-numeric: proportional-nums lining-nums;
 }
 .figure {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.02em;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 .hash {
@@ -467,6 +510,7 @@ main {
   word-break: break-all;
   color: var(--ink-2);
 }
+/* A Bitcoin block height: amber, with the square of a block before it. */
 .block {
   font-family: var(--mono);
   font-size: 0.8em;
@@ -478,27 +522,27 @@ main {
 .card {
   background: var(--card);
   border: 1px solid var(--rule);
-  border-radius: var(--radius);
   padding: 22px 24px;
 }
 .card + .card {
   margin-top: 16px;
+}
+/* A card's own heading reads as a heading of the page it sits in, never as the page's title. */
+.card h2 {
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  letter-spacing: -0.03em;
 }
 @media (max-width: 700px) {
   .card {
     padding: 18px 16px;
   }
 }
-/* A document: the double rule of a certificate's border. */
+/* A document: a sheet with a hard rule. */
 .sheet {
   position: relative;
   background: var(--card);
-  border: 1px solid var(--rule-2);
-  border-radius: 2px;
+  border: 1px solid var(--ink);
   padding: clamp(22px, 4vw, 48px);
-  box-shadow:
-    inset 0 0 0 5px var(--card),
-    inset 0 0 0 6px var(--rule);
 }
 .grid {
   display: grid;
@@ -549,39 +593,36 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 42px;
+  gap: 10px;
+  min-height: 44px;
   padding: 0 20px;
-  border-radius: 999px;
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   font: inherit;
   font-weight: 600;
-  font-size: 0.93rem;
-  letter-spacing: 0.005em;
+  font-size: 0.94rem;
+  letter-spacing: -0.005em;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background 0.15s,
     color 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
+    border-color 0.15s;
 }
 .btn:hover {
-  background: var(--paper-2);
-}
-.btn:active {
-  transform: translateY(1px);
+  background: var(--ink);
+  color: var(--paper);
 }
 .btn.primary {
   background: var(--ink);
   color: var(--paper);
 }
 .btn.primary:hover {
-  background: var(--ink-2);
-  border-color: var(--ink-2);
+  background: var(--engrave);
+  border-color: var(--engrave);
+  color: var(--on-seal);
 }
 .btn.seal {
   background: var(--seal);
@@ -591,28 +632,49 @@ main {
 .btn.seal:hover {
   background: var(--seal-ink);
   border-color: var(--seal-ink);
+  color: var(--on-seal);
 }
 .btn.danger {
   border-color: var(--danger);
   color: var(--danger);
 }
+.btn.danger:hover {
+  background: var(--danger);
+  color: var(--paper);
+}
 .btn.ghost {
   border-color: transparent;
 }
 .btn.ghost:hover {
-  border-color: var(--rule-2);
   background: transparent;
+  color: var(--engrave);
+  text-decoration: underline;
 }
 .btn.small {
   min-height: 34px;
   padding: 0 14px;
   font-size: 0.86rem;
 }
+.btn.big {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 1rem;
+}
 .btn[disabled],
 .btn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
+}
+.btn[disabled]:hover,
+.btn[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.btn.primary[disabled]:hover,
+.btn.primary[aria-disabled="true"]:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 .btn .arrow {
   transition: transform 0.2s;
@@ -643,7 +705,7 @@ textarea {
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid var(--field);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--card);
   color: var(--ink);
   font: inherit;
@@ -656,7 +718,7 @@ select:focus-visible,
 textarea:focus-visible {
   outline: none;
   border-color: var(--engrave);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--engrave) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--engrave);
 }
 input::placeholder,
 textarea::placeholder {
@@ -674,7 +736,6 @@ input[type="file"]::file-selector-button {
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
-  border-radius: 999px;
   padding: 6px 14px;
   margin-right: 10px;
   cursor: pointer;
@@ -691,7 +752,7 @@ textarea {
 }
 input[type="range"] {
   width: 100%;
-  accent-color: var(--engrave);
+  accent-color: var(--ink);
 }
 .field + .field {
   margin-top: 18px;
@@ -703,65 +764,48 @@ input[type="range"] {
 }
 fieldset {
   border: 1px solid var(--rule);
-  border-radius: var(--radius);
   padding: 16px 18px 18px;
   margin: 0;
 }
 legend {
-  font-family: var(--serif);
-  font-weight: 600;
+  font-weight: 650;
   padding: 0 6px;
 }
 
-/* ───────────────────────────── Status: stamps, not stickers */
+/* ───────────────────────────── Status: a printed tag, square, in the colour of what it says */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 1px 8px;
-  border-radius: 4px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
+  padding: 0 6px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   color: var(--ink-2);
   background: transparent;
   white-space: nowrap;
-  line-height: 1.6;
+  line-height: 1.7;
   vertical-align: 0.1em;
 }
 .pill.ok {
-  color: var(--ok);
-  background: var(--ok-wash);
+  color: var(--engrave);
 }
 .pill.seal {
-  color: var(--seal-ink);
-  background: var(--seal-wash);
+  color: var(--seal);
 }
 .pill.warn {
   color: var(--warn);
-  background: var(--warn-wash);
 }
 .pill.danger {
   color: var(--danger);
-  background: var(--danger-wash);
-}
-.pill.ok::before,
-.pill.seal::before,
-.pill.warn::before,
-.pill.danger::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 .note {
-  border-left: 2px solid var(--rule-2);
+  border-left: 2px solid var(--ink);
   padding: 10px 16px;
   background: var(--paper-2);
-  border-radius: 0 var(--radius) var(--radius) 0;
   font-size: 0.93rem;
 }
 .note.danger {
@@ -785,7 +829,7 @@ legend {
   font-size: 0.92rem;
 }
 
-/* ───────────────────────────── Tables */
+/* ───────────────────────────── Tables: a register's ruled columns */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -794,17 +838,18 @@ table {
 th,
 td {
   text-align: left;
-  padding: 11px 10px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
 }
 th {
-  font-size: 0.68rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.02em;
   color: var(--ink-3);
-  font-weight: 600;
-  border-bottom-color: var(--rule-2);
+  border-bottom-color: var(--ink);
 }
 tr:last-child td {
   border-bottom: 0;
@@ -833,9 +878,9 @@ th.r {
   gap: 12px;
   font-family: var(--sans);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.02em;
   color: var(--engrave);
   margin: 0 0 0.9em;
 }
@@ -861,7 +906,9 @@ th.r {
   top: 0;
   width: 2em;
   text-align: right;
-  font-style: italic;
+  font-family: var(--mono);
+  font-size: 0.78em;
+  line-height: 2.1;
   color: var(--ink-3);
   font-variant-numeric: lining-nums;
 }
@@ -872,8 +919,8 @@ th.r {
   margin-left: 6px;
   font-family: var(--sans);
   font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
   white-space: nowrap;
@@ -923,7 +970,6 @@ th.r {
 .bar {
   height: 8px;
   background: var(--paper-2);
-  border-radius: 2px;
   overflow: hidden;
   display: flex;
 }
@@ -1021,7 +1067,6 @@ pre {
   line-height: 1.6;
   background: var(--paper-2);
   border: 1px solid var(--rule);
-  border-radius: 6px;
   padding: 14px 16px;
   overflow-x: auto;
   white-space: pre-wrap;
@@ -1029,12 +1074,12 @@ pre {
   margin: 0;
 }
 pre.shell {
-  background: #070b13;
-  color: #e6dfcc;
-  border-color: #1e2736;
+  background: #0b0b0e;
+  color: #e8e8e4;
+  border-color: #25252c;
 }
 pre.shell .p {
-  color: #cda95f;
+  color: #f2a541;
   user-select: none;
 }
 
@@ -1089,9 +1134,9 @@ pre.shell .p {
   margin-bottom: 48px;
 }
 .section-head h2 {
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
-  letter-spacing: -0.02em;
-  line-height: 1.06;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  letter-spacing: -0.042em;
+  line-height: 1;
 }
 .band {
   background: var(--paper);
@@ -1099,8 +1144,17 @@ pre.shell .p {
 }
 /* The vault band sits a shade deeper than the page, so it reads as a band in either theme. */
 .band.vault {
-  background: #060a12;
-  border-block: 1px solid #1e2736;
+  background: #0b0b0e;
+  border-block: 1px solid #25252c;
+}
+/* At night the page is already dark: the band steps forward a shade so it still reads as a band. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band.vault {
+    background: #17181c;
+  }
+}
+:root[data-theme="dark"] .band.vault {
+  background: #17181c;
 }
 .compare {
   display: flex;
@@ -1117,7 +1171,7 @@ pre.shell .p {
   color: var(--ink-3);
 }
 .compare .eq {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 2.4rem;
   color: var(--engrave);
 }
@@ -1134,23 +1188,26 @@ pre.shell .p {
   gap: 2px;
 }
 .facts dt {
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink-3);
-  font-weight: 600;
+  font-weight: 500;
 }
 .facts dd {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   font-size: 1.15rem;
-  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-numeric: proportional-nums lining-nums;
 }
 
 /* The block ruler: the venture's life on Bitcoin's clock, and the cursor that travels it. */
 .travel {
   position: sticky;
-  top: 64px;
+  top: 60px;
   z-index: 6;
   background: var(--header);
   backdrop-filter: saturate(1.4) blur(10px);
@@ -1168,8 +1225,9 @@ pre.shell .p {
 .travel label {
   margin: 0;
   font-size: 0.66rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-family: var(--mono);
   color: var(--ink-3);
 }
 .travel output {
@@ -1334,10 +1392,10 @@ pre.shell .p {
 /* The register's sections, as a ledger: a label column, then the entry. */
 .ledger > section {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 32px;
-  padding: 40px 0;
-  border-top: 1px solid var(--rule);
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 40px;
+  padding: 48px 0;
+  border-top: 1px solid var(--ink);
 }
 .ledger > section:first-child {
   border-top: 0;
@@ -1348,8 +1406,9 @@ pre.shell .p {
   align-self: start;
 }
 .ledger > section > header h2 {
-  font-size: 1.45rem;
-  margin: 0 0 6px;
+  font-size: 1.6rem;
+  letter-spacing: -0.035em;
+  margin: 0 0 8px;
 }
 .ledger > section > header .idx {
   display: block;
@@ -1376,60 +1435,60 @@ pre.shell .p {
 
 /* Ownership: one strip for the whole company, then a line per owner. Each owner keeps one ink. */
 .o0 {
-  --c: #1d5a51;
+  --c: #00836b;
 }
 .o1 {
-  --c: #9a6b14;
+  --c: #7a45d6;
 }
 .o2 {
-  --c: #2f5d8c;
+  --c: #b04a1a;
 }
 .o3 {
-  --c: #8a3b4f;
+  --c: #0086a8;
 }
 .o4 {
-  --c: #5b4b8a;
+  --c: #c4326e;
 }
 .o5 {
-  --c: #4f6b2f;
+  --c: #6a7a00;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .o0 {
-    --c: #cda95f;
+    --c: #25a083;
   }
   :root:not([data-theme="light"]) .o1 {
-    --c: #6fb7a8;
+    --c: #9a7de8;
   }
   :root:not([data-theme="light"]) .o2 {
-    --c: #8fb0e0;
+    --c: #d06a38;
   }
   :root:not([data-theme="light"]) .o3 {
-    --c: #e293a6;
+    --c: #2a9ec2;
   }
   :root:not([data-theme="light"]) .o4 {
-    --c: #b5a6e6;
+    --c: #e25d92;
   }
   :root:not([data-theme="light"]) .o5 {
-    --c: #a9c27a;
+    --c: #90a12a;
   }
 }
 :root[data-theme="dark"] .o0 {
-  --c: #cda95f;
+  --c: #25a083;
 }
 :root[data-theme="dark"] .o1 {
-  --c: #6fb7a8;
+  --c: #9a7de8;
 }
 :root[data-theme="dark"] .o2 {
-  --c: #8fb0e0;
+  --c: #d06a38;
 }
 :root[data-theme="dark"] .o3 {
-  --c: #e293a6;
+  --c: #2a9ec2;
 }
 :root[data-theme="dark"] .o4 {
-  --c: #b5a6e6;
+  --c: #e25d92;
 }
 :root[data-theme="dark"] .o5 {
-  --c: #a9c27a;
+  --c: #90a12a;
 }
 table.owners td {
   vertical-align: middle;
@@ -1443,7 +1502,6 @@ table.owners .who {
 table.owners .sw {
   width: 12px;
   height: 12px;
-  border-radius: 2px;
   background: var(--c);
   flex: none;
 }
@@ -1451,9 +1509,9 @@ table.owners .figure {
   font-size: 1.45rem;
 }
 table.owners .pct {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.15rem;
-  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-numeric: proportional-nums lining-nums;
 }
 table.owners .hash {
   padding-left: 22px;
@@ -1466,7 +1524,6 @@ table.owners .hash {
   position: relative;
   height: 12px;
   background: var(--paper-2);
-  border-radius: 2px;
   display: flex;
   margin: 18px 0 8px;
 }
@@ -1523,7 +1580,7 @@ table.owners .hash {
   border-top: 0;
 }
 .sigline .name {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.15rem;
   border-bottom: 1px solid var(--ink-3);
   padding-bottom: 2px;
@@ -1622,7 +1679,7 @@ table.owners .hash {
 }
 .doc > p,
 .doc > ul {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.12rem;
   line-height: 1.65;
   color: var(--ink-2);
@@ -1660,6 +1717,10 @@ table.owners .hash {
   }
   .door .aside .seal-svg {
     display: none;
+  }
+  /* On a phone the form comes first: that is what the reader came for. */
+  .door > .aside {
+    order: 1;
   }
 }
 

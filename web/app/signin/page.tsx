@@ -44,7 +44,7 @@ export default async function SignInPage({
           Your keys, your signature
         </p>
         <h2 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.6rem)", margin: 0 }}>
-          A signing key made from your passkey, <em>on your device</em>
+          A signing key made from your passkey, on your device
         </h2>
         <p className="lede" style={{ fontSize: "1.1rem", margin: 0 }}>
           Signing in lets you draft ventures and sign records. Your signing key is made on your

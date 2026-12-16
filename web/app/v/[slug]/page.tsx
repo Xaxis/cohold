@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Certificate } from "@/components/Certificate";
 import { fmt } from "@/components/format";
+import { Seal } from "@/components/Seal";
 import { getViewer } from "@/server/auth/viewer";
 import { type Supporter, supportersOf, unconfirmedGifts } from "@/server/backing";
 import { ventureView } from "@/server/register/store";
@@ -67,6 +67,8 @@ export default async function VenturePage({
     founder ? unconfirmedGifts(v.id) : Promise.resolve([]),
   ]);
   const seated = s.seats.filter((x) => x.status === "seated").length;
+  const total = s.holders.reduce((n, h) => n + h.outstanding, 0);
+  const names = new Map(s.holders.map((h) => [h.address, h.names[0]]));
   return (
     <>
       <div className="wrap">
@@ -76,65 +78,86 @@ export default async function VenturePage({
             signature anchors to Bitcoin within a few hours.
           </p>
         ) : null}
-        <header className="v-hero">
-          <Certificate
-            id={v.id}
-            name={v.name}
-            nameAs="h1"
-            formed={s.formed}
-            owners={s.holders.map((h) => ({
-              name: h.names[0] ?? h.address.slice(0, 10),
-              address: h.address,
-              shares: h.outstanding,
-              founder: s.seats.some((x) => x.address === h.address && x.status === "seated"),
-            }))}
-            sealSize={150}
-          />
-          <div className="v-panel">
+        <header className="v-head">
+          <div className="v-top">
+            <span>Register No. {v.id.slice(0, 8)}</span>
             <p className="live">
               <i aria-hidden="true" /> Live at block {fmt(view.tip)}
             </p>
-            {v.tagline ? <p className="lede">{v.tagline}</p> : null}
-            <dl className="facts">
-              <div>
-                <dt>Shares</dt>
-                <dd>{fmt(s.totals.outstanding)}</dd>
-              </div>
-              <div>
-                <dt>Owners</dt>
-                <dd>{fmt(s.holders.length)}</dd>
-              </div>
-              <div>
-                <dt>Founders seated</dt>
-                <dd>{fmt(seated)}</dd>
-              </div>
-              <div>
-                <dt>Votes open</dt>
-                <dd>{fmt(s.proposals.filter((p) => p.status === "open").length)}</dd>
-              </div>
-              <div>
-                <dt>Charter</dt>
-                <dd>
-                  version {s.charter.version}
-                  {s.charters.length > 1 ? `, amended ${String(s.charters.length - 1)}×` : ""}
-                </dd>
-              </div>
-              <div>
-                <dt>Entity</dt>
-                <dd>
-                  {s.entity ? `${s.entity.legal_name}, ${s.entity.jurisdiction}` : "None named yet"}
-                </dd>
-              </div>
-            </dl>
-            <nav className="v-jump" aria-label="On this page">
-              <a href="#owners">Owners</a>
-              <a href="#votes">Votes</a>
-              <a href="#charter">Charter</a>
-              <a href="#register">Register</a>
-              <a href="#check">Check it</a>
-              <a href="#back">Back it</a>
-            </nav>
           </div>
+          <div className="v-mast">
+            <div className="v-title">
+              <h1>{v.name}</h1>
+              {v.tagline ? <p className="lede">{v.tagline}</p> : null}
+              {s.formed > 0 ? (
+                <p className="v-formed">
+                  Formed at <span className="block">block {fmt(s.formed)}</span>, signed by{" "}
+                  {s.seats
+                    .filter((x) => x.status === "seated")
+                    .map((x) => names.get(x.address) ?? x.address.slice(0, 10))
+                    .join(", ")}
+                </p>
+              ) : null}
+            </div>
+            <Seal
+              hex={v.id}
+              size={220}
+              label={v.name.toUpperCase()}
+              turning
+              title={`${v.name}'s seal, cut from its formation record ${v.id.slice(0, 8)}`}
+            />
+          </div>
+          {total > 0 ? (
+            <div className="v-split" aria-hidden="true">
+              {s.holders.map((h, i) => (
+                <i
+                  key={h.address}
+                  className={`o${String(i % 6)}`}
+                  style={{ "--w": String(h.outstanding / total) } as React.CSSProperties}
+                />
+              ))}
+            </div>
+          ) : null}
+          <dl className="facts v-facts">
+            <div>
+              <dt>Shares</dt>
+              <dd className="num">{fmt(s.totals.outstanding)}</dd>
+            </div>
+            <div>
+              <dt>Owners</dt>
+              <dd className="num">{fmt(s.holders.length)}</dd>
+            </div>
+            <div>
+              <dt>Founders seated</dt>
+              <dd className="num">{fmt(seated)}</dd>
+            </div>
+            <div>
+              <dt>Votes open</dt>
+              <dd className="num">{fmt(s.proposals.filter((p) => p.status === "open").length)}</dd>
+            </div>
+            <div>
+              <dt>Charter</dt>
+              <dd>
+                version {s.charter.version}
+                {s.charters.length > 1 ? `, amended ${String(s.charters.length - 1)}×` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Entity</dt>
+              <dd>
+                {s.entity ? `${s.entity.legal_name}, ${s.entity.jurisdiction}` : "None named yet"}
+              </dd>
+            </div>
+          </dl>
+          <nav className="v-jump" aria-label="On this page">
+            <a href="#owners">Owners</a>
+            <a href="#votes">Votes</a>
+            <a href="#founders">Founders</a>
+            <a href="#charter">Charter</a>
+            <a href="#register">Register</a>
+            <a href="#check">Check it</a>
+            <a href="#back">Back it</a>
+          </nav>
         </header>
       </div>
       <VentureLive

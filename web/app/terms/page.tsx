@@ -107,9 +107,7 @@ export default function TermsPage() {
     <div className="wrap tm">
       <header className="tm-head">
         <p className="kicker">Terms</p>
-        <h1>
-          The terms, <em>set out like a charter</em>
-        </h1>
+        <h1>The terms, set out like a charter</h1>
         <p className="lede">
           Short, plain and numbered, like the charters signed here. They cover what Cohold is and
           isn&apos;t, your keys, what signing makes public, and what happens if Cohold goes away.
