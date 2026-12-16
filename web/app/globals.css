@@ -137,7 +137,6 @@ body {
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "ss01" on;
 }
 ::selection {
   background: var(--engrave);
@@ -491,6 +490,14 @@ main {
 .muted {
   color: var(--ink-3);
 }
+.nowrap {
+  white-space: nowrap;
+}
+.invite-h {
+  margin: 28px 0 0;
+  line-height: 1.1;
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+}
 .small {
   font-size: 0.89rem;
 }
@@ -676,6 +683,51 @@ main {
   color: var(--paper);
   border-color: var(--ink);
 }
+/* A signing button that can't be pressed yet goes grey rather than pale blue, so it reads as
+   waiting, not as a different colour of button. */
+.btn.seal[disabled],
+.btn.seal[aria-disabled="true"] {
+  opacity: 1;
+  background: var(--paper-2);
+  border-color: var(--rule-2);
+  color: var(--ink-3);
+}
+select {
+  font-size: 0.94rem;
+  padding-right: 6px;
+}
+/* The line between the passkey and the email code on the sign-in card. */
+.signin-email .or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+.signin-email .or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+
+/* A button that reads as a link, for a quiet action set in a line of text. */
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.linkish:hover {
+  color: var(--engrave);
+}
 .btn .arrow {
   transition: transform 0.2s;
 }
@@ -702,6 +754,7 @@ input:not([type]),
 select,
 textarea {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid var(--field);
@@ -817,8 +870,13 @@ legend {
   background: var(--warn-wash);
 }
 .note.ok {
-  border-color: var(--ok);
-  background: var(--ok-wash);
+  border-color: var(--engrave);
+  background: var(--paper-2);
+}
+.note.ok::before {
+  content: "\2713  ";
+  color: var(--engrave);
+  font-weight: 700;
 }
 .note.seal {
   border-color: var(--seal);
@@ -858,6 +916,9 @@ td.r,
 th.r {
   text-align: right;
 }
+td .hash {
+  white-space: nowrap;
+}
 .scroll-x {
   overflow-x: auto;
 }
@@ -876,8 +937,8 @@ th.r {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--sans);
-  font-size: 0.72rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -1057,6 +1118,22 @@ th.r {
 details > summary {
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+/* A disclosure opens on a plus and closes on a minus, set in the mono the register uses. */
+details:not(.nav-menu) > summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.3em;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--engrave);
+}
+details:not(.nav-menu)[open] > summary::before {
+  content: "\2212";
 }
 details[open] > summary {
   margin-bottom: 10px;
@@ -1531,7 +1608,7 @@ table.owners .hash {
   height: 100%;
 }
 .tally .yes {
-  background: var(--ok);
+  background: var(--engrave);
 }
 .tally .no {
   background: var(--danger);
@@ -1612,7 +1689,6 @@ table.owners .hash {
 .checks .mark {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
   border: 1.5px solid var(--rule-2);
@@ -1621,8 +1697,8 @@ table.owners .hash {
   font-size: 0.75rem;
 }
 .checks li.ok .mark {
-  border-color: var(--ok);
-  background: var(--ok);
+  border-color: var(--engrave);
+  background: var(--engrave);
   color: var(--paper);
 }
 .checks li.fail .mark {
@@ -1641,7 +1717,7 @@ table.owners .hash {
   color: var(--ink-3);
 }
 .checks .state.ok {
-  color: var(--ok);
+  color: var(--engrave);
 }
 .checks .state.fail {
   color: var(--danger);
@@ -1698,11 +1774,11 @@ table.owners .hash {
 .door {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  gap: 64px;
+  gap: 72px;
   align-items: center;
-  max-width: 1040px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 24px 32px 0;
+  padding: 24px 40px 0;
 }
 .door .aside {
   display: grid;

@@ -9,9 +9,12 @@ import { Seal } from "./Seal";
 
 export interface CertOwner {
   name: string;
-  address: string;
+  /** Null for a founder who hasn't made a key yet: a draft's, before they accept. */
+  address: string | null;
   shares: number;
   founder: boolean;
+  /** Tells owners apart when they have no address yet. */
+  id?: string;
 }
 
 const share = (n: number, total: number) => {
@@ -77,7 +80,7 @@ export function Certificate({
         <div className="cert-split" aria-hidden="true">
           {owners.map((o, i) => (
             <i
-              key={o.address}
+              key={o.id ?? o.address ?? i}
               className={`o${String(i % 6)}`}
               style={{ "--w": String(o.shares / total) } as CSSProperties}
             />
@@ -86,9 +89,9 @@ export function Certificate({
       ) : null}
       <ul className="cert-owners">
         {owners.slice(0, 5).map((o, i) => (
-          <li key={o.address} className={`o${String(i % 6)}`}>
+          <li key={o.id ?? o.address ?? i} className={`o${String(i % 6)}`}>
             <span className="who">{o.name}</span>
-            <span className="key">{short(o.address, 6)}</span>
+            <span className="key">{o.address ? short(o.address, 6) : "no key yet"}</span>
             <span className="num">{fmt(o.shares)}</span>
             <span className="pc num">{total ? share(o.shares, total) : ""}</span>
           </li>
@@ -99,7 +102,7 @@ export function Certificate({
         <div className="cert-foot">
           <span className="cert-by">{formed > 0 ? "Signed by" : "To be signed by"}</span>
           {signers.slice(0, 4).map((s) => (
-            <span key={s.address} className={`sig${formed > 0 ? " done" : ""}`}>
+            <span key={s.id ?? s.address} className={`sig${formed > 0 ? " done" : ""}`}>
               {s.name}
             </span>
           ))}

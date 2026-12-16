@@ -167,43 +167,86 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
     <div className="card stack wait-host">
       {busy ? <Working what={WAIT[busy]?.[0] ?? "Working"} detail={busyDetail(busy)} /> : null}
       {step.kind === "email" ? (
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!busy && email.trim()) void sendCode(email);
-          }}
-        >
-          <h1 style={{ fontSize: "1.8rem" }}>Sign in or join</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            We&apos;ll email you a six-digit code. No password to keep.
-          </p>
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email webauthn"
-              inputMode="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <button
-            type="submit"
-            className="btn primary"
-            disabled={!!busy || cooldown > 0}
-            style={{ width: "100%" }}
+        <>
+          <h1 style={{ fontSize: "1.8rem", margin: 0 }}>Sign in or join</h1>
+          {passkeys ? (
+            <button
+              type="button"
+              className="btn primary big"
+              disabled={!!busy}
+              style={{ width: "100%" }}
+              onClick={() => void withPasskey()}
+            >
+              {busy === "passkey" ? "Waiting for your passkey…" : "Sign in with your passkey"}
+            </button>
+          ) : null}
+          {passkeys ? (
+            <details>
+              <summary className="small">New here? Join with just a passkey, no email</summary>
+              <div className="stack">
+                <div className="field">
+                  <label htmlFor="jname">The name you sign with</label>
+                  <input
+                    id="jname"
+                    value={joinName}
+                    onChange={(e) => setJoinName(e.target.value)}
+                    autoComplete="name"
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={!!busy}
+                  onClick={() => void joinWithPasskey()}
+                >
+                  {busy === "join" ? "Waiting for your passkey…" : "Make my passkey and join"}
+                </button>
+                <p className="hint" style={{ margin: 0 }}>
+                  Your passkey becomes your signing key too. Add an email later if you want
+                  invitations and notices by mail.
+                </p>
+              </div>
+            </details>
+          ) : null}
+          <form
+            className="stack signin-email"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy && email.trim()) void sendCode(email);
+            }}
           >
-            {busy === "code"
-              ? "Sending…"
-              : cooldown > 0
-                ? `Wait ${String(cooldown)}s`
-                : "Email me a code"}
-          </button>
-        </form>
+            <p className={passkeys ? "or" : "muted"} style={{ margin: 0 }}>
+              {passkeys
+                ? "Or with an email code"
+                : "We'll email you a six-digit code. No password to keep."}
+            </p>
+            <div className="field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email webauthn"
+                inputMode="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <button
+              type="submit"
+              className={passkeys ? "btn" : "btn primary"}
+              disabled={!!busy || cooldown > 0}
+              style={{ width: "100%" }}
+            >
+              {busy === "code"
+                ? "Sending…"
+                : cooldown > 0
+                  ? `Wait ${String(cooldown)}s`
+                  : "Email me a code"}
+            </button>
+          </form>
+        </>
       ) : (
         <form
           className="stack"
@@ -265,49 +308,8 @@ export function SignIn({ next, oc }: { next: string; oc: boolean }) {
           </div>
         </form>
       )}
-      {step.kind === "email" && (oc || passkeys) ? (
+      {step.kind === "email" && oc ? (
         <div className="stack" style={{ borderTop: "1px solid var(--rule)", paddingTop: 16 }}>
-          {passkeys ? (
-            <button
-              type="button"
-              className="btn"
-              disabled={!!busy}
-              style={{ width: "100%" }}
-              onClick={() => void withPasskey()}
-            >
-              {busy === "passkey"
-                ? "Waiting for your passkey…"
-                : "Sign in with your Cohold passkey"}
-            </button>
-          ) : null}
-          {passkeys ? (
-            <details>
-              <summary className="small">New here? Join with just a passkey, no email</summary>
-              <div className="stack">
-                <div className="field">
-                  <label htmlFor="jname">The name you sign with</label>
-                  <input
-                    id="jname"
-                    value={joinName}
-                    onChange={(e) => setJoinName(e.target.value)}
-                    autoComplete="name"
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="btn seal"
-                  disabled={!!busy}
-                  onClick={() => void joinWithPasskey()}
-                >
-                  {busy === "join" ? "Waiting for your passkey…" : "Make my passkey and join"}
-                </button>
-                <p className="hint" style={{ margin: 0 }}>
-                  Your passkey becomes your signing key too. Add an email later if you want
-                  invitations and notices by mail.
-                </p>
-              </div>
-            </details>
-          ) : null}
           {oc ? (
             <div className="oc-way">
               {/* The overlay goes up after the button's own click has opened the popup: setting it

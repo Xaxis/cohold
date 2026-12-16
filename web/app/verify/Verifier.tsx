@@ -170,7 +170,7 @@ export function Verifier({ initial }: { initial: string }) {
             value={source}
             onChange={(e) => setSource(e.target.value)}
           />
-          <button className="btn seal" type="submit">
+          <button className="btn primary" type="submit">
             Verify
           </button>
         </form>
@@ -368,9 +368,19 @@ export function Verifier({ initial }: { initial: string }) {
         <div className="v-ghost">
           <Seal hex={source || "verify"} size={150} label="VERIFY" className="dim" />
           <p className="muted">
-            The certificate your own browser rebuilds appears here: who owns what as Bitcoin
-            confirms it, and the state root with the seal it hashes to.
+            The register your own browser rebuilds appears here: who owns what as Bitcoin confirms
+            it, and the state root with the seal it hashes to.
           </p>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => {
+              setSource("demo-co");
+              void fetchAndRun("demo-co");
+            }}
+          >
+            Try it on Demo Co.
+          </button>
         </div>
       )}
     </div>

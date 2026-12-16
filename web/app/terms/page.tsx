@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Spy } from "@/components/Spy";
 import { PILOT_ENDS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -114,6 +115,7 @@ export default function TermsPage() {
         </p>
         <p className="small muted">Last changed {UPDATED}.</p>
       </header>
+      <Spy nav=".tm-toc" />
       <nav className="tm-toc" aria-label="Sections">
         <ol>
           {SECTIONS.map((s) => (

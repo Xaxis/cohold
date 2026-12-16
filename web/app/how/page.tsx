@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Seal } from "@/components/Seal";
+import { Spy } from "@/components/Spy";
 import "./how.css";
 
 export const metadata: Metadata = {
@@ -109,6 +110,7 @@ export default function How() {
         </p>
       </header>
       <div className="how-grid">
+        <Spy nav=".how-toc" />
         <nav className="how-toc" aria-label="On this page">
           <ol className="plain">
             {PARTS.map(([id, title], i) => (

@@ -198,14 +198,21 @@ export function ActionConsequences({ s, action }: { s: VentureState; action: Act
   }
 }
 
+/** A clause as a sentence of its own: capitalised, and ended with a full stop. */
+const sentence = (t: string) =>
+  `${t.charAt(0).toUpperCase()}${t.slice(1)}${/[.!?]$/.test(t) ? "" : "."}`;
+
 export function RecordSummary({
   body,
   s,
   tip,
+  inVote = false,
 }: {
   body: RecordBody;
   s: VentureState | null;
   tip: number;
+  /** On the vote's own page, which titles the vote and counts its close itself. */
+  inVote?: boolean;
 }) {
   switch (body.type) {
     case "formation":
@@ -243,12 +250,14 @@ export function RecordSummary({
     case "proposal":
       return (
         <div className="stack">
-          <h3 style={{ margin: 0 }}>{body.title}</h3>
+          {inVote ? null : <h3 style={{ margin: 0 }}>{body.title}</h3>}
           {body.text ? <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{body.text}</p> : null}
           <p className="small muted" style={{ margin: 0 }}>
-            Decision: {DECISION_NAMES[body.decision]}.{" "}
-            {s ? ruleText(s.charter.decisions[body.decision]) : ""} Voting closes{" "}
-            {whenBlock(body.closes, tip)}.
+            Decision: {DECISION_NAMES[body.decision]}.
+            {s ? ` ${sentence(ruleText(s.charter.decisions[body.decision]))}` : ""}
+            {inVote
+              ? null
+              : ` Voting ${body.closes > tip ? "closes" : "closed"} ${whenBlock(body.closes, tip)}.`}
           </p>
           {s && body.action ? <ActionConsequences s={s} action={body.action} /> : null}
         </div>

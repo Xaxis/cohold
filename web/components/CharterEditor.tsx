@@ -13,6 +13,7 @@ import {
   type DecisionKey,
   type DecisionRule,
   defaultCharter,
+  ruleText,
 } from "@cohold/protocol";
 import { useState } from "react";
 import { ruleCounts } from "@/lib/votes";
@@ -162,35 +163,37 @@ export function RuleEditor({
       <legend className="small" style={{ fontWeight: 600, padding: "0 4px" }}>
         {DECISION_NAMES[k].charAt(0).toUpperCase() + DECISION_NAMES[k].slice(1)}
       </legend>
+      <p className="rule-ed-say" aria-live="polite">
+        For {DECISION_NAMES[k]}, {ruleText(rule)}.
+      </p>
       <div className="rule-ed">
         <div>
-          <div className="row small" role="radiogroup" aria-label="Who decides">
-            <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
-              <input
-                type="radio"
-                name={`by-${k}`}
-                checked={rule.by === "vote"}
-                onChange={() =>
-                  onChange({
-                    by: "vote",
-                    threshold_bp: 5000,
-                    quorum_bp: 3334,
-                    founder_consent: false,
-                  })
-                }
-              />
+          <fieldset className="rb-who">
+            <legend className="sr-only">Who decides</legend>
+            <button
+              type="button"
+              aria-pressed={rule.by === "vote"}
+              onClick={() =>
+                rule.by === "vote"
+                  ? undefined
+                  : onChange({
+                      by: "vote",
+                      threshold_bp: 5000,
+                      quorum_bp: 3334,
+                      founder_consent: false,
+                    })
+              }
+            >
               Owners vote
-            </label>
-            <label className="row" style={{ fontWeight: 400, margin: 0, gap: 6 }}>
-              <input
-                type="radio"
-                name={`by-${k}`}
-                checked={rule.by === "founders"}
-                onChange={() => onChange({ by: "founders" })}
-              />
+            </button>
+            <button
+              type="button"
+              aria-pressed={rule.by === "founders"}
+              onClick={() => onChange({ by: "founders" })}
+            >
               Founders decide
-            </label>
-          </div>
+            </button>
+          </fieldset>
           {rule.by === "vote" ? (
             <div className="fields" style={{ marginTop: 10 }}>
               <Pct
@@ -220,7 +223,7 @@ export function RuleEditor({
           ) : null}
         </div>
         <div className="rule-ed-glyph">
-          <RuleGlyph rule={rule} size={84} />
+          <RuleGlyph rule={rule} size={120} />
           <span className="small muted num">
             {rule.by === "founders"
               ? "every founder"

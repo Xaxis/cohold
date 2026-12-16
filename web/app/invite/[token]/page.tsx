@@ -1,6 +1,7 @@
-import { lint } from "@cohold/protocol";
+import { blocksToWords, lint } from "@cohold/protocol";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Certificate } from "@/components/Certificate";
 import { CharterText } from "@/components/CharterText";
 import { getViewer } from "@/server/auth/viewer";
 import { inviteInfo } from "@/server/drafts";
@@ -23,6 +24,16 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const d = info.draft.data;
   const owner = d.founders.find((f) => f.person_id === info.draft.owner_id);
   const next = `/invite/${token}`;
+  // The founder row this invitation fills: what the invitee is being offered.
+  const me = d.founders.find((f) => f.email?.toLowerCase() === info.email.toLowerCase());
+  const total = d.founders.reduce((n, f) => n + f.shares, 0);
+  const offer = me
+    ? `${me.shares.toLocaleString("en-US")} shares${total ? ` (${((me.shares / total) * 100).toFixed(1).replace(/\.0$/, "")}% of the founders')` : ""}${me.role ? ` as ${me.role}` : ""}, ${
+        me.vesting
+          ? `vesting over ${blocksToWords(me.vesting.duration_blocks)} with a ${blocksToWords(me.vesting.cliff_blocks)} cliff`
+          : "with no vesting"
+      }`
+    : null;
   return (
     <div className="wrap">
       <div className="grid side">
@@ -30,8 +41,30 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           <p className="kicker">Invitation</p>
           <h1>Co-found {d.name.trim() || "a new venture"}</h1>
           <p className="lede">
-            {owner?.name || "A founder"} invited you to found it with them. Below is the charter as
-            it stands: the rules everyone, founders included, would sign up to.
+            {owner?.name || "A founder"} invited you to found it with them.
+            {offer ? (
+              <>
+                {" "}
+                You&apos;d hold <strong>{offer}</strong>.
+              </>
+            ) : null}
+          </p>
+          <Certificate
+            id={info.draft_id}
+            name={d.name.trim() || "A new venture"}
+            tagline={d.tagline || null}
+            formed={0}
+            owners={d.founders.map((f) => ({
+              name: f.name || "A founder",
+              address: f.address,
+              id: f.key,
+              shares: f.shares,
+              founder: true,
+            }))}
+          />
+          <h2 className="invite-h">The charter you&apos;d sign</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            The rules everyone, founders included, would sign up to, as they stand now.
           </p>
           <section className="sheet">
             <CharterText charter={d.charter} findings={lint(d.charter)} />
@@ -46,7 +79,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           ) : !viewer ? (
             <>
               <p className="small" style={{ margin: 0 }}>
-                Sign in (or join) with {info.email} to accept.
+                Sign in (or join) with <span className="nowrap">{info.email}</span> to accept.
               </p>
               <Link className="btn primary" href={`/signin?next=${encodeURIComponent(next)}`}>
                 Sign in to accept

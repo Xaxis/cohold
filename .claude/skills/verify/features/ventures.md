@@ -39,7 +39,9 @@ folded from signed records; plus the pages to propose, vote and act as a founder
   removal, appointment, milestone).
 - vote: `/v/<slug>/p/<pid>` shows the count, drawn as the rule's hundred dots beside the
   count's, the ballots and the rule; signed-in holders vote;
-  anyone records the result once it is decided.
+  anyone records the result once it is decided. The title shows once (the record's summary
+  leaves it to the page), and a closed vote tells a signed-out reader "Voting closed ... The count
+  is final." instead of offering to sign in to vote.
 - act: `/v/<slug>/act` lets a seated founder post an update, move to a new key, or resign.
 - list: `/ventures` lists public ventures as lines of a register (number, seal, name and tagline,
   formed date), ending in a blank line "Your venture" that starts one.

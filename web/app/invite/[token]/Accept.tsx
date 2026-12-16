@@ -24,7 +24,7 @@ export function Accept({ token, addresses }: { token: string; addresses: string[
       )}
       <button
         type="button"
-        className="btn seal"
+        className="btn primary"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

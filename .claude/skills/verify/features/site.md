@@ -50,7 +50,8 @@ OpenTimestamps proofs moving.
     fold into a "Menu" disclosure that closes when one of its links is followed;
   - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`.
 - how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
-  who must sign what to how time is counted.
+  who must sign what to how time is counted. The contents list marks the part being read
+  (`aria-current="location"`, set by `web/components/Spy.tsx`); `/terms` does the same.
 - privacy: `/privacy` ("What leaves your hands"): `PrivacyMap.tsx` draws your device, Cohold
   and the services it or your browser talks to as three rings; choosing a part lights its path and
   says what it gets and why. Then what is public (the register) against what is kept private, and

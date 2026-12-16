@@ -51,7 +51,12 @@ export function Consent(p: {
           Connecting an app gives it a lasting way into your account, so Cohold asks for a sign-in
           from the last few minutes first.
         </p>
-        <button type="button" className="btn seal" disabled={!!busy} onClick={() => void again()}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!!busy}
+          onClick={() => void again()}
+        >
           {busy === "again" ? "One moment…" : "Sign in again"}
         </button>
       </div>
@@ -103,7 +108,7 @@ export function Consent(p: {
       <div className="row">
         <button
           type="button"
-          className="btn seal"
+          className="btn primary"
           disabled={!!busy}
           onClick={() => void answer(true)}
         >

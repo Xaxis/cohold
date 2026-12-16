@@ -115,14 +115,20 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
               setSaved(false);
             }}
           />
-          <button
-            type="button"
-            className="btn"
-            disabled={saved || !name.trim()}
-            onClick={() => void saveName()}
-          >
-            {saved ? "Saved" : "Save"}
-          </button>
+          {saved ? (
+            <span className="saved-mark" role="status">
+              Saved
+            </span>
+          ) : (
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!name.trim()}
+              onClick={() => void saveName()}
+            >
+              Save
+            </button>
+          )}
         </div>
       </section>
 
@@ -177,11 +183,15 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
           {passkeys ? (
             <button
               type="button"
-              className="btn seal"
+              className={keys.length ? "btn" : "btn primary"}
               disabled={!!busy || !saved || !fresh}
               onClick={() => void register("passkey")}
             >
-              {busy === "passkey" ? "Waiting for your passkey…" : "Make a key with a passkey"}
+              {busy === "passkey"
+                ? "Waiting for your passkey…"
+                : keys.length
+                  ? "Add a passkey key"
+                  : "Make a key with a passkey"}
             </button>
           ) : null}
           <button
@@ -194,7 +204,7 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
           </button>
           <button
             type="button"
-            className="btn ghost"
+            className="btn"
             disabled={!!busy || !saved || !fresh}
             onClick={() => void startWallet()}
           >

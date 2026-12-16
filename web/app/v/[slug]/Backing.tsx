@@ -166,7 +166,7 @@ function GiftForm({ slug }: { slug: string }) {
         </p>
       ) : null}
       <div>
-        <button className="btn seal" type="submit" disabled={busy || !(sats >= 1)}>
+        <button className="btn primary" type="submit" disabled={busy || !(sats >= 1)}>
           {busy ? "Asking the founders' wallet…" : `Give ${fmt(sats || 0)} sats`}
         </button>
       </div>

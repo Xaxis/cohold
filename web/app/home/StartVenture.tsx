@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { messageOf, post } from "@/lib/api";
 
-export function StartVenture({ className = "btn seal" }: { className?: string }) {
+export function StartVenture({ className = "btn primary" }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (

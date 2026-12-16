@@ -296,7 +296,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
                     onChange={(n) => setF(f.key, (x) => ({ ...x, shares: n }))}
                     hint={
                       total
-                        ? `${((f.shares / total) * 100).toFixed(1)}% of founder shares`
+                        ? `${f.shares.toLocaleString("en-US")} shares, ${((f.shares / total) * 100).toFixed(1)}% of founder shares`
                         : undefined
                     }
                   />
@@ -559,7 +559,8 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
             formed={0}
             owners={d.founders.map((f) => ({
               name: f.name.trim() || "A founder",
-              address: f.address ?? "no key yet",
+              address: f.address,
+              id: f.key,
               shares: f.shares,
               founder: true,
             }))}

@@ -72,7 +72,7 @@ export default async function ProposalPage({
                 </p>
               </div>
             </header>
-            <RecordSummary body={p.body} s={s} tip={view.tip} />
+            <RecordSummary body={p.body} s={s} tip={view.tip} inVote />
           </article>
           <section className="card stack" aria-labelledby="count-h">
             <div className="spread">
@@ -139,7 +139,12 @@ export default async function ProposalPage({
             <p style={{ margin: 0 }}>{passingWords(p)}</p>
             <p className="small muted" style={{ margin: 0 }}>
               Votes are weighted by shares held just before this vote opened, at block{" "}
-              {fmt(p.opened)}. Voting {open ? "closes" : "closed"} {whenBlock(p.closes, view.tip)}.
+              {fmt(p.opened)}.{" "}
+              {open
+                ? `Voting closes ${whenBlock(p.closes, view.tip)}.`
+                : p.closes > view.tip
+                  ? `Decided early, by enough yes votes; voting would have run to block ${fmt(p.closes)}.`
+                  : `Voting closed ${whenBlock(p.closes, view.tip)}.`}
             </p>
           </section>
           <section className="card" aria-labelledby="ballots-h">
@@ -204,9 +209,16 @@ export default async function ProposalPage({
               open={open}
               carryOut={carryOut}
             />
-          ) : (
+          ) : open ? (
             <p className="card small">
               <Link href={`/signin?next=/v/${v.slug}/p/${p.id}`}>Sign in</Link> to vote.
+            </p>
+          ) : (
+            <p className="card small">
+              {p.closes > view.tip
+                ? "Decided early."
+                : `Voting closed ${whenBlock(p.closes, view.tip)}.`}{" "}
+              The count is final.
             </p>
           )}
           {res && !res.ok && p.status !== "resolved" ? (

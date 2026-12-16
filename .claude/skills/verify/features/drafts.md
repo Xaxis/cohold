@@ -11,6 +11,9 @@ co-founders, then freezes it into a formation record for everyone to sign.
 - edit: the builder autosaves with `PUT /api/drafts/<id>` 700 ms after the last change.
 - lint: danger and warning findings show beside the clause they concern.
 - invite: `POST /api/drafts/<id>/invite {"founder","email"}` mails a link to `/invite/<token>`.
+- invitation: `/invite/<token>` opens with what the invitee would hold ("You'd hold 4,000,000
+  shares (40% of the founders') as CTO, vesting over ...") and the register card of the draft
+  (its seal drawn from the draft id, never the token), then the charter they'd sign.
 - accept: `POST /api/invites/accept {"token","address"}` binds the invitee and one of their
   keys to a founder row. Only while the draft is being edited (409 once signing or formed).
 - freeze: `POST /api/drafts/<id>/freeze` turns the draft into a formation record and
@@ -37,8 +40,10 @@ becomes public at `/v/<slug>`.
 
 In a browser: open `/drafts/<id>`, change a founder's shares, wait a second, reload: the
 change persisted. Under "Who decides what" each decision is one line (its dots and "34 vote, 18
-yes"); a fresh draft shows no "changed" mark. Press Change on "Removing a founder without cause",
-choose "Founders decide": the line gains "changed", and a danger finding appears. In an amendment
+yes"); a fresh draft shows no "changed" mark. Press Change on "Removing a founder without cause":
+the editor reads the rule as a sentence ("For removing a founder without cause, more than two
+thirds ..."). Press "Founders decide": the sentence changes, the line gains "changed", and a danger
+finding appears. In an amendment
 (`/v/<slug>/propose`), "changed" is measured against the venture's current charter.
 
 ## Gotchas

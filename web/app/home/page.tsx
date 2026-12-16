@@ -72,6 +72,8 @@ export default async function Home() {
             {v.addresses.length} signing key{v.addresses.length === 1 ? "" : "s"}
             {" · "}
             <Link href="/key">Name, keys and identity</Link>
+            {" · "}
+            <SignOut className="linkish" />
           </p>
         </div>
         <div className="row md-acts">
@@ -81,7 +83,6 @@ export default async function Home() {
             </Link>
           ) : null}
           <StartVenture />
-          <SignOut />
         </div>
       </header>
 
@@ -100,7 +101,7 @@ export default async function Home() {
                   <strong>{x.title}</strong>
                   <span className="small muted">{x.say}</span>
                   {x.done ? (
-                    <span className="stamp ink md-done">Done</span>
+                    <span className="md-done">Done</span>
                   ) : x.href ? (
                     <Link href={x.href} className="btn small">
                       {x.go}

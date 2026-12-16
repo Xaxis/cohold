@@ -7,7 +7,8 @@ the `@cohold/protocol` package the server itself uses.
 
 ## Sub-features
 
-- browser: `/verify` takes a venture link or a bundle file, checks every signature and anchor in
+- browser: `/verify` with nothing to check offers "Try it on Demo Co.", which runs the demo at
+  once. It takes a venture link or a bundle file, checks every signature and anchor in
   the browser, and shows both folds and their state roots. The four checks are always shown as a
   pipeline (`main ol li`, exactly four: the browser flow counts them). The result is the venture
   as a certificate stamped "Confirmed by Bitcoin", the "State root" card with its seal, and the
