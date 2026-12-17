@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Seal } from "@/components/Seal";
 import { messageOf, post } from "@/lib/api";
@@ -85,7 +86,7 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
         <p className="small muted" style={{ margin: 0 }}>
           None. Connect Claude, ChatGPT or another MCP app to <code className="mono">{mcpUrl}</code>{" "}
           to read your ventures and prepare records from there. It can never sign: you always sign
-          here.
+          here. <Link href="/connect">How to connect</Link>.
         </p>
       )}
       {error ? (

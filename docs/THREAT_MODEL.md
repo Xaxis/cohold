@@ -955,6 +955,12 @@ steered by text it reads (prompt injection); the grant outlives what the person 
   per person; token exchanges 600 an hour per network; registrations 60 an hour per network, at
   most 5 redirect URIs and 2 KB, never on Cohold's own host, and apps nobody connected are swept
   after an hour. A spent refresh token is kept only 7 days, to catch its reuse.
+- **Metadata documents.** An app may name itself by the https URL of a document it publishes
+  (Claude and ChatGPT do), which Cohold fetches. So the fetch can't reach Cohold's neighbours or
+  flood a site: only a public host by name (no address literal, no private, loopback or reserved
+  address in its DNS answer), port 443, no redirects, 5 seconds and 10 KB, 60 fetches an hour per
+  host and 2,000 in all, and a document read once is used for an hour. The document must name
+  itself by the URL it came from, so its name and redirect URIs are vouched for by that host.
 - **No open redirect.** Before consent an error is shown on the page with a link back to the app,
   never an automatic redirect: anyone can register an app, so a redirect would make
   `/oauth/authorize` bounce browsers anywhere.
@@ -967,8 +973,11 @@ steered by text it reads (prompt injection); the grant outlives what the person 
 
 **What remains.**
 
-- Apps are unverified: any name, no review. The redirect host is the only real signal, and people
-  skim. A lookalike domain still gets a grant if the person allows it. It can read the account,
+- Registered apps are unverified: any name, no review. The redirect host is the only real signal,
+  and people skim. An app that names itself by a metadata document is vouched for by the host that
+  serves it, but a hostile host can publish one too. Between Cohold's DNS check and its fetch, a
+  host could change its answer to a private address; on Vercel's functions there is no private
+  network of Cohold's to reach. A lookalike domain still gets a grant if the person allows it. It can read the account,
   including co-founders' emails in shared drafts, and send invitations; it cannot sign.
 - Prompt injection: tool answers carry text others wrote (venture names, proposal text, updates,
   draft names). A model can be steered into preparing records or sending invitations. Every

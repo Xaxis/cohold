@@ -1,0 +1,315 @@
+/* ───────────────────────────── /connect: pick your app, paste one address, follow its steps */
+
+/* One grid for the whole page: the right column starts where the page head's paragraph does. */
+.cx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 0 64px;
+  align-items: start;
+}
+
+/* The app picker: four square cells, the chosen one filled in ink. */
+.cx-tabs {
+  margin: 48px 0 96px;
+}
+.cx-tablist {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+}
+.cx-tablist [role="tab"] {
+  appearance: none;
+  min-height: 60px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 0;
+  border-left: 1px solid var(--ink);
+  font: inherit;
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.cx-tablist [role="tab"]:first-child {
+  border-left: 0;
+}
+.cx-tablist [role="tab"]:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+/* The chosen app is marked, not shouted: the buttons below are what to press. */
+.cx-tablist [role="tab"][aria-selected="true"] {
+  color: var(--ink);
+  background: var(--paper-2);
+  box-shadow: inset 0 -4px 0 var(--ink);
+}
+
+/* The address, and any command or file: text and a Copy button in one ruled box. */
+.cx-address {
+  margin: 28px 0 8px;
+  display: grid;
+  gap: 10px;
+}
+.cx-address-say {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.cx-copy {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.cx-copy code {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px;
+  font-family: var(--mono);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: all;
+  background: none;
+  border: 0;
+}
+.cx-copy .btn {
+  flex: none;
+  min-width: 7em;
+  border: 0;
+  border-left: 1px solid var(--ink);
+}
+.cx-steps .cx-copy {
+  margin-top: 12px;
+}
+.cx-steps .cx-copy code {
+  font-size: 0.84rem;
+  padding: 12px 14px;
+}
+
+/* A tab's panel: blockers first, the steps, then what to ask. */
+.cx-before {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 24px 0 0;
+}
+.cx-before h3,
+.cx-try h3 {
+  margin: 0;
+  padding: 12px 0 8px;
+  font-size: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.cx-before li {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+.cx-before li b,
+.cx-before li a {
+  color: var(--ink);
+}
+.cx-before code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.cx-steps {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  counter-reset: cx;
+  border-top: 2px solid var(--ink);
+}
+.cx-steps > li {
+  counter-increment: cx;
+  position: relative;
+  padding: 18px 0 18px 3.2em;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+.cx-steps > li::before {
+  content: counter(cx);
+  position: absolute;
+  left: 0;
+  top: 18px;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.cx-steps > li:has(> .btn:only-child)::before {
+  top: 30px;
+}
+/* Alternatives, not a sequence: named, not numbered. */
+.cx-alts > li {
+  padding-left: 0;
+}
+.cx-alts > li::before {
+  content: none;
+}
+.cx-alts h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+.cx-try {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 32px;
+}
+.cx-try li {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.cx-try li span {
+  display: block;
+  font-weight: 600;
+}
+.cx-try li small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+/* The demo and the rules beside it, and the developers' facts. */
+.cx-demo-desk {
+  grid-column: 1;
+  grid-row: 1;
+}
+.cx-demo-say {
+  grid-column: 2;
+  grid-row: 1;
+}
+.cx-demo,
+.cx-dev {
+  border-top: 1px solid var(--rule);
+}
+.cx-h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  letter-spacing: -0.042em;
+  line-height: 1.02;
+  margin: 0 0 22px;
+}
+.cx-rows {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+.cx-rows > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.cx-rows dt {
+  font-weight: 700;
+}
+.cx-rows dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.cx-rows code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.cx-note {
+  margin: 18px 0 0;
+  color: var(--ink-2);
+}
+.cx-dev-head .cx-note {
+  margin: 0 0 18px;
+  max-width: 34em;
+}
+.cx-dev-head .cx-copy code {
+  font-size: 0.84rem;
+  padding: 12px 14px;
+}
+.cx-all {
+  margin-top: 24px;
+}
+.cx-tools {
+  display: grid;
+  gap: 28px;
+  padding-top: 18px;
+}
+.cx-tools h3 {
+  margin: 0;
+  padding-bottom: 8px;
+  font-size: 1rem;
+  border-bottom: 1px solid var(--ink);
+}
+.cx-tools li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.cx-tools code {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.cx-tools li span {
+  font-size: 0.92rem;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .cx-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-before,
+  .cx-steps,
+  .cx-try,
+  .cx-demo-desk,
+  .cx-demo-say {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cx-demo-desk,
+  .cx-dev-body {
+    margin-top: 40px;
+  }
+}
+@media (max-width: 560px) {
+  .cx-tablist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cx-tablist [role="tab"] {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+  .cx-tablist [role="tab"]:nth-child(3) {
+    border-left: 0;
+  }
+  .cx-tablist [role="tab"]:nth-child(n + 3) {
+    border-top: 1px solid var(--ink);
+  }
+  .cx-copy {
+    flex-direction: column;
+  }
+  .cx-copy .btn {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+    min-height: 48px;
+  }
+  .cx-steps > li {
+    padding-left: 2.2em;
+  }
+  .cx-alts > li {
+    padding-left: 0;
+  }
+  .cx-rows > div,
+  .cx-tools li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

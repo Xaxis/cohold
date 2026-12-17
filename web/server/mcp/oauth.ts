@@ -12,6 +12,7 @@
  * PKCE binds each code to the app that asked for it instead.
  */
 import { createHash } from "node:crypto";
+import { isIP } from "node:net";
 import { randomId, randomToken, safeEqual, sha256 } from "../crypto.ts";
 
 export const SCOPES = ["read", "prepare", "owner"] as const;
@@ -95,6 +96,125 @@ export function redirectAllowed(registered: readonly string[], asked: string): b
   if (registered.includes(asked)) return true;
   const a = portless(asked);
   return a !== null && registered.some((r) => portless(r) === a);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Client ID metadata documents (draft-ietf-oauth-client-id-metadata-document)
+// ---------------------------------------------------------------------------------------------
+//
+// An app may skip registration and use as its client id the https URL of a JSON document it
+// publishes about itself: Claude (claude.ai/oauth/mcp-oauth-client-metadata), Claude Code and
+// ChatGPT (chatgpt.com/oauth/client.json) all do. Cohold fetches the document and holds the app
+// to the redirect URIs it lists, so the app's name and where it sends people back are vouched for
+// by the host that serves the document, not just claimed in a registration.
+
+/** Whether a client id names a metadata document rather than a registration. */
+export const isDocumentId = (id: string | undefined): id is string =>
+  typeof id === "string" && id.startsWith("https://");
+
+/** Why a client id can't be a metadata document's URL, or null when it can. */
+export function documentUrlProblem(raw: string): string | null {
+  if (raw.length > 512) return "A client id URL must be at most 512 characters.";
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return "A client id URL must be an absolute URL.";
+  }
+  if (u.protocol !== "https:") return "A client id URL must use https.";
+  if (u.username || u.password || raw.includes("#") || u.search)
+    return "A client id URL can't carry a user name, a password, a query or a fragment.";
+  // Only the standard port, and a name rather than an address: Cohold fetches this URL, so it must
+  // not be a way to reach a machine by number or a service on some other port.
+  if (u.port) return "A client id URL must use the standard https port.";
+  if (isIP(u.hostname.replace(/^\[|\]$/g, "")) || !u.hostname.includes("."))
+    return "A client id URL must name a public host.";
+  if (u.pathname === "/" || /\/\.\.?(\/|$)/.test(u.pathname))
+    return "A client id URL must have a path, without . or .. segments.";
+  if (u.href !== raw) return "A client id URL must be written in its plain form.";
+  return null;
+}
+
+/** Whether an address is one Cohold must never fetch from: private, local or reserved. */
+export function privateAddress(ip: string): boolean {
+  const v = isIP(ip);
+  if (v === 4) {
+    const [a = 0, b = 0, c = 0] = ip.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0 && c === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  if (v === 6) {
+    const s = ip.toLowerCase();
+    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+    if (mapped?.[1]) return privateAddress(mapped[1]);
+    return (
+      s === "::" ||
+      s === "::1" ||
+      /^f[cd]/.test(s) ||
+      /^fe[89ab]/.test(s) ||
+      s.startsWith("ff") ||
+      s.startsWith("64:ff9b:") ||
+      s.startsWith("2001:db8:")
+    );
+  }
+  return true;
+}
+
+/**
+ * An app's metadata document, checked: it must name itself by the URL it was fetched from and list
+ * redirect URIs Cohold would accept at registration. A document that insists on a shared secret is
+ * refused; any other app is treated as public, bound to its codes by PKCE.
+ */
+export function parseClientDocument(url: string, doc: unknown): Registration {
+  const bad = (message: string): Registration => ({
+    ok: false,
+    error: "invalid_client_metadata",
+    message,
+  });
+  if (!doc || typeof doc !== "object" || Array.isArray(doc))
+    return bad("The app's document isn't a JSON object.");
+  const d = doc as Record<string, unknown>;
+  if (d.client_id !== url) return bad("The app's document names a different client id.");
+  const method = d.token_endpoint_auth_method;
+  const methods = Array.isArray(d.token_endpoint_auth_methods_supported)
+    ? d.token_endpoint_auth_methods_supported
+    : [];
+  if (typeof method === "string" && method.startsWith("client_secret") && !methods.includes("none"))
+    return bad("The app wants a shared secret, which a metadata document can't have.");
+  const uris = d.redirect_uris;
+  if (!Array.isArray(uris) || uris.length === 0 || uris.length > 10)
+    return {
+      ok: false,
+      error: "invalid_redirect_uri",
+      message: "The app's document must list between 1 and 10 redirect URIs.",
+    };
+  for (const u of uris) {
+    const problem = redirectProblem(u);
+    if (problem) return { ok: false, error: "invalid_redirect_uri", message: problem };
+  }
+  if (Array.isArray(d.response_types) && !d.response_types.includes("code"))
+    return bad("The app's document doesn't use the code response type.");
+  if (Array.isArray(d.grant_types) && !d.grant_types.includes("authorization_code"))
+    return bad("The app's document doesn't use the authorization code grant.");
+  const host = new URL(url).hostname;
+  return {
+    ok: true,
+    client: {
+      id: url,
+      name: d.client_name === undefined ? host : cleanName(d.client_name),
+      redirectUris: [...new Set(uris as string[])],
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -228,7 +348,13 @@ export function checkAuthorize(
   client: Client | undefined,
   origin: string,
 ): AuthorizeCheck {
-  if (!p.client_id || !CLIENT_ID.test(p.client_id) || !client)
+  if (isDocumentId(p.client_id) && (!client || client.id !== p.client_id))
+    return {
+      ok: false,
+      redirect: null,
+      message: `Cohold couldn't read this app's details at ${p.client_id}. Try again in a minute; if it keeps happening, remove the connection in the app and add it again.`,
+    };
+  if (!p.client_id || !(CLIENT_ID.test(p.client_id) || isDocumentId(p.client_id)) || !client)
     return {
       ok: false,
       redirect: null,

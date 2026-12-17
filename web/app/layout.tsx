@@ -149,6 +149,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <Link href="/v/demo-co">The demo venture</Link>
                   </li>
                   <li>
+                    <Link href="/connect">Connect an assistant</Link>
+                  </li>
+                  <li>
                     <Link href="/pricing">Pricing</Link>
                   </li>
                 </ul>

@@ -17,6 +17,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { type RecordBody, signRecord } from "@cohold/protocol";
 import { addressFromPrivateKey, signMessage } from "@orangecheck/bip322";
+import { MCP_TOOLS } from "../lib/mcp-catalog.ts";
 
 const ORIGIN = process.argv[2] ?? "http://localhost:4791";
 const NAME = process.argv[3] ?? "Smoke Test MCP";
@@ -337,8 +338,10 @@ check(
   prm,
 );
 check(
-  asm.issuer === ORIGIN && (asm.code_challenge_methods_supported as string[]).join() === "S256",
-  "authorization server metadata: S256 only, with registration and revocation",
+  asm.issuer === ORIGIN &&
+    (asm.code_challenge_methods_supported as string[]).join() === "S256" &&
+    asm.client_id_metadata_document_supported === true,
+  "authorization server metadata: S256 only, registration, revocation and metadata documents",
   asm,
 );
 const bare = await fetch(`${ORIGIN}/mcp`, {
@@ -416,18 +419,18 @@ check(
   a.scope,
 );
 const names = await toolNames(a.access);
-check(
-  [
-    "whoami",
-    "get_venture",
-    "verify_venture",
-    "create_draft",
-    "prepare_proposal",
-    "owner_overview",
-  ].every((n) => names.includes(n)),
-  `tools/list (${String(names.length)} tools)`,
-  names,
-);
+{
+  // /connect lists the tools from lib/mcp-catalog.ts: the owner's connection must have exactly those.
+  const listed = [...MCP_TOOLS.read, ...MCP_TOOLS.prepare, ...MCP_TOOLS.owner].map((t) => t.name);
+  check(
+    names.length === listed.length && listed.every((n) => names.includes(n)),
+    `tools/list (${String(names.length)} tools) is exactly what /connect lists`,
+    {
+      extra: names.filter((n) => !listed.includes(n)),
+      missing: listed.filter((n) => !names.includes(n)),
+    },
+  );
+}
 
 // One message per request: a batch would run many tool calls for one count against the limit.
 const batch = await mcpRaw(a.access, [
@@ -459,6 +462,169 @@ check(
 
 const dir = await tool(a.access, "search_ventures", { limit: 5 });
 check(!dir.error && Array.isArray(dir.value), "search_ventures lists the directory", dir.value);
+// ChatGPT's deep research and company knowledge call only search and fetch, in these shapes.
+{
+  const found = await mcpRaw(a.access, {
+    jsonrpc: "2.0",
+    id: ++rpc,
+    method: "tools/call",
+    params: { name: "search", arguments: { query: "demo" } },
+  });
+  const sc = (
+    JSON.parse(found.text) as { result?: { structuredContent?: { results?: unknown[] } } }
+  ).result?.structuredContent?.results as { id: string; title: string; url: string }[] | undefined;
+  check(
+    !!sc?.some((r) => r.id === "venture:demo-co" && r.url === `${ORIGIN}/v/demo-co` && r.title),
+    "search finds demo-co as {id, title, url}",
+    sc,
+  );
+  for (const id of ["venture:demo-co", `${ORIGIN}/v/demo-co`]) {
+    const got = await mcpRaw(a.access, {
+      jsonrpc: "2.0",
+      id: ++rpc,
+      method: "tools/call",
+      params: { name: "fetch", arguments: { id } },
+    });
+    const d = (JSON.parse(got.text) as { result?: { structuredContent?: Record<string, unknown> } })
+      .result?.structuredContent;
+    check(
+      d?.id === id &&
+        d.url === `${ORIGIN}/v/demo-co` &&
+        typeof d.title === "string" &&
+        String(d.text).includes("state_root"),
+      `fetch ${id.startsWith("http") ? "by page URL" : "by id"}: {id, title, text, url, metadata}`,
+      d,
+    );
+  }
+  const none = await tool(a.access, "fetch", { id: "draft:d_nothing" });
+  check(none.error, "fetch refuses an id that isn't there or isn't yours", none.value);
+  const prompts = await mcpRaw(a.access, { jsonrpc: "2.0", id: ++rpc, method: "prompts/list" });
+  const pn = (
+    (JSON.parse(prompts.text) as { result?: { prompts: { name: string }[] } }).result?.prompts ?? []
+  ).map((x) => x.name);
+  check(
+    ["whats_waiting_for_me", "explain_venture", "start_a_venture"].every((n) => pn.includes(n)),
+    "prompts/list offers the three prompts",
+    pn,
+  );
+  const got = await mcpRaw(a.access, {
+    jsonrpc: "2.0",
+    id: ++rpc,
+    method: "prompts/get",
+    params: { name: "explain_venture", arguments: { venture: "demo-co" } },
+  });
+  check(
+    got.text.includes("demo-co") && got.text.includes("verify_venture"),
+    "prompts/get fills in the venture",
+    got.text.slice(0, 200),
+  );
+  const hello = await mcpRaw(a.access, {
+    jsonrpc: "2.0",
+    id: ++rpc,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-11-25",
+      capabilities: {},
+      clientInfo: { name: "mcp-smoke", version: "1" },
+    },
+  });
+  const info = (
+    JSON.parse(hello.text) as {
+      result?: { protocolVersion: string; serverInfo: { icons?: { src: string }[] } };
+    }
+  ).result;
+  check(
+    info?.protocolVersion === "2025-11-25" &&
+      info.serverInfo.icons?.[0]?.src === `${ORIGIN}/icon.svg`,
+    "initialize on 2025-11-25 answers in kind, with Cohold's icon",
+    info,
+  );
+}
+
+// Claude, Claude Code and ChatGPT name themselves by the URL of a metadata document they publish
+// (CIMD) rather than registering: Cohold fetches the real documents and holds each to its list.
+for (const [id, name, redirect] of [
+  [
+    "https://claude.ai/oauth/mcp-oauth-client-metadata",
+    "Claude",
+    "https://claude.ai/api/mcp/auth_callback",
+  ],
+  [
+    "https://chatgpt.com/oauth/client.json",
+    "ChatGPT",
+    "https://chatgpt.com/connector_platform_oauth_redirect",
+  ],
+  [
+    "https://claude.ai/oauth/claude-code-client-metadata",
+    "Claude Code",
+    "http://localhost:51234/callback",
+  ],
+] as const) {
+  const q = new URLSearchParams({
+    response_type: "code",
+    client_id: id,
+    redirect_uri: redirect,
+    code_challenge: b64url(createHash("sha256").update("y".repeat(43)).digest()),
+    code_challenge_method: "S256",
+    state: "m",
+    scope: "read prepare owner offline_access",
+    resource: `${ORIGIN}/mcp`,
+  });
+  const page = await web(owner, "GET", `/oauth/authorize?${q.toString()}`);
+  check(
+    page.status === 200 &&
+      page.text.includes(name) &&
+      page.text.includes("use your Cohold account?"),
+    `${name}'s metadata document: the consent page names it`,
+    page.status,
+  );
+  const elsewhere = new URLSearchParams(q);
+  elsewhere.set("redirect_uri", "https://evil.example/cb");
+  const off = await web(owner, "GET", `/oauth/authorize?${elsewhere.toString()}`);
+  check(
+    off.text.includes("never registered"),
+    `${name}: a redirect URI its document doesn't list is refused on the page`,
+    off.status,
+  );
+}
+{
+  const cc = await connectOnce(
+    owner,
+    "https://claude.ai/oauth/claude-code-client-metadata",
+    "read",
+    false,
+  );
+  const n = await toolNames(cc.access);
+  check(
+    n.includes("search") && n.includes("fetch") && !n.includes("create_draft"),
+    "Claude Code's document connects end to end; a read-only connection has no prepare tools",
+    n,
+  );
+  const r = await fetch(`${ORIGIN}/oauth/revoke`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token: cc.refresh }).toString(),
+  });
+  check(r.status === 200, "and revokes", r.status);
+  for (const bad of [
+    "https://127.0.0.1/oauth/x",
+    "https://cohold-no-such-host.invalid/client.json",
+  ]) {
+    const q = new URLSearchParams({
+      response_type: "code",
+      client_id: bad,
+      redirect_uri: REDIRECT,
+    });
+    const page = await web(owner, "GET", `/oauth/authorize?${q.toString()}`);
+    check(
+      page.text.includes("couldn&#x27;t read this app") ||
+        page.text.includes("couldn't read this app"),
+      `a client id Cohold can't read (${new URL(bad).host}) is refused on the page`,
+      page.status,
+    );
+  }
+}
+
 const demo = await tool(a.access, "get_venture", { venture: "demo-co" });
 if (!demo.error) {
   const d = v(demo);

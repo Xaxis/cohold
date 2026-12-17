@@ -6,6 +6,7 @@
  * presses "Sign with your passkey". Pressing it stamps the record; nothing is sent anywhere.
  */
 import { useState } from "react";
+import "./agent.css";
 
 export function AgentDesk({
   venture,

@@ -252,7 +252,13 @@ const vestingOf = (v: z.infer<typeof vestingArg>): DraftFounder["vesting"] =>
 
 export function coholdServer(c: Ctx): McpServer {
   const server = new McpServer(
-    { name: "cohold", title: "Cohold", version: "1.0.0", websiteUrl: c.origin },
+    {
+      name: "cohold",
+      title: "Cohold",
+      version: "1.1.0",
+      websiteUrl: c.origin,
+      icons: [{ src: `${c.origin}/icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] }],
+    },
     {
       instructions:
         "Cohold keeps ventures' cap tables, founder seats, charters and votes as signed records anyone can verify. These tools read them, draft charters, and prepare records. They never sign: anything that needs a signature comes back as a cohold.space link where the person reviews it and signs with their own key. Heights are Bitcoin block heights (144 a day, about 52,560 a year).",
@@ -260,6 +266,66 @@ export function coholdServer(c: Ctx): McpServer {
   );
   const p = c.person;
   const can = (s: string) => c.conn.scope.includes(s as never);
+
+  /** A venture as get_venture and fetch give it: its state now and the reader's part in it. */
+  async function ventureDoc(ref: string) {
+    const { v, view } = await loadVenture(ref);
+    return {
+      v,
+      doc: {
+        ...ventureState(view.now, view.tip, view.root, { origin: c.origin, slug: v.slug }),
+        tagline: v.tagline,
+        confirmed_by_bitcoin: {
+          note: "Counting only signatures Bitcoin has anchored so far.",
+          shares: view.confirmed.totals.outstanding,
+          state_root: stateRootOf(view.confirmed),
+        },
+        you: yourPart(view.now, p),
+      },
+    };
+  }
+
+  /** A record as get_record and fetch give it, or null when there's none. */
+  async function recordDoc(id: string) {
+    const r = await getRecord(id);
+    if (!r) return null;
+    const view = r.body.type === "formation" ? undefined : await ventureView(r.venture);
+    const s = view?.now ?? null;
+    const v = await findVenture(r.venture);
+    const signed = new Set(r.stamps.map((x) => x.address));
+    let still: unknown = null;
+    let yours: string[] = [];
+    try {
+      const needs = needsFor(s, r.body);
+      const left = missing(needs, signed);
+      still = {
+        keys: left.addresses,
+        groups: left.groups.map((g) => ({ label: g.label, k: g.k })),
+      };
+      if (!r.published_at) yours = p.addresses.filter((a) => canSign(needs, signed, a));
+    } catch {
+      still = "can't be worked out against the register as it stands";
+    }
+    return {
+      id: r.id,
+      type: r.type,
+      venture: v ? { name: v.name, slug: v.slug, url: `${c.origin}/v/${v.slug}` } : r.venture,
+      says: recordLine(r.body, s),
+      published: r.published_at !== null,
+      body: r.body,
+      bytes: r.text,
+      signatures: r.stamps.map((x) => ({ address: x.address, anchored_at_block: x.anchor })),
+      still_to_sign: r.published_at ? [] : still,
+      your_keys_that_can_sign: yours,
+      url: `${c.origin}/r/${r.id}`,
+    };
+  }
+
+  /** One of the reader's drafts as get_draft and fetch give it, or null when it isn't theirs. */
+  async function draftDoc(id: string) {
+    const d = await getDraft(id, p);
+    return d ? { ...draftView(d, c), charter_in_words: charterWords(d.data.charter) } : null;
+  }
 
   // -------------------------------------------------------------------------------------------
   // Reading
@@ -302,19 +368,7 @@ export function coholdServer(c: Ctx): McpServer {
         inputSchema: { venture: ventureArg },
         annotations: READ,
       },
-      guarded(async ({ venture }) => {
-        const { v, view } = await loadVenture(venture);
-        return ok({
-          ...ventureState(view.now, view.tip, view.root, { origin: c.origin, slug: v.slug }),
-          tagline: v.tagline,
-          confirmed_by_bitcoin: {
-            note: "Counting only signatures Bitcoin has anchored so far.",
-            shares: view.confirmed.totals.outstanding,
-            state_root: stateRootOf(view.confirmed),
-          },
-          you: yourPart(view.now, p),
-        });
-      }),
+      guarded(async ({ venture }) => ok((await ventureDoc(venture)).doc)),
     );
 
     server.registerTool(
@@ -406,38 +460,8 @@ export function coholdServer(c: Ctx): McpServer {
         annotations: READ,
       },
       guarded(async ({ id }) => {
-        const r = await getRecord(id);
-        if (!r) return no("There's no such record, or it was withdrawn.");
-        const view = r.body.type === "formation" ? undefined : await ventureView(r.venture);
-        const s = view?.now ?? null;
-        const v = await findVenture(r.venture);
-        const signed = new Set(r.stamps.map((x) => x.address));
-        let still: unknown = null;
-        let yours: string[] = [];
-        try {
-          const needs = needsFor(s, r.body);
-          const left = missing(needs, signed);
-          still = {
-            keys: left.addresses,
-            groups: left.groups.map((g) => ({ label: g.label, k: g.k })),
-          };
-          if (!r.published_at) yours = p.addresses.filter((a) => canSign(needs, signed, a));
-        } catch {
-          still = "can't be worked out against the register as it stands";
-        }
-        return ok({
-          id: r.id,
-          type: r.type,
-          venture: v ? { name: v.name, slug: v.slug, url: `${c.origin}/v/${v.slug}` } : r.venture,
-          says: recordLine(r.body, s),
-          published: r.published_at !== null,
-          body: r.body,
-          bytes: r.text,
-          signatures: r.stamps.map((x) => ({ address: x.address, anchored_at_block: x.anchor })),
-          still_to_sign: r.published_at ? [] : still,
-          your_keys_that_can_sign: yours,
-          url: `${c.origin}/r/${r.id}`,
-        });
+        const doc = await recordDoc(id);
+        return doc ? ok(doc) : no("There's no such record, or it was withdrawn.");
       }),
     );
 
@@ -624,9 +648,8 @@ export function coholdServer(c: Ctx): McpServer {
         annotations: READ,
       },
       guarded(async ({ draft }) => {
-        const d = await getDraft(draft, p);
-        if (!d) return no("There's no such draft of yours. my_drafts lists them.");
-        return ok({ ...draftView(d, c), charter_in_words: charterWords(d.data.charter) });
+        const doc = await draftDoc(draft);
+        return doc ? ok(doc) : no("There's no such draft of yours. my_drafts lists them.");
       }),
     );
 
@@ -649,6 +672,116 @@ export function coholdServer(c: Ctx): McpServer {
           })),
         ),
       ),
+    );
+
+    // ChatGPT's deep research and company knowledge call only these two, by these names and in
+    // these shapes (developers.openai.com/docs/mcp). Everything in them, the tools above give too.
+    const hits = (results: { id: string; title: string; url: string }[]): Result => ({
+      structuredContent: { results },
+      content: [{ type: "text", text: JSON.stringify({ results }) }],
+    });
+    server.registerTool(
+      "search",
+      {
+        title: "Search Cohold",
+        description:
+          "Search Cohold: public ventures by name, slug or tagline, your own ventures and drafts, and a record by its 64-character id. Each result has an id to pass to fetch.",
+        inputSchema: {
+          query: z
+            .string()
+            .max(200)
+            .describe(
+              "Words to look for, a venture's page URL, or a record id. Empty lists the newest ventures.",
+            ),
+        },
+        outputSchema: {
+          results: z.array(z.object({ id: z.string(), title: z.string(), url: z.string() })),
+        },
+        annotations: READ,
+      },
+      guarded(async ({ query }) => {
+        const q = query.trim();
+        const words = slugOf(q).toLowerCase();
+        const has = (...xs: string[]) => !words || xs.some((x) => x.toLowerCase().includes(words));
+        const out = new Map<string, { id: string; title: string; url: string }>();
+        const add = (id: string, title: string, url: string) => {
+          if (!out.has(id)) out.set(id, { id, title, url });
+        };
+        if (/^[0-9a-f]{64}$/.test(q)) {
+          const r = await recordDoc(q);
+          if (r) add(`record:${r.id}`, r.says, r.url);
+        }
+        for (const v of await venturesOf(p.addresses))
+          if (has(v.name, v.slug, v.tagline))
+            add(`venture:${v.slug}`, v.name, `${c.origin}/v/${v.slug}`);
+        for (const d of await myDrafts(p))
+          if (has(d.data.name, d.data.tagline))
+            add(
+              `draft:${d.id}`,
+              `Draft: ${d.data.name || "Untitled venture"}`,
+              `${c.origin}/drafts/${d.id}`,
+            );
+        for (const v of words ? await searchVentures(words, 20) : await listedVentures(20))
+          add(`venture:${v.slug}`, v.name, `${c.origin}/v/${v.slug}`);
+        return hits([...out.values()].slice(0, 25));
+      }),
+    );
+
+    server.registerTool(
+      "fetch",
+      {
+        title: "Fetch from Cohold",
+        description:
+          "Everything about one result of search, by its id: a venture (venture:<slug>) with its owners, seats, votes, charter in words and your part in it; a record (record:<id>) with its exact body and signatures; or one of your drafts (draft:<id>). A cohold.space page URL works as an id too.",
+        inputSchema: {
+          id: z.string().min(1).max(300).describe("An id from search, or a page URL."),
+        },
+        outputSchema: {
+          id: z.string(),
+          title: z.string(),
+          text: z.string(),
+          url: z.string(),
+          metadata: z.record(z.string(), z.unknown()).nullable(),
+        },
+        annotations: READ,
+      },
+      guarded(async ({ id }) => {
+        const ref =
+          /^(venture|record|draft):(.+)$/.exec(id.trim()) ??
+          /\/(r)\/([0-9a-f]{64})/.exec(id) ??
+          /\/(drafts)\/([A-Za-z0-9_]+)/.exec(id) ??
+          /\/(v)\/([a-z0-9-]+)/i.exec(id);
+        const kind = { r: "record", drafts: "draft", v: "venture" }[ref?.[1] ?? ""] ?? ref?.[1];
+        const key = ref?.[2] ?? "";
+        const doc = (title: string, url: string, body: unknown, metadata: object) => {
+          const d = { id, title, text: JSON.stringify(body, null, 2), url, metadata };
+          return {
+            structuredContent: d,
+            content: [{ type: "text" as const, text: JSON.stringify(d) }],
+          };
+        };
+        if (kind === "venture") {
+          const { v, doc: d } = await ventureDoc(key);
+          return doc(v.name, `${c.origin}/v/${v.slug}`, d, {
+            kind,
+            slug: v.slug,
+            tagline: v.tagline,
+          });
+        }
+        if (kind === "record" && /^[0-9a-f]{64}$/.test(key)) {
+          const d = await recordDoc(key);
+          if (d) return doc(d.says, d.url, d, { kind, type: d.type, published: d.published });
+        }
+        if (kind === "draft") {
+          const d = await draftDoc(key);
+          if (d)
+            return doc(`Draft: ${d.name || "Untitled venture"}`, d.url, d, {
+              kind,
+              status: d.status,
+            });
+        }
+        return no("Nothing has that id, or it isn't yours to read. Use an id from search.");
+      }),
     );
   }
 
@@ -1324,6 +1457,58 @@ export function coholdServer(c: Ctx): McpServer {
           say: "Open this on the owner's desk and press Sign out everywhere to end their sessions and apps.",
         });
       }),
+    );
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Prompts: ready-made asks an app can offer (Claude lists them in its + menu)
+  // -------------------------------------------------------------------------------------------
+  const ask = (text: string) => ({
+    messages: [{ role: "user" as const, content: { type: "text" as const, text } }],
+  });
+  if (can("read")) {
+    server.registerPrompt(
+      "whats_waiting_for_me",
+      {
+        title: "What's waiting for me",
+        description: "Everything on Cohold that needs your signature or your vote, soonest first.",
+      },
+      () =>
+        ask(
+          "On Cohold, find everything waiting on me: records my keys still have to sign (my_pending_signatures), open votes in my ventures (my_ventures, then get_vote for each) that I can still vote in, and drafts I'm a founder in that are being signed (my_drafts). List them soonest deadline first, each as one plain sentence saying what it does, with its link. Don't prepare anything new.",
+        ),
+    );
+    server.registerPrompt(
+      "explain_venture",
+      {
+        title: "Explain a venture",
+        description:
+          "A venture's owners, seats, rules and open votes in plain words, checked independently.",
+        argsSchema: {
+          venture: z.string().describe("The venture's name, slug or cohold.space page URL."),
+        },
+      },
+      ({ venture }) =>
+        ask(
+          `Explain the Cohold venture "${venture}" in plain words (find it with search_ventures if that isn't its slug): who owns what and how much has vested, who holds founder seats and until when, how each kind of decision is made under its charter, any open votes and what passing takes, and what falls due next (get_venture, venture_clock). Then check it independently with verify_venture and tell me whether the state roots match.`,
+        ),
+    );
+  }
+  if (can("prepare")) {
+    server.registerPrompt(
+      "start_a_venture",
+      {
+        title: "Start a venture",
+        description:
+          "Draft a venture's charter together: founders, shares, vesting and how decisions are made.",
+        argsSchema: {
+          idea: z.string().optional().describe("What the venture does, in a sentence."),
+        },
+      },
+      ({ idea }) =>
+        ask(
+          `Help me set up a new venture on Cohold${idea ? ` for this: ${idea}` : ""}. Ask me a few questions at a time for its name, each founder's name, role, shares and vesting, and how decisions should be made. Then draft it (create_draft, edit_draft), check what still stops it from being signed (get_draft), and tell me plainly about any findings on the charter. Invite co-founders by email only when I say to (invite_cofounder). When it's ready, prepare it for signing (prepare_charter_signing) and give me the link: I sign there with my own key.`,
+        ),
     );
   }
 

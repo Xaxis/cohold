@@ -4,11 +4,12 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cohold",
     short_name: "Cohold",
-    description: "Own what you back. Govern what you own. Verify all of it.",
+    description:
+      "A venture's shares, charter and votes, kept as records its owners sign with Bitcoin keys.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f1ede2",
-    theme_color: "#0a0f19",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

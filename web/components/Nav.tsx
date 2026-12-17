@@ -7,6 +7,7 @@ const PAGES = [
   { href: "/ventures", name: "Ventures" },
   { href: "/verify", name: "Verify" },
   { href: "/how", name: "How it works" },
+  { href: "/connect", name: "Assistants" },
   { href: "/pricing", name: "Pricing" },
 ];
 

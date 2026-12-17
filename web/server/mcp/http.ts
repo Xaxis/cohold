@@ -50,7 +50,7 @@ export function resourceMetadata(origin: string) {
   };
 }
 
-/** RFC 8414: where to register, ask, trade and revoke. */
+/** RFC 8414: where to register, ask, trade and revoke, and that a metadata document will do. */
 export function serverMetadata(origin: string) {
   return {
     issuer: origin,
@@ -58,7 +58,9 @@ export function serverMetadata(origin: string) {
     token_endpoint: `${origin}/oauth/token`,
     registration_endpoint: `${origin}/oauth/register`,
     revocation_endpoint: `${origin}/oauth/revoke`,
-    scopes_supported: [...SCOPES],
+    // offline_access is accepted and ignored: every connection gets a refresh token anyway, and
+    // some apps only keep one when the server lists it.
+    scopes_supported: [...SCOPES, "offline_access"],
     response_types_supported: ["code"],
     response_modes_supported: ["query"],
     grant_types_supported: ["authorization_code", "refresh_token"],
@@ -66,6 +68,9 @@ export function serverMetadata(origin: string) {
     token_endpoint_auth_methods_supported: ["none"],
     revocation_endpoint_auth_methods_supported: ["none"],
     authorization_response_iss_parameter_supported: true,
+    // An app may use the https URL of its own metadata document as its client id, as Claude and
+    // ChatGPT prefer to, instead of registering (oauth.ts, parseClientDocument).
+    client_id_metadata_document_supported: true,
     service_documentation: `${origin}/how`,
   };
 }

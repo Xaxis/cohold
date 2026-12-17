@@ -163,6 +163,9 @@ export default async function Landing() {
               <span className="label">Connect at</span>
               <code>https://cohold.space/mcp</code>
             </p>
+            <p className="agent-how">
+              <Link href="/connect">Step by step for Claude, ChatGPT and others →</Link>
+            </p>
           </Reveal>
           <Reveal>
             <AgentDesk

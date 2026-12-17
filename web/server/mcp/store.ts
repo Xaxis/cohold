@@ -6,6 +6,7 @@
  * owner's desk), and signing them out everywhere revokes them.
  */
 import "server-only";
+import { lookup } from "node:dns/promises";
 
 /** The longest a connection lives, refreshed or not. */
 const GRANT_MAX_MS = 180 * 86_400_000;
@@ -20,9 +21,13 @@ import {
   ACCESS,
   type Client,
   type CodeRow,
+  documentUrlProblem,
+  isDocumentId,
   type NewClient,
   type OauthStore,
   type OcClaims,
+  parseClientDocument,
+  privateAddress,
   type Rotated,
   SCOPES,
   type Scope,
@@ -47,9 +52,82 @@ export async function registerClient(c: NewClient, ipPrefix: string): Promise<vo
 
 export async function findClient(id: string | undefined): Promise<Client | undefined> {
   if (!id) return undefined;
+  if (isDocumentId(id)) return documentClient(id);
   const [c] = await pg()<{ id: string; name: string; redirect_uris: string[] }[]>`
     select id, name, redirect_uris from cohold.oauth_clients where id = ${id}`;
   return c ? { id: c.id, name: c.name, redirectUris: c.redirect_uris } : undefined;
+}
+
+/** A metadata document read within this long is used again rather than fetched. */
+const DOCUMENT_FRESH_SEC = 3600;
+const DOCUMENT_MAX_BYTES = 10_240;
+
+/**
+ * The app whose client id is the URL of its metadata document: kept as an oauth_clients row (whose
+ * created_at is then when the document was last read), so its codes and grants hang off it like a
+ * registered app's. Undefined when the document can't be fetched or doesn't check out.
+ */
+async function documentClient(url: string): Promise<Client | undefined> {
+  const [row] = await pg()<{ id: string; name: string; redirect_uris: string[] }[]>`
+    select id, name, redirect_uris from cohold.oauth_clients
+    where id = ${url} and created_at > now() - make_interval(secs => ${DOCUMENT_FRESH_SEC}::int)`;
+  if (row) return { id: row.id, name: row.name, redirectUris: row.redirect_uris };
+  const read = await fetchClientDocument(url);
+  if (typeof read === "string") {
+    console.warn("oauth client document refused", url, read);
+    return undefined;
+  }
+  await pg()`insert into cohold.oauth_clients (id, name, redirect_uris)
+    values (${read.id}, ${read.name}, ${read.redirectUris})
+    on conflict (id) do update set name = excluded.name, redirect_uris = excluded.redirect_uris,
+      created_at = now()`;
+  return read;
+}
+
+/**
+ * Fetches an app's metadata document, or says why not. Only a public host on the standard port,
+ * never through a redirect, within five seconds and 10 KB, and at most 60 times an hour for any one
+ * host, so the fetch can't be pointed at Cohold's neighbours or turned on a site as a flood.
+ */
+async function fetchClientDocument(url: string): Promise<Client | string> {
+  const problem = documentUrlProblem(url);
+  if (problem) return problem;
+  const host = new URL(url).hostname;
+  const addresses = await lookup(host, { all: true, verbatim: true }).catch(() => []);
+  if (addresses.length === 0) return "its host has no address";
+  if (addresses.some((a) => privateAddress(a.address))) return "its host is not public";
+  const room = await take([
+    { name: "oauth-doc-host-h", who: host, limit: 60, windowSec: 3600 },
+    { name: "oauth-doc-all-h", who: "all", limit: 2000, windowSec: 3600 },
+  ]);
+  if (!room.ok) return "too many fetches";
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      redirect: "error",
+      cache: "no-store",
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch (e) {
+    return `the fetch failed: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  if (!res.ok || !res.body) return `it answered ${res.status}`;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.body) {
+    size += chunk.byteLength;
+    if (size > DOCUMENT_MAX_BYTES) return "the document is too large";
+    chunks.push(chunk);
+  }
+  let doc: unknown;
+  try {
+    doc = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    return "the document isn't JSON";
+  }
+  const parsed = parseClientDocument(url, doc);
+  return parsed.ok ? parsed.client : parsed.message;
 }
 
 interface CodeDb {

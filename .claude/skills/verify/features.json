@@ -643,6 +643,14 @@
       "tests": []
     },
     {
+      "id": "page:/connect",
+      "kind": "page",
+      "entry": "web/app/connect/page.tsx",
+      "reach": "http://localhost:$PORT/connect",
+      "area": "connect",
+      "tests": []
+    },
+    {
       "id": "page:/drafts/[id]",
       "kind": "page",
       "entry": "web/app/drafts/[id]/page.tsx",

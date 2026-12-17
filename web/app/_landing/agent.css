@@ -1,0 +1,95 @@
+/* ───────────────────────────── The assistant demo (AgentDesk): on the landing and /connect */
+.agent {
+  border: 1px solid var(--ink);
+}
+.agent-talk {
+  list-style: none;
+  margin: 0;
+  padding: 24px 26px;
+  display: grid;
+  gap: 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.agent-talk li {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.agent-talk .who {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+.agent-talk .you {
+  font-weight: 600;
+}
+.agent-rec {
+  padding: 24px 26px 26px;
+  display: grid;
+  gap: 18px;
+}
+.agent-rec-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.agent-rec .stamp {
+  color: var(--ink-3);
+}
+.agent.signed .agent-rec .stamp {
+  color: var(--engrave);
+}
+.agent-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.agent-rule {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.agent-id {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-3);
+}
+.agent-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.agent-done {
+  margin: 0;
+  color: var(--engrave);
+  font-weight: 500;
+}
+.agent-done .btn {
+  margin-left: 4px;
+  color: var(--ink-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent.signed .agent-rec .stamp {
+    animation: stamp-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+@keyframes stamp-in {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+@media (max-width: 560px) {
+  .agent-talk,
+  .agent-rec {
+    padding: 18px 16px;
+  }
+}

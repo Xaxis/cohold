@@ -360,7 +360,7 @@ they could prepare on the site. It never signs: nothing on the server can.
  MCP client                         Cohold                                   person's browser
    | POST /mcp (no token) ---------> 401, WWW-Authenticate: resource_metadata
    | GET /.well-known/oauth-protected-resource/mcp, /.well-known/oauth-authorization-server
-   | POST /oauth/register ---------> client id (public: no secret)
+   | POST /oauth/register ---------> client id (public: no secret), or its metadata URL as one
    | opens /oauth/authorize ------------------------------------------------> sign in (fresh),
    |                                                                          consent: Allow
    | <-------------------------------- redirect_uri?code&state&iss <-------- /api/oauth/consent
@@ -382,6 +382,16 @@ they could prepare on the site. It never signs: nothing on the server can.
   refresh tokens rotate on every use and expire after 30 days unused. Codes and tokens are random
   and stored only as SHA-256. A code or refresh token used twice ends its grant and every token from
   it. Answers carry `iss` (RFC 9207). Revocation (RFC 7009) of either token ends the grant.
+- **Metadata documents.** An app may skip registration and use as its client id the https URL of
+  a JSON document it publishes about itself (draft-ietf-oauth-client-id-metadata-document), as
+  Claude (`https://claude.ai/oauth/mcp-oauth-client-metadata`), Claude Code and ChatGPT
+  (`https://chatgpt.com/oauth/client.json`) prefer when the server metadata says
+  `client_id_metadata_document_supported`. Cohold fetches it (`documentClient` in `store.ts`): a
+  public host by name on port 443, no redirects, 5 seconds, 10 KB, at most 60 fetches an hour per
+  host. The document must name itself by that URL and list redirect URIs Cohold would accept at
+  registration (`parseClientDocument` in `oauth.ts`); it is kept as an `oauth_clients` row, read
+  again after an hour. Every app is public to Cohold: one whose document prefers `private_key_jwt`
+  (ChatGPT's) is held to PKCE like the rest.
 - **Consent.** `/oauth/authorize` is a page: signed out, it sends the person to `/signin` and back
   (the request is re-encoded so `safeNext` in `web/lib/next.ts` keeps it whole). It needs a sign-in
   from the last ten minutes, like adding a key. It names the app as the app named itself, shows the
@@ -397,7 +407,8 @@ they could prepare on the site. It never signs: nothing on the server can.
   suspended (`people.suspended_at`, checked on every call), and, for a grant allowed from an
   orangecheck session, when orangecheck signs that session out. Connecting the same app again
   replaces the old grant.
-- **Tools.** Read: `search_ventures`, `get_venture`, `list_records`, `get_record`, `get_vote`,
+- **Tools.** Read: `search` and `fetch` (the two ChatGPT's deep research and company knowledge
+  call, answering `structuredContent` in OpenAI's shapes), `search_ventures`, `get_venture`, `list_records`, `get_record`, `get_vote`,
   `venture_clock`, `verify_venture` (the CLI's checks, run on Cohold's server), `whoami`,
   `my_ventures`, `my_drafts`, `get_draft`, `my_pending_signatures`. Prepare: `create_draft`,
   `edit_draft`, `invite_cofounder`, `prepare_charter_signing` (`freezeDraft`), and
@@ -405,7 +416,8 @@ they could prepare on the site. It never signs: nothing on the server can.
   `prepare_key_change`, `prepare_resignation`, which build the same bodies the pages build and store
   them with `createRecord`. Each answers the record's `/r/<id>` link and who must sign. Owner:
   `owner_overview`, `owner_find_person`, `owner_sign_out_person` (`web/server/owner-console.ts`,
-  shared with `/api/owner`).
+  shared with `/api/owner`). Prompts: `whats_waiting_for_me`, `explain_venture`, `start_a_venture`.
+  `/connect` lists the same tools from `web/lib/mcp-catalog.ts`, and shows each app's steps.
 - **Limits and audit.** 600 calls per grant an hour, one message per request (no batches); 20
   `verify_venture` checks per person an hour; 20 invitations per person an hour through MCP;
   registrations 200 an hour per network and 2,000 in all; apps nobody connected are swept after a

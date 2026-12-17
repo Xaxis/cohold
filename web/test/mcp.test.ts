@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { safeNext } from "../lib/next.ts";
 import { sha256 } from "../server/crypto.ts";
-import { handleMcp, readForm } from "../server/mcp/http.ts";
+import { handleMcp, readForm, serverMetadata } from "../server/mcp/http.ts";
 import {
   type AuthorizeRequest,
   allow,
@@ -12,13 +12,18 @@ import {
   type CodeRow,
   challengeOf,
   checkAuthorize,
+  documentUrlProblem,
+  isDocumentId,
   type OauthStore,
+  parseClientDocument,
   parseRegistration,
   pkceOk,
+  privateAddress,
   redirectAllowed,
   redirectProblem,
   revoke,
   type Scope,
+  scopesAsked as scopesAskedFor,
   scopesGranted,
   type Tokens,
   token,
@@ -266,6 +271,155 @@ test("registration takes only valid redirect URIs and makes a public client", ()
   assert.match(r.client.id, /^c_[A-Za-z0-9]{20}$/);
   assert.equal(r.client.name, "Claude Desktop");
   assert.deepEqual(r.client.redirectUris, ["https://a.example/cb"]);
+});
+
+// The documents Claude, Claude Code and ChatGPT publish, as fetched on 2026-12-16.
+const CLAUDE_DOC = {
+  client_id: "https://claude.ai/oauth/mcp-oauth-client-metadata",
+  client_name: "Claude",
+  client_uri: "https://claude.ai",
+  redirect_uris: ["https://claude.ai/api/mcp/auth_callback"],
+  grant_types: [
+    "authorization_code",
+    "refresh_token",
+    "urn:ietf:params:oauth:grant-type:jwt-bearer",
+  ],
+  response_types: ["code"],
+  token_endpoint_auth_method: "none",
+};
+const CLAUDE_CODE_DOC = {
+  client_id: "https://claude.ai/oauth/claude-code-client-metadata",
+  client_name: "Claude Code",
+  client_uri: "https://claude.ai",
+  redirect_uris: ["http://localhost/callback", "http://127.0.0.1/callback"],
+  grant_types: ["authorization_code", "refresh_token"],
+  response_types: ["code"],
+  token_endpoint_auth_method: "none",
+};
+const CHATGPT_DOC = {
+  client_id: "https://chatgpt.com/oauth/client.json",
+  client_uri: "https://chatgpt.com/",
+  redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"],
+  client_name: "ChatGPT",
+  token_endpoint_auth_method: "private_key_jwt",
+  token_endpoint_auth_methods_supported: ["none", "private_key_jwt"],
+  grant_types: [
+    "authorization_code",
+    "refresh_token",
+    "urn:ietf:params:oauth:grant-type:jwt-bearer",
+  ],
+  response_types: ["code"],
+};
+
+test("a client id may be the https URL of a public host's metadata document", () => {
+  for (const d of [CLAUDE_DOC, CLAUDE_CODE_DOC, CHATGPT_DOC]) {
+    assert.equal(isDocumentId(d.client_id), true);
+    assert.equal(documentUrlProblem(d.client_id), null, d.client_id);
+  }
+  assert.equal(isDocumentId(CLIENT.id), false);
+  for (const bad of [
+    "http://claude.ai/oauth/x",
+    "https://claude.ai/",
+    "https://claude.ai",
+    "https://claude.ai:8443/oauth/x",
+    "https://127.0.0.1/oauth/x",
+    "https://[::1]/oauth/x",
+    "https://localhost/oauth/x",
+    "https://claude.ai/oauth/x?y=1",
+    "https://claude.ai/oauth/x#y",
+    "https://u:p@claude.ai/oauth/x",
+    "https://claude.ai/a/../b",
+    "https://CLAUDE.ai/oauth/x",
+    `https://a.example/${"x".repeat(520)}`,
+  ])
+    assert.notEqual(documentUrlProblem(bad), null, bad);
+  // Cohold never fetches from an address on a private, local or reserved network.
+  for (const ip of [
+    "10.1.2.3",
+    "127.0.0.1",
+    "169.254.169.254",
+    "172.20.0.1",
+    "192.168.1.1",
+    "100.64.0.1",
+    "0.0.0.0",
+    "224.0.0.1",
+    "::1",
+    "::",
+    "fd00::1",
+    "fe80::1",
+    "::ffff:10.0.0.1",
+    "not an ip",
+  ])
+    assert.equal(privateAddress(ip), true, ip);
+  for (const ip of ["8.8.8.8", "104.18.32.47", "172.32.0.1", "2606:4700::6810:84e5"])
+    assert.equal(privateAddress(ip), false, ip);
+});
+
+test("a metadata document must name itself and list acceptable redirect URIs", () => {
+  const claude = parseClientDocument(CLAUDE_DOC.client_id, CLAUDE_DOC);
+  assert.ok(claude.ok);
+  assert.deepEqual(claude.client, {
+    id: CLAUDE_DOC.client_id,
+    name: "Claude",
+    redirectUris: ["https://claude.ai/api/mcp/auth_callback"],
+  });
+  // ChatGPT prefers a signed assertion but also works as a public client, which Cohold treats it as.
+  const chatgpt = parseClientDocument(CHATGPT_DOC.client_id, CHATGPT_DOC);
+  assert.ok(chatgpt.ok);
+  assert.equal(chatgpt.client.name, "ChatGPT");
+  const code = parseClientDocument(CLAUDE_CODE_DOC.client_id, CLAUDE_CODE_DOC);
+  assert.ok(code.ok);
+
+  const url = CLAUDE_DOC.client_id;
+  for (const bad of [
+    null,
+    [],
+    { ...CLAUDE_DOC, client_id: "https://evil.example/oauth/x" },
+    { ...CLAUDE_DOC, client_id: undefined },
+    { ...CLAUDE_DOC, redirect_uris: [] },
+    { ...CLAUDE_DOC, redirect_uris: ["http://evil.example/cb"] },
+    { ...CLAUDE_DOC, redirect_uris: ["https://cohold.space/anywhere"] },
+    { ...CLAUDE_DOC, token_endpoint_auth_method: "client_secret_basic" },
+    { ...CLAUDE_DOC, response_types: ["token"] },
+    { ...CLAUDE_DOC, grant_types: ["client_credentials"] },
+  ])
+    assert.equal(parseClientDocument(url, bad).ok, false, JSON.stringify(bad));
+  // No name of its own: the host that serves the document stands in.
+  const nameless = parseClientDocument(url, { ...CLAUDE_DOC, client_name: undefined });
+  assert.ok(nameless.ok);
+  assert.equal(nameless.client.name, "claude.ai");
+
+  // Claude Code comes back on whatever port it opened; a document that couldn't be read is said so.
+  assert.ok(code.ok);
+  const p = {
+    response_type: "code",
+    client_id: CLAUDE_CODE_DOC.client_id,
+    redirect_uri: "http://localhost:3118/callback",
+    code_challenge: CHALLENGE,
+    code_challenge_method: "S256",
+    resource: `${ORIGIN}/mcp`,
+  };
+  assert.ok(checkAuthorize(p, code.client, ORIGIN).ok);
+  assert.equal(
+    checkAuthorize({ ...p, redirect_uri: "http://localhost:3118/elsewhere" }, code.client, ORIGIN)
+      .ok,
+    false,
+  );
+  const unread = checkAuthorize(p, undefined, ORIGIN);
+  assert.ok(!unread.ok && unread.redirect === null);
+  assert.match(unread.message, /couldn't read this app's details/);
+  // A document client never stands in for a different client id.
+  assert.equal(
+    checkAuthorize({ ...p, client_id: CLAUDE_DOC.client_id }, code.client, ORIGIN).ok,
+    false,
+  );
+  assert.equal(serverMetadata(ORIGIN).client_id_metadata_document_supported, true);
+  assert.ok(serverMetadata(ORIGIN).scopes_supported.includes("offline_access"));
+  assert.deepEqual(scopesAskedFor("read prepare owner offline_access"), [
+    "read",
+    "prepare",
+    "owner",
+  ]);
 });
 
 test("a code works once: a second use fails and ends the connection it made", async () => {

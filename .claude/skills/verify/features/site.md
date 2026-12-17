@@ -46,7 +46,8 @@ OpenTimestamps proofs moving.
     both themes;
   - the other components are `RuleGlyph.tsx` (whose arithmetic is in `web/lib/votes.ts`),
     `OwnershipRing.tsx`, `SealLock.tsx` and `Reveal.tsx`;
-  - the header (`web/components/Nav.tsx`) is opaque and sticky; at 760 px and under its links
+  - the header (`web/components/Nav.tsx`) is opaque and sticky, with Ventures, Verify, How it
+    works, Assistants (`/connect`, see [mcp](mcp.md)) and Pricing; at 760 px and under its links
     fold into a "Menu" disclosure that closes when one of its links is followed;
   - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`.
 - how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
