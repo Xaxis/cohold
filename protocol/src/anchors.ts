@@ -13,7 +13,11 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import {
   type BlockHeaderSource,
+  base64Decode,
+  bitcoinAnchors,
+  hexDecode,
   mempoolHeaderSource,
+  parseProof,
   verifiedAnchor,
 } from "@orangecheck/stamp-ots";
 import type { AnchorCheck } from "./bundle.ts";
@@ -103,12 +107,49 @@ export function checkedHeaderSource(opts: { baseUrl?: string; timeoutMs?: number
 export { mempoolHeaderSource };
 
 /** An AnchorCheck for verifyBundle: the lowest block whose header proves the digest existed. */
+/**
+ * Why a proof reached no block. Waiting, not a failure: it has only calendar commitments, or the
+ * block it names isn't in the headers yet. A failure: it doesn't parse, or the header of a block it
+ * names is there and doesn't match it (forged, or made for other bytes).
+ */
+async function unresolved(
+  proof: string,
+  digest: string,
+  headers: BlockHeaderSource,
+): Promise<{ height: null; note: string; failed?: true }> {
+  let named: number[];
+  try {
+    named = bitcoinAnchors(parseProof(base64Decode(proof), hexDecode(digest))).map(
+      (a) => a.blockHeight,
+    );
+  } catch {
+    return {
+      height: null,
+      note: "the proof doesn't parse as an OpenTimestamps proof",
+      failed: true,
+    };
+  }
+  if (named.length === 0) return { height: null, note: "the proof reaches no Bitcoin block yet" };
+  for (const h of named) {
+    if (await headers.getHeaderAt(h))
+      return {
+        height: null,
+        note: `the proof names block ${String(h)}, whose header doesn't match it`,
+        failed: true,
+      };
+  }
+  return {
+    height: null,
+    note: `the proof names block ${named.join(", ")}, not in the headers yet`,
+  };
+}
+
 export function otsAnchorCheck(headers: BlockHeaderSource = checkedHeaderSource()): AnchorCheck {
   const proven = provenHeaders(headers);
   return async (digest, anchor) => {
     try {
       const r = await verifiedAnchor(anchor.proof, digest, proven);
-      if (!r) return { height: null, note: "the proof reaches no Bitcoin block yet" };
+      if (!r) return await unresolved(anchor.proof, digest, proven);
       return {
         height: r.blockHeight,
         note: `anchored in block ${String(r.blockHeight)} (${r.blockHash})`,
@@ -117,6 +158,7 @@ export function otsAnchorCheck(headers: BlockHeaderSource = checkedHeaderSource(
       return {
         height: null,
         note: `block headers could not be read or checked (${e instanceof Error ? e.message : "error"})`,
+        failed: true,
       };
     }
   };

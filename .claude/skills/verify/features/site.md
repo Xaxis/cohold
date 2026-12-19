@@ -3,7 +3,7 @@
 The landing and explainer pages, the plumbing a host needs, and the job that keeps
 OpenTimestamps proofs moving.
 
-<!-- covers: page:/, page:/how, page:/privacy, page:/pricing, page:/terms, api:GET /opengraph-image, api:GET /v/[slug]/opengraph-image, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /api/cron/anchors, api:GET /api/witness -->
+<!-- covers: page:/, page:/how, page:/privacy, page:/pricing, page:/terms, api:GET /opengraph-image, api:GET /v/[slug]/opengraph-image, api:GET /api/health, api:GET /robots.txt, api:GET /sitemap.xml, api:GET /manifest.webmanifest, api:GET /apple-icon, api:GET /api/cron/anchors, api:GET /api/witness -->
 
 ## Sub-features
 
@@ -49,7 +49,12 @@ OpenTimestamps proofs moving.
   - the header (`web/components/Nav.tsx`) is opaque and sticky, with Ventures, Verify, How it
     works, Assistants (`/connect`, see [mcp](mcp.md)) and Pricing; at 760 px and under its links
     fold into a "Menu" disclosure that closes when one of its links is followed;
-  - the mark is in `web/components/Mark.tsx` and `web/app/icon.svg`.
+  - the mark is in `web/components/Mark.tsx`; the favicon `web/app/icon.svg` and the home-screen
+    icon `web/app/apple-icon.tsx` (a 180 px PNG, which iPhones need) draw the same rosette in white
+    on an ink square;
+  - a page that fails to render shows `web/app/error.tsx` ("This page didn't load", Try again,
+    the server's reference); a failing root layout shows `web/app/global-error.tsx`, which brings
+    its own document. Both say first that nothing signed is lost.
 - how: `/how` ("Ownership as signed records"): a contents list and seven illustrated parts, from
   who must sign what to how time is counted. The contents list marks the part being read
   (`aria-current="location"`, set by `web/components/Spy.tsx`); `/terms` does the same.
@@ -62,7 +67,8 @@ OpenTimestamps proofs moving.
 - pricing: `/pricing` ("One price per venture."): `PriceMeter.tsx` lets the reader drag a
   venture's owners (2 to 500) and what it has raised; the seal's price changes only when owners
   pass 25 (Open, $0, to Register), never with the raise. Then the three plans as the columns of one
-  table (what ships during 2027 is tagged "2027"), what Cohold never charges for (struck out),
+  table (what ships during 2027 is tagged "2027"; on a phone each feature takes its own line with
+  the three answers under it), what Cohold never charges for (set large, not struck out),
   questions answered in plain text, and a start. Every
   price and the pilot's end come from `web/lib/pricing.ts`; nothing bills yet (the pilot is free).
 - terms: `/terms` ("The terms, set out like a charter"): numbered clauses in the charter's own
@@ -81,7 +87,8 @@ OpenTimestamps proofs moving.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per
   `web/vercel.json`) signs the witness checkpoints that are due (`web/server/register/witness.ts`),
   resubmits stamps whose first calendar submission failed, upgrades pending proofs, and hourly
-  sweeps expired sign-in rows.
+  sweeps expired sign-in rows. Each step runs on its own: one that throws is named in `failed`
+  and the run answers 500, but the others still run.
 - witness: `/api/witness` answers this host's publication witness (D16):
   `{"address":"bc1p...","grace_blocks":1008,"heartbeat_blocks":144}`, or `"address":null` when
   `WITNESS_KEY` is unset (new charters then name no witness, and lint marks them danger).
@@ -97,7 +104,7 @@ Static: `pnpm typecheck`, `pnpm lint`.
 Runtime:
 
 ```sh
-for u in / /how /pricing /terms /api/health /api/witness /robots.txt /sitemap.xml /manifest.webmanifest /no-such; do
+for u in / /how /pricing /terms /api/health /api/witness /robots.txt /sitemap.xml /manifest.webmanifest /apple-icon /no-such; do
   printf "%s " $u; curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT$u; done
 curl -s -o /dev/null -w "%{http_code}\n" localhost:$PORT/api/cron/anchors          # 401
 S="$(grep '^CRON_SECRET=' .env | cut -d= -f2- | tr -d '"')"
@@ -114,7 +121,12 @@ a "Dangerous" finding appears. "Sign with your passkey" stamps the prepared vote
 
 Proves it when: every page answers 200 and `/no-such` 404; the cron answers 401 without the
 secret, and with it a body like
-`{"checkpoints":{"ventures":0,"signed":0},"submitted":{"submitted":0,"failed":0},"anchors":{"checked":5,"confirmed":0},"swept":...}`.
+`{"checkpoints":{"ventures":0,"signed":0},"submitted":{"submitted":0,"failed":0},"anchors":{"checked":5,"confirmed":0},"swept":...,"failed":[]}`.
+`/apple-icon` answers `200 image/png`. The error page: run a production build (`next build`, then
+`next start`) with a `DATABASE_URL` that refuses (`postgres://x:x@127.0.0.1:1/x`). `/ventures`
+answers 500 with Next's error shell, and a browser then shows "This page didn't load", Try again,
+Go home and a reference, inside the site's header and footer. Under `next dev` the same page
+reloads itself in a loop: that is the dev server recovering, not the page.
 `curl -s localhost:$PORT/api/witness` names a `bc1p` address when `WITNESS_KEY` is set
 (`web/.env.local` has a local one; production's is made once by `deploy.sh`).
 

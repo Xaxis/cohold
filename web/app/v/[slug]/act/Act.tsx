@@ -29,8 +29,11 @@ export function Act(p: Props) {
     setBusy(true);
     setError(null);
     const r = await post("/api/records", { body });
-    setBusy(false);
-    if (!r.ok) return setError(messageOf(r, "Couldn't prepare that record."));
+    if (!r.ok) {
+      setBusy(false);
+      return setError(messageOf(r, "Couldn't prepare that record."));
+    }
+    // Stays busy while the page leaves for the signing page.
     window.location.assign(`/r/${String(r.data.id)}`);
   }
 
@@ -114,7 +117,9 @@ function Rekey(p: Step) {
   ];
   const [from, setFrom] = useState(owned[0] ?? "");
   const others = p.keys.filter((k) => k !== from);
-  const [to, setTo] = useState(others[0] ?? "");
+  const [picked, setTo] = useState(others[0] ?? "");
+  // The key picked as "To" can't be the one now chosen as "From": fall back to the first other.
+  const to = others.includes(picked) ? picked : (others[0] ?? "");
   const held = p.holdings.find((h) => h.address === from);
   const seat = p.seats.find((s) => s.address === from);
   if (!owned.length) return null;

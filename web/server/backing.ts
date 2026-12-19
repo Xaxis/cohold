@@ -3,8 +3,10 @@
  *
  * Nothing here touches the register. A gift buys no shares and no say, and the venture page says
  * so. Each gift is shown with how sure Cohold is that it happened: "paid" means the founders'
- * provider returned a preimage that hashes to the invoice's payment hash (anyone can recheck it);
- * "received" means a seated founder says it arrived; Cosign imports are Cosign's word.
+ * provider reported it settled and returned a preimage that hashes to the invoice's payment hash.
+ * That is the provider's word, not a proof to anyone else: whoever made the invoice knows its
+ * preimage. Only the payer's wallet, which learns the preimage by paying, holds a real receipt.
+ * "Received" means a seated founder says it arrived; Cosign imports are Cosign's word.
  */
 import "server-only";
 import { randomId } from "./crypto";
@@ -193,6 +195,19 @@ export function cosignSlug(input: string): string | null {
  * Imports a Cosign project's public cosigners. The project must link to this venture's page (in
  * any of its text or updates), which shows the person importing controls both.
  */
+
+/**
+ * Whether a page mentions one of these venture links as itself, not as the start of a longer slug
+ * (/v/acme is not /v/acme-labs). Next escapes "/" as "\\/" inside its page data, so both spellings
+ * count.
+ */
+export function mentions(raw: string, links: string[]): boolean {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return links.some((l) =>
+    [l, l.replaceAll("/", "\\/")].some((form) => new RegExp(`${esc(form)}(?![a-z0-9-])`).test(raw)),
+  );
+}
+
 export async function importCosign(
   v: VentureRow,
   input: string,
@@ -223,7 +238,7 @@ export async function importCosign(
   }
   const raw = m?.[1] ?? "";
   const links = origins.map((o) => `${o}/v/${v.slug}`);
-  if (!links.some((l) => raw.includes(l) || raw.includes(l.replaceAll("/", "\\/")))) {
+  if (!mentions(raw, links)) {
     throw new BackingError(
       403,
       `To show the project is yours, mention ${links[0]} in it on Cosign (in its traction, its ask or an update), then import again.`,

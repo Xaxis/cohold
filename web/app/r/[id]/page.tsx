@@ -56,11 +56,14 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   const signed = new Set(r.stamps.map((s) => s.address));
   const left = needs ? missing(needs, signed) : null;
   let mine: MyKey[] = [];
+  /** The viewer's keys that have already signed this. */
+  let done: string[] = [];
   if (viewer && needs && !r.published_at) {
     const keys = await pg()<
       MyKey[]
     >`select address, kind, credential_id from cohold.keys where person_id = ${viewer.personId}`;
     mine = keys.filter((k) => canSign(needs, signed, k.address));
+    done = keys.filter((k) => signed.has(k.address)).map((k) => k.address);
   }
   // A formation's charter, or the new charter an amendment proposes: both are linted, and danger
   // findings must be acknowledged before signing either.
@@ -164,7 +167,14 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
               </p>
             ) : null
           ) : viewer ? (
-            <SignPanel recordId={r.id} body={r.body} bytes={r.text} keys={mine} danger={danger} />
+            <SignPanel
+              recordId={r.id}
+              body={r.body}
+              bytes={r.text}
+              keys={mine}
+              signed={done}
+              danger={danger}
+            />
           ) : (
             <p className="card small">
               <Link href={`/signin?next=/r/${r.id}`}>Sign in</Link> to sign this.

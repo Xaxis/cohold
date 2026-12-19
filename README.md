@@ -7,7 +7,9 @@ charter. The cap table is built from signed records. Votes are weighted by share
 themselves. Every record is signed with a Bitcoin key and timestamped on Bitcoin, so anyone can
 rebuild the venture from public data and check it without trusting Cohold.
 
-Live at [cohold.space](https://cohold.space).
+Live at [cohold.space](https://cohold.space). Claude, ChatGPT and any MCP app can connect to it at
+`https://cohold.space/mcp`: they read ventures and prepare records, and only their owners sign them
+([how to connect](https://cohold.space/connect)).
 
 ## What's here
 
@@ -36,11 +38,11 @@ Node 24, pnpm 10.
 
 ```sh
 pnpm install
-pnpm test        # protocol and property tests
+pnpm test        # protocol, property and web unit tests
 pnpm typecheck
 pnpm lint
 pnpm dev         # web on http://localhost:4710 (needs .env, see web/server/env.ts)
-node web/scripts/smoke.ts http://localhost:4710 "Test Co."   # the whole Phase 1 flow over HTTP
+node --env-file=.env web/scripts/smoke.ts http://localhost:4710 "Smoke Test Co."   # the whole flow over HTTP
 ```
 
 ## License

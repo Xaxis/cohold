@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { safeNext } from "@/lib/next";
 import { isFresh } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { pg } from "@/server/db";
@@ -15,8 +16,11 @@ export default async function KeyPage({
 }: {
   searchParams: Promise<Record<string, string>>;
 }) {
-  const v = await requireViewer("/key");
   const sp = await searchParams;
+  // Where the person was going (an invitation, a record to sign): kept through a sign-in.
+  const next = sp.next && safeNext(sp.next) === sp.next ? sp.next : null;
+  const here = next ? `/key?next=${encodeURIComponent(next)}` : "/key";
+  const v = await requireViewer(here);
   const keys = await pg()<{ address: string; kind: string; label: string }[]>`
     select address, kind, label from cohold.keys where person_id = ${v.personId} order by created_at`;
   const day = (d: Date) =>
@@ -34,7 +38,6 @@ export default async function KeyPage({
     connected: day(a.createdAt),
     used: a.usedAt ? day(a.usedAt) : null,
   }));
-  const next = sp.next && /^\/(?!\/)/.test(sp.next) ? sp.next : null;
   return (
     <div className="narrow stack">
       {sp.welcome ? (
@@ -50,6 +53,7 @@ export default async function KeyPage({
         email={v.email}
         keys={keys}
         next={next ?? (sp.welcome ? "/home" : null)}
+        here={here}
         fresh={isFresh(v.session)}
       />
       <OcIdentity

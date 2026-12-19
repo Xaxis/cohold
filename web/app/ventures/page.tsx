@@ -52,7 +52,7 @@ export default async function Ventures() {
         {/* The next line of the register, left blank for whoever forms next. */}
         <li>
           <Link href={start} className="v-row v-next">
-            <span className="v-no">________</span>
+            <span className="v-no">next</span>
             <Seal hex="the-next-venture" size={56} label="YOURS NEXT" className="dim" />
             <span className="v-what">
               <strong>{list.length ? "Your venture" : "Yours could be the first"}</strong>

@@ -28,8 +28,11 @@ export function Vote({
     setBusy(true);
     setError(null);
     const r = await post("/api/records", { body });
-    setBusy(false);
-    if (!r.ok) return setError(messageOf(r, "Couldn't prepare that."));
+    if (!r.ok) {
+      setBusy(false);
+      return setError(messageOf(r, "Couldn't prepare that."));
+    }
+    // Stays busy while the page leaves for the signing page.
     window.location.assign(`/r/${String(r.data.id)}`);
   }
 

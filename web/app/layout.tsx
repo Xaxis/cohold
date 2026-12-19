@@ -18,7 +18,6 @@ const serif = Newsreader({
   subsets: ["latin"],
   variable: "--font-serif",
   display: "swap",
-  style: ["normal", "italic"],
   axes: ["opsz"],
 });
 const sans = Schibsted_Grotesk({

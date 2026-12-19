@@ -25,6 +25,7 @@ const PLANS = [
     name: "Open",
     price: "$0",
     per: "for good",
+    short: "for good",
     who: `Ventures with up to ${String(OPEN_OWNERS)} owners`,
   },
   {
@@ -32,6 +33,7 @@ const PLANS = [
     name: "Register",
     price: usd(REGISTER_YEAR),
     per: `a year per venture, or ${usd(REGISTER_MONTH)} a month`,
+    short: "a year",
     who: "Ventures of any size",
   },
   {
@@ -39,6 +41,7 @@ const PLANS = [
     name: "Studio",
     price: usd(STUDIO_YEAR),
     per: "a year",
+    short: "a year",
     who: "Accelerators, funds and law firms",
   },
 ] as const;
@@ -141,6 +144,7 @@ export default async function PricingPage() {
                   <span className="pr-name">{p.name}</span>
                   <span className="pr-big">{p.price}</span>
                   <span className="pr-per">{p.per}</span>
+                  <span className="pr-short">{p.short}</span>
                   <span className="pr-who">{p.who}</span>
                 </th>
               ))}
@@ -181,15 +185,15 @@ export default async function PricingPage() {
         <h2 id="pr-never-h">What Cohold never charges for</h2>
         <ul>
           <li>
-            <s>A cut</s>
+            <b>A cut</b>
             <span>of anything you raise, sell or trade</span>
           </li>
           <li>
-            <s>Per owner</s>
+            <b>Per owner</b>
             <span>however many people own a piece</span>
           </li>
           <li>
-            <s>To check</s>
+            <b>To check</b>
             <span>any venture, for anyone, on the site or off it</span>
           </li>
         </ul>

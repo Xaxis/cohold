@@ -1,4 +1,7 @@
-/** JSON calls from the browser to Cohold's own API. */
+/** JSON calls from the browser to Cohold's own API. They never throw: a failure is an answer. */
+
+/** What a call says when Cohold couldn't be reached at all. */
+export const OFFLINE = "Cohold couldn't be reached. Check your connection and try again.";
 export interface Answer {
   ok: boolean;
   status: number;
@@ -11,12 +14,19 @@ export async function call(
   body?: unknown,
   headers: Record<string, string> = {},
 ): Promise<Answer> {
-  const res = await fetch(path, {
-    method,
-    headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      headers: body === undefined ? headers : { ...headers, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    // No answer at all (offline, a dropped connection, a phone waking up): an answer like any
+    // other failure, so every caller's own "couldn't" path shows it and no button stays stuck.
+    return { ok: false, status: 0, data: { message: OFFLINE } };
+  }
   let data: Record<string, unknown> = {};
   try {
     data = (await res.json()) as Record<string, unknown>;

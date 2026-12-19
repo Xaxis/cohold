@@ -60,7 +60,7 @@ export async function backfill(limit: number): Promise<{ made: number; refused: 
     select id from cohold.people
     where did_oc is null and did_connect is null
       and (connect_tried_at is null
-           or connect_tried_at < now() - make_interval(hours => least(power(2, connect_tries)::int, 24)))
+           or connect_tried_at < now() - make_interval(hours => least(power(2, least(connect_tries, 5)), 24)::int))
     order by created_at limit ${limit}`;
   let made = 0;
   let refused = 0;

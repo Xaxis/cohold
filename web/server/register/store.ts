@@ -6,6 +6,7 @@ import "server-only";
 import {
   type Bundle,
   type BundleRecord,
+  canSign,
   checkSignature,
   FoldError,
   fold,
@@ -26,7 +27,6 @@ import {
 import type { OtsProof } from "@orangecheck/stamp-ots";
 import { take } from "../auth/limits";
 import { tipHeight } from "../chain";
-import { randomId } from "../crypto";
 import { pg } from "../db";
 import { submitAnchor } from "./anchors";
 
@@ -218,9 +218,11 @@ export async function createRecord(
   await pg()`
     insert into cohold.records (id, venture, type, body, needs, created_by)
     values (${id}, ${venture}, ${body.type}, ${recordText(body)}, ${named}, ${personId})
-    on conflict (id) do update set withdrawn_at = null`;
+    on conflict (id) do nothing`;
+  // The same bytes again are the same record. One its maker withdrew stays withdrawn: posting its
+  // body anew must not bring back what they took back.
   const record = await getRecord(id);
-  if (!record) throw new Error("the record vanished");
+  if (!record) throw new RecordError(409, "this record was withdrawn: start a new one");
   return { record, needs };
 }
 
@@ -310,6 +312,18 @@ export async function addStamp(
   if (!record) throw new RecordError(404, "no such record");
   const checked = await checkSignature(record.body, envelope as StampEnvelope);
   if (!checked.ok) throw new RecordError(400, `the signature does not verify: ${checked.reason}`);
+  const signed = new Set(record.stamps.map((x) => x.address));
+  // A retry of a signature already here adds nothing, but it may finish what the first try didn't:
+  // publishing, if that request died after storing the last signature.
+  if (signed.has(checked.sig.address)) {
+    const published = await publishIfComplete(record.id);
+    return { record: (await getRecord(record.id)) ?? record, published };
+  }
+  // Only a key the record asks for may sign it: anyone else's signature would sit in its public
+  // bundle, and in the witness's next checkpoint, as if it meant something.
+  const needs = await needsOf(record);
+  if (!needs || !canSign(needs, signed, checked.sig.address))
+    throw new RecordError(403, "this key isn't one this record asks to sign it");
   const env = envelope as StampEnvelope;
   await pg()`
     insert into cohold.stamps (record_id, address, stamp_id, digest, envelope, person_id)
@@ -326,32 +340,35 @@ export async function addStamp(
   return { record: after ?? record, published };
 }
 
+/** Who a stored record needs, by the venture's state now; null when nobody can sign it. */
+async function needsOf(r: StoredRecord): Promise<Needs | null> {
+  if (r.body.type === "formation") return needsFor(null, r.body);
+  const view = await ventureView(r.venture);
+  if (!view) return null;
+  try {
+    return needsFor(view.now, r.body);
+  } catch {
+    return null;
+  }
+}
+
 /** Publishes a collecting record when its signatures meet what it needs. */
 export async function publishIfComplete(id: string): Promise<boolean> {
   const r = await getRecord(id);
   if (!r) return false;
   if (r.published_at) return true;
   const signed = new Set(r.stamps.map((s) => s.address));
-  let needs: Needs;
-  if (r.body.type === "formation") needs = needsFor(null, r.body);
-  else {
-    const view = await ventureView(r.venture);
-    if (!view) return false;
-    try {
-      needs = needsFor(view.now, r.body);
-    } catch {
-      return false;
-    }
-  }
+  const needs = await needsOf(r);
+  if (!needs) return false;
   const m = missing(needs, signed);
   if (m.addresses.length || m.groups.length) return false;
   await pg()`update cohold.records set published_at = now() where id = ${id} and published_at is null`;
   return true;
 }
 
-export async function withdrawRecord(id: string, personId: string): Promise<void> {
-  await pg()`update cohold.records set withdrawn_at = now()
+/** Withdraws a record still collecting signatures; false when it was already published. */
+export async function withdrawRecord(id: string, personId: string): Promise<boolean> {
+  const done = await pg()`update cohold.records set withdrawn_at = now()
     where id = ${id} and created_by = ${personId} and published_at is null`;
+  return done.count === 1;
 }
-
-export const newSlugSuffix = () => randomId(4).toLowerCase();

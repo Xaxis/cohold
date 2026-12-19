@@ -135,6 +135,12 @@ export interface BundleReport {
     }[]
   >;
   problems: { record: RecordId | null; reason: string }[];
+  /**
+   * Signatures whose anchor proof is in the bundle but didn't check out: forged, against a header
+   * without the work it claims, or headers that couldn't be read. A proof still waiting for its
+   * block, or a signature with no proof yet, is not a failure.
+   */
+  anchorFailures: { record: RecordId; address: Address; note: string }[];
 }
 
 /**
@@ -144,7 +150,7 @@ export interface BundleReport {
 export type AnchorCheck = (
   digest: string,
   anchor: OtsAnchor,
-) => Promise<{ height: Height | null; note: string }>;
+) => Promise<{ height: Height | null; note: string; failed?: boolean }>;
 
 /** Verifies every record and signature in a bundle and returns what the fold takes. */
 export async function verifyBundle(
@@ -152,6 +158,7 @@ export async function verifyBundle(
   checkAnchor?: AnchorCheck,
 ): Promise<BundleReport> {
   const problems: BundleReport["problems"] = [];
+  const anchorFailures: BundleReport["anchorFailures"] = [];
   const out: SignedRecord[] = [];
   const signatures: BundleReport["signatures"] = {};
   const b = bundle as Bundle;
@@ -160,6 +167,7 @@ export async function verifyBundle(
       records: [],
       signatures: {},
       problems: [{ record: null, reason: "not a Cohold bundle (cohold_bundle: 1)" }],
+      anchorFailures: [],
     };
   }
   const anchors = b.anchors && typeof b.anchors === "object" ? b.anchors : {};
@@ -209,9 +217,12 @@ export async function verifyBundle(
         const r = await checkAnchor(s.digest, a).catch((e: unknown) => ({
           height: null,
           note: `the anchor could not be checked: ${e instanceof Error ? e.message : String(e)}`,
+          failed: true,
         }));
         anchor = r.height;
         anchorNote = r.note;
+        if (r.failed === true && r.height === null)
+          anchorFailures.push({ record: id, address: s.address, note: r.note });
       } else if (a) {
         anchorNote = "anchor not checked";
       }
@@ -223,7 +234,7 @@ export async function verifyBundle(
     signatures[id] = list;
     out.push({ id, body, signatures: sigs });
   }
-  return { records: out, signatures, problems };
+  return { records: out, signatures, problems, anchorFailures };
 }
 
 /** A canonical, comparable digest of a state: what "the app and the verifier agree" means. */

@@ -65,9 +65,8 @@ async function fromToken(
   token: string | undefined,
   method = "GET",
 ): Promise<Viewer | undefined | typeof WAIT> {
-  const found = await findSession(token);
-  if (!found) return undefined;
-  const s = found.session;
+  const s = await findSession(token);
+  if (!s) return undefined;
   if (s.oc) {
     const status = await ocSessionStatus(s.oc);
     if (status === "revoked") {

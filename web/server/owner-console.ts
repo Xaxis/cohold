@@ -5,7 +5,7 @@
  * logged under "ops-console".
  */
 import "server-only";
-import { waiting } from "./admin";
+import { waitingForConsole } from "./admin";
 import { runAct } from "./admin-acts";
 import { loadPerson } from "./auth/viewer";
 import { pg } from "./db";
@@ -72,7 +72,7 @@ export const ownerDeps: OwnerDeps = {
   },
   async waiting() {
     const origin = env().PUBLIC_ORIGIN;
-    return (await waiting()).map((w) => ({
+    return (await waitingForConsole()).map((w) => ({
       kind: w.kind,
       id: w.id,
       title: w.title,

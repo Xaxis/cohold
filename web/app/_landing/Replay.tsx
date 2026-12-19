@@ -9,6 +9,7 @@
  * the site, and prints the same lines to the same root, because nothing in the check needs Cohold.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ScrollX } from "@/components/ScrollX";
 import { SealLock } from "@/components/SealLock";
 
 export function Replay({ lines, root, slug }: { lines: string[]; root: string; slug: string }) {
@@ -81,24 +82,26 @@ export function Replay({ lines, root, slug }: { lines: string[]; root: string; s
             cohold.space {gone ? "offline" : "online"}
           </b>
         </div>
-        <pre className="shell">
-          <span className="p">$ </span>node verify/cli.ts{" "}
-          {gone ? `./${slug}.bundle.json` : `https://cohold.space/v/${slug}`}
-          {"\n"}
-          {lines.slice(0, shown).map((l, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed lines, shown in order
-              key={i}
-              className={
-                l.startsWith("  state root") ? "hl" : l.startsWith("Confirmed") ? "ok" : ""
-              }
-            >
-              {l}
-              {"\n"}
-            </span>
-          ))}
-          {done ? null : <span className="cursor" aria-hidden="true" />}
-        </pre>
+        <ScrollX label="The verifier's output">
+          <pre className="shell">
+            <span className="p">$ </span>node verify/cli.ts{" "}
+            {gone ? `./${slug}.bundle.json` : `https://cohold.space/v/${slug}`}
+            {"\n"}
+            {lines.slice(0, shown).map((l, i) => (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed lines, shown in order
+                key={i}
+                className={
+                  l.startsWith("  state root") ? "hl" : l.startsWith("Confirmed") ? "ok" : ""
+                }
+              >
+                {l}
+                {"\n"}
+              </span>
+            ))}
+            {done ? null : <span className="cursor" aria-hidden="true" />}
+          </pre>
+        </ScrollX>
       </div>
       <SealLock
         a={root}

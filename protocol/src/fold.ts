@@ -51,9 +51,9 @@ export interface FoldOptions {
   /** The state as of this height: entries that take effect later are left out. */
   at: Height;
   /**
-   * The provisional view of "now": an unanchored signature counts as if anchored at `at`. Without
-   * it, unanchored signatures do not count yet and the register stops at the first entry that
-   * needs one.
+   * The provisional view of "now": an unanchored signature counts from its record's declared
+   * height. Without it, unanchored signatures do not count yet and the register stops at the first
+   * entry that needs one.
    */
   provisional: boolean;
 }

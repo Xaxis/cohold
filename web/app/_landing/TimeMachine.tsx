@@ -65,8 +65,11 @@ const MOMENTS: Moment[] = [
   },
 ];
 
-/** Where each moment's label sits on its tick, so the two a month apart read side by side. */
-const ALIGN = ["start", "", "", "end low", "start", "end"];
+/**
+ * Where each moment's label sits on its tick, so the two a month apart read side by side; "key"
+ * marks the three still labelled on a phone, where all six don't fit.
+ */
+const ALIGN = ["start key", "key", "", "end low", "start", "end key"];
 
 const OWNERS = [
   { key: "ada", name: "Ada", role: "founder", shares: 6_000_000, from: 0 },

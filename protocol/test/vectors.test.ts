@@ -10,6 +10,7 @@ import { hexToBytes } from "@noble/hashes/utils.js";
 import { addressFromPrivateKey, canonicalSignature, signMessage } from "@orangecheck/bip322";
 import { verifiedAnchor } from "@orangecheck/stamp-ots";
 import { jsValue } from "../scripts/vectors.ts";
+import { otsAnchorCheck } from "../src/anchors.ts";
 import {
   type Bundle,
   checkSignature,
@@ -403,6 +404,29 @@ describe("venture.json", async () => {
   test("the bundle verifies: signatures, digests and anchors", () => {
     assert.deepEqual(report.problems, v.verify.problems);
     assert.deepEqual(report.signatures, v.verify.signatures);
+    assert.deepEqual(report.anchorFailures, []);
+  });
+
+  test("an anchor that doesn't check out is a failure; one still waiting for its block is not", async () => {
+    // The real checker against these headers: they carry no proof of work, so every proof fails.
+    const lying = await verifyBundle(v.bundle, otsAnchorCheck(headers));
+    // Every proof that reaches a block fails there; one still waiting for its block doesn't.
+    const sigs = Object.values(report.signatures).flat();
+    const reached = sigs.filter((x) => x.anchor !== null).length;
+    assert.ok(reached > 0 && reached < sigs.length);
+    assert.equal(lying.anchorFailures.length, reached);
+    assert.match(lying.anchorFailures[0]?.note ?? "", /could not be read or checked/);
+    assert.deepEqual(lying.problems, []);
+    // A check that throws fails too; a proof that reaches no block yet only waits.
+    const thrown = await verifyBundle(v.bundle, async () => {
+      throw new Error("explorer down");
+    });
+    assert.equal(thrown.anchorFailures.length, sigs.length);
+    const waiting = await verifyBundle(v.bundle, async () => ({
+      height: null,
+      note: "the proof reaches no Bitcoin block yet",
+    }));
+    assert.deepEqual(waiting.anchorFailures, []);
   });
 
   for (const f of v.folds) {

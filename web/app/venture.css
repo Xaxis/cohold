@@ -109,18 +109,18 @@ main:has(.v-head) {
 .travel .btn[disabled] {
   opacity: 1;
   border-color: transparent;
-  color: var(--brass);
+  color: var(--ink);
   cursor: default;
 }
 .travel .btn[disabled]::before {
   content: "";
   width: 8px;
   height: 8px;
-  background: var(--brass);
+  background: var(--ink);
 }
 .travel .btn[disabled]:hover {
   background: transparent;
-  color: var(--brass);
+  color: var(--ink);
 }
 
 /* The ruler's readout: vermilion when it projects ahead, brass for now and the past. */
@@ -413,7 +413,7 @@ table.owners .bar-v {
 }
 .decide-grid li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 .decide-grid li > span {
@@ -474,9 +474,23 @@ table.owners .bar-v {
   font-weight: 500;
 }
 
-/* 08: the check */
+/* 08: the check: the seals, then the root, its verdict, the witness and the two ways to check, each
+   with room of its own. */
 .check .lock {
   max-width: 420px;
+}
+.stack.check > p,
+.witness-line {
+  margin-bottom: 0;
+}
+.stack.check > * + * {
+  margin-top: 12px;
+}
+.stack.check > .lock + * {
+  margin-top: 24px;
+}
+.stack.check > .row {
+  margin-top: 20px;
 }
 
 /* On a phone each owner is a block: name, then shares and votes, then the vesting bar. */

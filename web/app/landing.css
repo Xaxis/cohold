@@ -107,7 +107,6 @@ main:has(> .hero) {
   z-index: 1;
   background: var(--paper);
   border: 1px solid var(--ink);
-  box-shadow: var(--lift);
   padding: 0 20px 18px;
 }
 .tp.broken .tp-sheet {
@@ -250,15 +249,18 @@ main:has(> .hero) {
     justify-self: center;
   }
 }
-@media (max-width: 560px) {
+/* The key column fits only beside a wide card: below this the card shares the row with the copy. */
+@media (max-width: 1240px) {
   .tp-key {
     display: none;
   }
-  .tp-sheet {
-    padding: 0 14px 14px;
-  }
   .tp-table input {
     width: 7.4em;
+  }
+}
+@media (max-width: 560px) {
+  .tp-sheet {
+    padding: 0 14px 14px;
   }
 }
 
@@ -407,15 +409,11 @@ main:has(> .hero) {
 .rb-findings li.warn b {
   color: var(--warn);
 }
+/* On a phone the rules wrap onto more lines: a hidden sideways scroll cut the last ones off with
+   nothing to say they were there. */
 @media (max-width: 700px) {
-  .rb-picks {
-    min-width: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
   .rb-picks button {
-    flex: none;
+    margin-right: 6px;
   }
 }
 @media (max-width: 860px) {
@@ -486,6 +484,20 @@ main:has(> .hero) {
 }
 .bc-rows .off {
   color: var(--ink-3);
+}
+/* Shares not granted yet: an outline of where they will be, not a smudge of colour. */
+.bc-rows li.off .bc-bar > span {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent);
+  border: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c) 35%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 50%;
 }
 .bc-bar {
   display: block;
@@ -652,8 +664,11 @@ main:has(> .hero) {
   .bc-track {
     padding: 16px 16px 24px;
   }
-  .bc-marks span {
+  .bc-marks li:not(.key) span {
     display: none;
+  }
+  .bc-marks li.low {
+    height: 10px;
   }
   .bc-marks {
     left: 16px;
@@ -789,14 +804,21 @@ main:has(> .hero) {
 .rp-host.off {
   color: #ff806f;
 }
+/* The verifier's output keeps its columns: on a phone its ScrollX scrolls sideways rather than the
+   lines wrap. The window behind carries the colour, so the scroller itself stays transparent. */
 .term-win pre.shell {
   border: 0;
   margin: 0;
   min-height: 21em;
   font-size: 0.8rem;
   line-height: 1.6;
+  background: transparent;
+  white-space: pre;
   word-break: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
 }
 @media (max-width: 560px) {
   .term-win pre.shell {

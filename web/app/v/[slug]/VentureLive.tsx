@@ -44,6 +44,23 @@ const TYPE_WORDS: Record<string, string> = {
 const tone = (i: number) => `o${String(i % 6)}`;
 
 /**
+ * When a closed vote was settled: a resolution can come before the close once the votes already
+ * carry it, so the close alone would say it was decided later than it was.
+ */
+function decidedWords(p: VentureState["proposals"][number], entries: VentureState["entries"]) {
+  const at = entries.find((e) => e.id === p.resolution)?.effective ?? null;
+  const h = (n: number) => <span className="block">block {fmt(n)}</span>;
+  if (p.status !== "resolved" || at === null) return <>closed at {h(p.closes)}</>;
+  return at < p.closes ? (
+    <>
+      decided at {h(at)}, before its close at {h(p.closes)}
+    </>
+  ) : (
+    <>decided at {h(at)}</>
+  );
+}
+
+/**
  * Who publishes this venture's records (DECISIONS D16): a signature counts from when it was both
  * anchored and listed by the witness, so nothing kept private can later change this page.
  */
@@ -51,25 +68,26 @@ function Witness({ s }: { s: VentureState }) {
   const w = s.witness;
   if (!w)
     return (
-      <p style={{ margin: 0 }}>
+      <p className="witness-line">
         <span className="pill warn">no witness</span> A record signed in private could be shown
         later and change this page.
       </p>
     );
   return (
-    <p style={{ margin: 0 }}>
+    <p className="witness-line">
       Witness <span className="hash">{short(w.address, 8)}</span>:{" "}
       {w.silent_from !== null ? (
         <>
-          <span className="pill warn">silent</span> since block {fmt(w.silent_from)}, so signatures
-          now count from their anchors alone.
+          <span className="pill warn">silent</span> since{" "}
+          <span className="block">block {fmt(w.silent_from)}</span>, so signatures now count from
+          their anchors alone.
         </>
       ) : w.last === null ? (
         "no checkpoint yet."
       ) : (
         <>
-          {fmt(w.checkpoints)} checkpoint{w.checkpoints === 1 ? "" : "s"}, the last at block{" "}
-          {fmt(w.last)}.
+          {fmt(w.checkpoints)} checkpoint{w.checkpoints === 1 ? "" : "s"}, the last at{" "}
+          <span className="block">block {fmt(w.last)}</span>.
         </>
       )}
       {w.waiting > 0
@@ -396,7 +414,7 @@ export function VentureLive({
                               {DECISION_NAMES[p.body.decision]} ·{" "}
                               {p.status === "open"
                                 ? `closes ${whenBlock(p.closes, at)}`
-                                : `closed at block ${fmt(p.closes)}`}
+                                : decidedWords(p, s.entries)}
                             </p>
                           </div>
                           <span className={`stamp ${status[1]}`}>{status[0]}</span>
@@ -470,14 +488,14 @@ export function VentureLive({
                         </div>
                         <div className="track-scale small muted">
                           <span>
-                            Term {seat.term} from block {fmt(start)}
+                            Term {seat.term} from <span className="block">block {fmt(start)}</span>
                           </span>
                           <span>ends {whenBlock(seat.term_end, at)}</span>
                         </div>
                       </div>
                     ) : (
                       <p className="small muted" style={{ margin: 0 }}>
-                        Since block {fmt(seat.ended_at ?? 0)}
+                        Since <span className="block">block {fmt(seat.ended_at ?? 0)}</span>
                       </p>
                     )}
                   </div>
@@ -511,8 +529,8 @@ export function VentureLive({
                         </p>
                         <p className="small muted" style={{ margin: 0 }}>
                           Signed by{" "}
-                          {s.seats.find((x) => x.address === u.author)?.name ?? short(u.author)} at
-                          block {fmt(u.body.height)}
+                          {s.seats.find((x) => x.address === u.author)?.name ?? short(u.author)} at{" "}
+                          <span className="block">block {fmt(u.body.height)}</span>
                           {u.anchored === null ? " · waiting for its anchor" : ""}
                         </p>
                       </li>
@@ -521,8 +539,9 @@ export function VentureLive({
               ) : (
                 <div className="empty">
                   <p className="muted small" style={{ margin: 0 }}>
-                    No signed updates yet. The charter asks for one every{" "}
-                    {blocksToWords(s.charter.protections.report_every_blocks)}.
+                    No signed updates yet. The charter asks for one at least every{" "}
+                    {fmt(s.charter.protections.report_every_blocks)} blocks (about{" "}
+                    {blocksToWords(s.charter.protections.report_every_blocks)}).
                   </p>
                 </div>
               )}
@@ -586,9 +605,13 @@ export function VentureLive({
                         ) : e.provisional ? (
                           <span className="pill">anchoring</span>
                         ) : null}
-                        <span className="block">
-                          {e.effective ? `block ${fmt(e.effective)}` : "not yet"}
-                        </span>
+                        {e.effective ? (
+                          <span className="small muted">
+                            in effect from <span className="block">block {fmt(e.effective)}</span>
+                          </span>
+                        ) : (
+                          <span className="small muted">not yet in effect</span>
+                        )}
                         {e.status !== "applied" && e.reason ? (
                           <span className="small muted" style={{ display: "block" }}>
                             {e.reason}
@@ -622,11 +645,9 @@ export function VentureLive({
                 size={150}
                 say="Your browser and Cohold agree, line for line."
               />
-              <p style={{ margin: 0 }}>State root, counting signatures still on their way:</p>
-              <p className="hash" style={{ margin: 0 }}>
-                {rootNow}
-              </p>
-              <p style={{ margin: 0 }}>
+              <p>State root, counting signatures still on their way:</p>
+              <p className="hash">{rootNow}</p>
+              <p>
                 {match ? (
                   <span className="pill ok">matches Cohold&apos;s</span>
                 ) : (
@@ -634,7 +655,7 @@ export function VentureLive({
                 )}
               </p>
               <Witness s={s} />
-              <p className="row" style={{ margin: 0 }}>
+              <p className="row">
                 <Link className="btn small primary" href={`/verify?v=${slug}`}>
                   Verify every signature and anchor
                 </Link>

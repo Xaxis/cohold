@@ -59,33 +59,3 @@ export async function room(rules: Rule[]): Promise<Taken> {
   }
   return { ok: true };
 }
-
-/**
- * The limits counted against one address: its codes and wrong guesses, from any browser or network
- * (buckets `code-...:<address>` and `guess-...:<address>`, the address alone or followed by a space
- * and the asker). Limits on a network or on everyone are not the address's and are left alone.
- */
-const ofAddress = (email: string) => pg()`
-  (bucket like 'code-%' or bucket like 'guess-%')
-  and (substr(bucket, strpos(bucket, ':') + 1) = ${email}
-       or starts_with(substr(bucket, strpos(bucket, ':') + 1), ${`${email} `}))`;
-
-export async function limitsOf(
-  email: string,
-): Promise<{ bucket: string; count: number; reset_at: Date }[]> {
-  return pg()<{ bucket: string; count: number; reset_at: Date }[]>`
-    select bucket, count, reset_at from cohold.rate_limits
-     where ${ofAddress(email)} and reset_at > now() order by bucket`;
-}
-
-/** Ends every limit counted against one address now, for someone locked out of signing in. */
-export async function clearLimitsOf(email: string): Promise<number> {
-  const rows = await pg()`delete from cohold.rate_limits where ${ofAddress(email)}`;
-  return rows.count;
-}
-
-/** Drops expired counters; called from the daily maintenance cron. */
-export async function sweepLimits(): Promise<number> {
-  const rows = await pg()`delete from cohold.rate_limits where reset_at < now() - interval '1 day'`;
-  return rows.count;
-}

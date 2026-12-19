@@ -2,8 +2,8 @@
  * Email through Resend: sign-in codes. There is no fallback sender: if cohold.space cannot send,
  * the request fails loudly rather than mail arriving from somewhere else.
  */
-import { env } from "../env";
-import { maskEmail } from "./people";
+import { env } from "../env.ts";
+import { maskEmail } from "./people.ts";
 
 export interface Mail {
   to: string;
@@ -76,27 +76,41 @@ const ENTITIES: Record<string, string> = {
 /** Escapes text for HTML mail. Every character the pattern matches has an entity. */
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITIES[c] ?? c);
 
-const SERIF = "Newsreader,Georgia,'Times New Roman',serif";
-const SANS = "Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
-const MONO = "'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace";
+// Mail keeps the site's look in what email clients render: white paper, ink, square boxes, system
+// sans (web fonts rarely load in mail) and a monospace for codes and keys. No images: many clients
+// block them, and the message must read the same without.
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const MONO = "ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace";
+const INK = "#0c0c10";
+const INK_2 = "#3d3d46";
+const INK_3 = "#676772";
+const PAPER_2 = "#f4f4f1";
+const RULE = "#e6e6e2";
+const RULE_2 = "#cfcfc9";
 
-/** The frame every message shares: the mark, a body, and where it came from. */
+const lead = (t: string) =>
+  `<p style="margin:0 0 18px;font-size:16px;line-height:1.5;color:${INK};">${esc(t)}</p>`;
+const after = (t: string) =>
+  `<p style="margin:0 0 6px;font-size:14px;line-height:1.55;color:${INK_3};">${esc(t)}</p>`;
+/** A key, a did or a link, set apart so it reads as exactly what it is. */
+const exact = (t: string, note = "") =>
+  `<p style="margin:0 0 22px;"><span style="display:inline-block;padding:12px 14px;background:${PAPER_2};border:1px solid ${RULE_2};font-family:${MONO};font-size:13px;line-height:1.5;color:${INK};word-break:break-all;">${esc(t)}</span>${note ? ` <span style="font-size:13px;color:${INK_3};">${esc(note)}</span>` : ""}</p>`;
+/** A button that survives clients without CSS support: an ink cell around a plain link. */
+const button = (href: string, label: string) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="background:${INK};"><a href="${esc(href)}" style="display:inline-block;padding:14px 22px;font-family:${SANS};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${esc(label)}</a></td></tr></table>`;
+
+/** The frame every message shares: the name, a body, and where it came from. */
 export function frame(title: string, body: string, origin: string): string {
   const host = new URL(origin).host;
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#efebe2;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efebe2;padding:40px 16px;">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:${PAPER_2};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER_2};padding:40px 16px;">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#f8f6f0;border:1px solid #d8d1c2;border-radius:6px;">
-<tr><td style="padding:28px 32px 4px;font-family:${SERIF};color:#1b1f1d;">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:16px;height:16px;border:2px solid #3f5b45;border-radius:50% 50% 0 0;border-bottom:2px solid #3f5b45;"></td>
-<td style="padding-left:10px;font-family:${SERIF};font-size:19px;letter-spacing:0.02em;">Cohold</td>
-</tr></table>
-</td></tr>
-<tr><td style="padding:18px 32px 8px;font-family:${SANS};color:#1b1f1d;">${body}</td></tr>
-<tr><td style="padding:12px 32px 26px;font-family:${SANS};font-size:12px;color:#5b625c;">Sent by <a href="${esc(origin)}" style="color:#3f5b45;text-decoration:none;">${esc(host)}</a></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid ${RULE_2};border-top:4px solid ${INK};text-align:left;">
+<tr><td style="padding:24px 32px 0;font-family:${SANS};font-size:18px;font-weight:700;letter-spacing:-0.01em;color:${INK};">Cohold</td></tr>
+<tr><td style="padding:20px 32px 10px;font-family:${SANS};color:${INK};">${body}</td></tr>
+<tr><td style="padding:16px 32px 24px;border-top:1px solid ${RULE};font-family:${SANS};font-size:12px;line-height:1.5;color:${INK_3};">Sent by <a href="${esc(origin)}" style="color:${INK_2};">${esc(host)}</a>. Cohold never asks for a key by email.</td></tr>
 </table>
 </td></tr>
 </table>
@@ -104,18 +118,41 @@ export function frame(title: string, body: string, origin: string): string {
 }
 
 export function codeMail(to: string, code: string, origin: string, key: string): Mail {
-  const lead = "Your Cohold sign-in code:";
-  const after =
+  const say = "Your Cohold sign-in code:";
+  const then =
     "It works once, for 10 minutes. If you didn't ask for it, ignore this email: nobody gets in without the code.";
-  const text = `${lead}\n\n    ${code}\n\n${after}\n\n${origin}\n`;
-  const body = `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#3a403b;">${esc(lead)}</p>
-<p style="margin:0 0 22px;"><span style="display:inline-block;padding:14px 22px;background:#efebe2;border:1px solid #d8d1c2;border-radius:6px;font-family:${MONO};font-size:30px;font-weight:600;letter-spacing:0.2em;color:#1b1f1d;">${esc(code)}</span></p>
-<p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#5b625c;">${esc(after)}</p>`;
+  const text = `${say}\n\n    ${code}\n\n${then}\n\n${origin}\n`;
+  const body = `${lead(say)}
+<p style="margin:0 0 22px;"><span style="display:inline-block;padding:14px 22px;background:${PAPER_2};border:1px solid ${INK};font-family:${MONO};font-size:30px;font-weight:600;letter-spacing:0.2em;color:${INK};">${esc(code)}</span></p>
+${after(then)}`;
   return {
     to,
     subject: `${code} is your Cohold sign-in code`,
     text,
     html: frame(`${code} is your Cohold sign-in code`, body, origin),
+    key,
+  };
+}
+
+/** Invites a co-founder to a draft: who asked, which venture, and the one link that opens it. */
+export function inviteMail(
+  to: string,
+  m: { from: string; venture: string; link: string },
+  origin: string,
+  key: string,
+): Mail {
+  const say = `${m.from} invited you to co-found ${m.venture} on Cohold.`;
+  const then = "Nothing is signed until you sign it yourself, with your own key.";
+  const text = `${say}\n\nReview the charter and accept here:\n${m.link}\n\n${then}\n`;
+  const body = `${lead(say)}
+${button(m.link, "Review the charter")}
+<p style="margin:0 0 18px;font-size:13px;line-height:1.5;color:${INK_3};">Or open this link: <a href="${esc(m.link)}" style="color:${INK_2};word-break:break-all;">${esc(m.link)}</a></p>
+${after(then)}`;
+  return {
+    to,
+    subject: `Co-found ${m.venture} on Cohold`,
+    text,
+    html: frame(`Co-found ${m.venture} on Cohold`, body, origin),
     key,
   };
 }
@@ -127,15 +164,16 @@ export function keyAddedMail(
   origin: string,
   key: string,
 ): Mail {
-  const lead = "A new signing key was added to your Cohold account:";
+  const say = "A new signing key was added to your Cohold account:";
   const kind =
     k.kind === "passkey" ? "a passkey" : k.kind === "device" ? "this browser" : "a wallet";
-  const after =
+  const then =
     "If that was you, there's nothing to do. If it wasn't, sign in, check your keys, and tell your co-founders before anyone signs with it.";
-  const text = `${lead}\n\n    ${k.address} (${kind})\n\n${after}\n\n${origin}/key\n`;
-  const body = `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#3a403b;">${esc(lead)}</p>
-<p style="margin:0 0 22px;"><span style="display:inline-block;padding:12px 16px;background:#efebe2;border:1px solid #d8d1c2;border-radius:6px;font-family:${MONO};font-size:13px;color:#1b1f1d;word-break:break-all;">${esc(k.address)}</span> <span style="font-size:13px;color:#5b625c;">${esc(kind)}</span></p>
-<p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#5b625c;">${esc(after)}</p>`;
+  const text = `${say}\n\n    ${k.address} (${kind})\n\n${then}\n\n${origin}/key\n`;
+  const body = `${lead(say)}
+${exact(k.address, kind)}
+${button(`${origin}/key`, "Check your keys")}
+${after(then)}`;
   return {
     to,
     subject: "A new key was added to your Cohold account",
@@ -147,13 +185,14 @@ export function keyAddedMail(
 
 /** Tells the person orangecheck sign-in was linked to their account: a new way in, like a key. */
 export function ocLinkedMail(to: string, did: string, origin: string, key: string): Mail {
-  const lead = "orangecheck sign-in was linked to your Cohold account:";
-  const after =
+  const say = "orangecheck sign-in was linked to your Cohold account:";
+  const then =
     "If that was you, there's nothing to do. If it wasn't, sign in, unlink it on your key page, and tell your co-founders.";
-  const text = `${lead}\n\n    ${did}\n\n${after}\n\n${origin}/key\n`;
-  const body = `<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#3a403b;">${esc(lead)}</p>
-<p style="margin:0 0 22px;"><span style="display:inline-block;padding:12px 16px;background:#efebe2;border:1px solid #d8d1c2;border-radius:6px;font-family:${MONO};font-size:13px;color:#1b1f1d;word-break:break-all;">${esc(did)}</span></p>
-<p style="margin:0 0 6px;font-size:13px;line-height:1.55;color:#5b625c;">${esc(after)}</p>`;
+  const text = `${say}\n\n    ${did}\n\n${then}\n\n${origin}/key\n`;
+  const body = `${lead(say)}
+${exact(did)}
+${button(`${origin}/key`, "Open your key page")}
+${after(then)}`;
   return {
     to,
     subject: "orangecheck was linked to your Cohold account",

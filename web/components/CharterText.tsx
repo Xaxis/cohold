@@ -5,6 +5,25 @@
  */
 import { type Charter, explain, type Finding, redline, SECTION_TITLES } from "@cohold/protocol";
 
+/** A Bitcoin address inside a clause: set as the exact string it is, not as a word of prose. */
+const ADDRESS = /\b((?:bc1|tb1)[02-9ac-hj-np-z]{20,}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\b/;
+
+function Keys({ text }: { text: string | null }) {
+  if (!text) return null;
+  const parts = text.split(ADDRESS);
+  if (parts.length === 1) return text;
+  return parts.map((p, i) =>
+    i % 2 ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: a clause's parts are fixed and never reorder
+      <code key={i} className="clause-key">
+        {p}
+      </code>
+    ) : (
+      p
+    ),
+  );
+}
+
 export function CharterText({
   charter,
   before,
@@ -48,13 +67,17 @@ export function CharterText({
                   return (
                     <li key={`${r.path}-${String(n)}`} id={`c-${r.path}`}>
                       <span className="n">{n}</span>
-                      {r.kind === "same" ? r.after : null}
+                      {r.kind === "same" ? <Keys text={r.after} /> : null}
                       {r.kind !== "same" && r.before ? (
-                        <del className="clause-del">{r.before}</del>
+                        <del className="clause-del">
+                          <Keys text={r.before} />
+                        </del>
                       ) : null}
                       {r.kind !== "same" && r.before && r.after ? " " : null}
                       {r.kind !== "same" && r.after ? (
-                        <ins className="clause-ins">{r.after}</ins>
+                        <ins className="clause-ins">
+                          <Keys text={r.after} />
+                        </ins>
                       ) : null}
                     </li>
                   );
@@ -64,7 +87,7 @@ export function CharterText({
                 return (
                   <li key={`${s.path}-${String(n)}`} id={`c-${s.path}`}>
                     <span className="n">{n}</span>
-                    {s.text}
+                    <Keys text={s.text} />
                     {!s.machine && s.section !== "clauses" ? (
                       <span className="kept" title="Cohold does not enforce this one yet">
                         <span className="sr-only">

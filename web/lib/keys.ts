@@ -51,6 +51,13 @@ export function passkeysAvailable(): boolean {
 }
 
 /** Creates a passkey and derives the signing key from it. */
+/**
+ * When a passkey can't derive a key (its authenticator has no PRF). Said where a person can act on
+ * it from both the sign-in page and the key page: a key kept in this browser is made on the key page.
+ */
+const NO_PRF =
+  "This passkey can't make a signing key: its device or password manager doesn't support it. Sign in with an email code instead; your key page can then keep a key in this browser.";
+
 export async function createPasskeyKey(label: string): Promise<LocalKey> {
   const cred = (await navigator.credentials.create({
     publicKey: {
@@ -68,8 +75,7 @@ export async function createPasskeyKey(label: string): Promise<LocalKey> {
   if (!cred) throw new Error("No passkey was made.");
   const ext = cred.getClientExtensionResults() as PrfResults;
   const credentialId = b64u(cred.rawId);
-  if (ext.prf?.enabled === false)
-    throw new Error("This passkey can't make a signing key here. Use a device key instead.");
+  if (ext.prf?.enabled === false) throw new Error(NO_PRF);
   const first = ext.prf?.results?.first;
   // Some authenticators only answer PRF on a sign-in, not at creation: ask once more.
   if (!first) return unlockPasskey([credentialId]);
@@ -89,8 +95,7 @@ export async function unlockPasskey(credentialIds: string[]): Promise<LocalKey> 
   })) as PublicKeyCredential | null;
   if (!cred) throw new Error("No passkey was chosen.");
   const first = (cred.getClientExtensionResults() as PrfResults).prf?.results?.first;
-  if (!first)
-    throw new Error("This passkey can't make a signing key here. Use a device key instead.");
+  if (!first) throw new Error(NO_PRF);
   return { ...keyFromPrf(new Uint8Array(first)), credentialId: b64u(cred.rawId) };
 }
 

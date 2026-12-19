@@ -8,16 +8,32 @@ co-founders, then freezes it into a formation record for everyone to sign.
 ## Sub-features
 
 - create: `POST /api/drafts {"name"}` returns the draft id; `/drafts/<id>` is the builder.
-- edit: the builder autosaves with `PUT /api/drafts/<id>` 700 ms after the last change.
+- edit: the builder autosaves with `PUT /api/drafts/<id>` 700 ms after the last change, one save
+  at a time and in order, and takes in the stored draft it answers (a co-founder who joined, with
+  their key). Only the newest save may say "Saved"; an edit undone while its save is on the way is
+  saved again; while one is failing ("Not saved"), Lock stays off. A save that meets a lock made
+  meanwhile answers 409 rather than cut the record being signed off from its draft. While anyone is still
+  invited it reads `GET /api/drafts/<id>` when the tab comes back and every 20 s, so Lock opens
+  without a reload. `GET` answers the owner and the draft's founders only (404 to anyone else).
+- names: the one line (tagline) is at most 140 characters (`TAGLINE_MAX`, `lib/draft.ts`): longer
+  can't be locked. A venture's address comes from `slugify` there: 3 to 40 of a-z, 0-9 and inner
+  dashes, accents dropped ("Café Crème" is `cafe-creme`), never ending on a dash.
 - lint: danger and warning findings show beside the clause they concern.
-- invite: `POST /api/drafts/<id>/invite {"founder","email"}` mails a link to `/invite/<token>`.
+- invite: `POST /api/drafts/<id>/invite {"founder","email"}` mails a link to `/invite/<token>`
+  and answers `{link, mailed}`; the builder says so plainly when `mailed` is false. Limited, for
+  the site and the MCP tool alike (`inviteRules`): 20 invitations an hour per inviter, then 429.
+  Mail to one address stops after 5 a day, whoever invites; the invitation and its link are still
+  made (`mailed: false`), so nobody can block someone else's invitation.
 - invitation: `/invite/<token>` opens with what the invitee would hold ("You'd hold 4,000,000
   shares (40% of the founders') as CTO, vesting over ...") and the register card of the draft
   (its seal drawn from the draft id, never the token), then the charter they'd sign.
 - accept: `POST /api/invites/accept {"token","address"}` binds the invitee and one of their
   keys to a founder row. Only while the draft is being edited (409 once signing or formed).
 - freeze: `POST /api/drafts/<id>/freeze` turns the draft into a formation record and
-  answers its id; signing happens on `/r/<id>`.
+  answers its id; signing happens on `/r/<id>`. Locking a draft already out for signing answers
+  that same record (the builder then offers "Review and sign the locked charter"); a draft that
+  changed while being locked keeps no record and answers 409. An edit withdraws the locked record;
+  once every founder has signed, an edit answers 409 instead.
 - builder: beside the form, "The certificate, as it will read" draws the venture's share
   certificate live from the draft (name, tagline, founders, shares; "Not formed yet: a draft"),
   above the charter's text.

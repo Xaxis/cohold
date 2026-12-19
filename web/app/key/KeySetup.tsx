@@ -16,11 +16,13 @@ interface Props {
   email: string | null;
   keys: { address: string; kind: string; label: string }[];
   next: string | null;
+  /** This page, with where the person was going: a sign-in again returns here. */
+  here: string;
   /** Signed in within the last ten minutes: adding a key needs that (the server checks too). */
   fresh: boolean;
 }
 
-export function KeySetup({ name: initialName, email, keys, next, fresh }: Props) {
+export function KeySetup({ name: initialName, email, keys, next, here, fresh }: Props) {
   const [name, setName] = useState(initialName);
   const [saved, setSaved] = useState(!!initialName);
   const [busy, setBusy] = useState<string | null>(null);
@@ -149,7 +151,14 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
                   <button
                     type="button"
                     className="btn small ghost"
-                    onClick={() => setBackup(exportDeviceKey(k.address) ?? "Not in this browser.")}
+                    onClick={() => {
+                      const held = exportDeviceKey(k.address);
+                      if (held) return setBackup(held);
+                      setBackup(null);
+                      setError(
+                        "This key is kept in another browser, not this one. Open Cohold there to back it up.",
+                      );
+                    }}
                   >
                     Back up
                   </button>
@@ -171,7 +180,7 @@ export function KeySetup({ name: initialName, email, keys, next, fresh }: Props)
               className="btn ghost small"
               onClick={() =>
                 void post("/api/auth/signout").finally(() =>
-                  window.location.assign("/signin?next=/key"),
+                  window.location.assign(`/signin?next=${encodeURIComponent(here)}`),
                 )
               }
             >

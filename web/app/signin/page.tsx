@@ -18,6 +18,16 @@ export default async function SignInPage({
   return (
     <div className="door">
       <div className="aside">
+        <p className="kicker" style={{ margin: 0 }}>
+          Your keys, your signature
+        </p>
+        <h2 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.6rem)", margin: 0 }}>
+          A signing key made from your passkey, on your device
+        </h2>
+        <p className="lede" style={{ fontSize: "1.1rem", margin: 0 }}>
+          Signing in lets you draft ventures and sign records. Your signing key is made on your
+          device and never sent to Cohold. No seed phrase, no wallet to install.
+        </p>
         <div className="ceremony" aria-hidden="true">
           <span className="cer-step">
             <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
@@ -40,16 +50,6 @@ export default async function SignInPage({
             <small>your signature</small>
           </span>
         </div>
-        <p className="kicker" style={{ margin: 0 }}>
-          Your keys, your signature
-        </p>
-        <h2 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.6rem)", margin: 0 }}>
-          A signing key made from your passkey, on your device
-        </h2>
-        <p className="lede" style={{ fontSize: "1.1rem", margin: 0 }}>
-          Signing in lets you draft ventures and sign records. Your signing key is made on your
-          device and never sent to Cohold. No seed phrase, no wallet to install.
-        </p>
         {connectEnabled() ? (
           <p className="small muted" style={{ margin: 0 }}>
             Every Cohold account also gets an orangecheck identity. Cohold sends orangecheck a

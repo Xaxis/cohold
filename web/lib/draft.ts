@@ -112,9 +112,26 @@ export function formationFrom(d: DraftData, height: number, nonce: string): Form
 }
 
 /** What stops this draft from being frozen for signing, in plain words. */
+/** The most a venture's one line may run to, as the ventures table allows. */
+export const TAGLINE_MAX = 140;
+
+/** A venture's address from its name: 3 to 40 of a-z, 0-9 and inner dashes, as the table requires. */
+export function slugify(name: string): string {
+  const s = name
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "") // é is e plus an accent: keep the e, drop the accent
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, 32)
+    .replace(/^-+|-+$/g, "");
+  return s.length >= 3 ? s : `venture-${s}`.replace(/-+$/, "");
+}
+
 export function draftProblems(d: DraftData): string[] {
   const out: string[] = [];
   if (!d.name.trim()) out.push("Give the venture a name.");
+  if (d.tagline.trim().length > TAGLINE_MAX)
+    out.push(`Keep the one line to ${String(TAGLINE_MAX)} characters.`);
   for (const f of d.founders) {
     if (!f.name.trim()) out.push("Every founder needs a name.");
     if (!f.address)

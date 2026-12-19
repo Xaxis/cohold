@@ -12,7 +12,13 @@ the rules say it needs, then published.
   the current head (409), rehearses the fold and refuses what could never count (422), and
   rate-limits (60 per person, 600 per venture, per hour). Answers `{id, needs}`.
 - stamp: `POST /api/records/<id>/stamps {"envelope"}` adds one OC Stamp (BIP-322); the
-  digest goes to OpenTimestamps; the record publishes once its needs are met.
+  digest goes to OpenTimestamps; the record publishes once its needs are met. Only a key the record
+  asks for may sign (`canSign`): any other answers 403, and a group already met takes no more. A
+  retried signature answers 200 and adds nothing, but publishes the record if the first try
+  stored the last signature and died before publishing. Posting the body of a withdrawn record again
+  answers 409: it stays withdrawn.
+- signing page: once your key has signed, the panel reads "Signed" and points at who is left;
+  Sign stays disabled while the page reloads, so it can't be sent twice.
 - read: `GET /api/records/<id>` answers `{id, venture, body, ...}` (open).
 - checkpoints: only the host's witness writes them (cron); `POST /api/records` with a checkpoint
   body answers 403. `/r/<id>` shows one as "A witness checkpoint" listing how many signatures it

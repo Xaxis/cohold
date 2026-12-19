@@ -9,7 +9,9 @@
  * every OpenTimestamps proof against Bitcoin block headers, then folds the records into the cap
  * table, founder seats and votes. Each block header must carry real proof of work, and by default
  * mempool.space and blockstream.info must both return it; --headers names one Esplora API to use
- * instead (your own node's, ideally). Exit status 1 means something did not verify.
+ * instead (your own node's, ideally). Exit status 1 means something did not verify: a record or
+ * signature, an anchor proof that doesn't check out, or a witness that lists signatures the bundle
+ * leaves out. A proof still waiting for its block is not a failure.
  */
 import { readFile } from "node:fs/promises";
 import {
@@ -30,10 +32,16 @@ const flag = (name: string) => {
 const atArg = flag("--at");
 const headersUrl = flag("--headers");
 const source = args[0];
+const USAGE =
+  "usage: cohold-verify <venture url | bundle file> [--at <height>] [--headers <esplora api>]";
 if (!source) {
-  console.error(
-    "usage: cohold-verify <venture url | bundle file> [--at <height>] [--headers <esplora api>]",
-  );
+  console.error(USAGE);
+  process.exit(2);
+}
+/** A block height, or null: a page of HTML or a typo must never become NaN in the fold. */
+const height = (t: string): number | null => (/^\d{1,8}$/.test(t.trim()) ? Number(t) : null);
+if (atArg !== undefined && height(atArg) === null) {
+  console.error(`--at takes a block height, not "${atArg}"\n${USAGE}`);
   process.exit(2);
 }
 
@@ -52,8 +60,9 @@ async function tip(): Promise<number> {
   const heights = await Promise.all(
     (headersUrl ? [headersUrl] : DEFAULT_HEADER_APIS).map(async (api) => {
       const r = await fetch(`${api}/blocks/tip/height`);
-      if (!r.ok) throw new Error(`could not read the chain tip from ${api}`);
-      return Number(await r.text());
+      const h = r.ok ? height(await r.text()) : null;
+      if (h === null) throw new Error(`could not read the chain tip from ${api}`);
+      return h;
     }),
   );
   return Math.min(...heights);
@@ -67,6 +76,7 @@ function print(title: string, s: VentureState) {
   console.log(
     `  ${s.name}: ${n(s.totals.outstanding)} shares, ${n(s.totals.votes)} votes, charter v${String(s.charter.version)}`,
   );
+  console.log(`  venture id: ${s.venture}`);
   for (const h of s.holders)
     console.log(
       `  ${h.address}  ${(h.names[0] ?? "").padEnd(18)} ${n(h.outstanding).padStart(14)} shares  ${n(h.vested).padStart(14)} vested  ${pct(h.votes_bp).padStart(8)} of votes`,
@@ -106,16 +116,22 @@ try {
         `  ${id.slice(0, 12)} ${x.address} ${x.anchor === null ? `unanchored (${x.anchorNote})` : `anchored at ${n(x.anchor)}`}`,
       );
   for (const p of rep.problems) console.log(`PROBLEM ${p.record ?? ""} ${p.reason}`);
-  const at = atArg ? Number(atArg) : await tip();
-  print(
-    `Confirmed by Bitcoin as of block ${n(at)}:`,
-    fold(rep.records, { at, provisional: false }),
+  for (const f of rep.anchorFailures)
+    console.log(`PROBLEM ${f.record} ${f.address}: its anchor could not be confirmed (${f.note})`);
+  const at = atArg !== undefined ? (height(atArg) as number) : await tip();
+  const confirmed = fold(rep.records, { at, provisional: false });
+  print(`Confirmed by Bitcoin as of block ${n(at)}:`, confirmed);
+  const provisional = fold(rep.records, { at, provisional: true });
+  print("Counting signatures still waiting for an anchor or the witness:", provisional);
+  // The witness has listed signatures this bundle leaves out: records are being withheld.
+  const withheld = Math.max(
+    confirmed.witness?.unpublished ?? 0,
+    provisional.witness?.unpublished ?? 0,
   );
-  print(
-    "Counting signatures still waiting for an anchor or the witness:",
-    fold(rep.records, { at, provisional: true }),
-  );
-  process.exit(rep.problems.length ? 1 : 0);
+  if (withheld) console.log(`PROBLEM the witness lists ${n(withheld)} signature(s) missing here`);
+  const failed = rep.problems.length + rep.anchorFailures.length + (withheld ? 1 : 0);
+  console.log(failed ? "\nDid not verify." : "\nVerified.");
+  process.exit(failed ? 1 : 0);
 } catch (e) {
   console.error(`could not verify: ${e instanceof Error ? e.message : String(e)}`);
   process.exit(1);

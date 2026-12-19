@@ -53,6 +53,7 @@
       "reach": "DELETE http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
@@ -63,7 +64,9 @@
       "entry": "web/app/.well-known/oauth-authorization-server/route.ts",
       "reach": "GET http://localhost:$PORT/.well-known/oauth-authorization-server",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:GET /.well-known/oauth-protected-resource",
@@ -71,7 +74,9 @@
       "entry": "web/app/.well-known/oauth-protected-resource/route.ts",
       "reach": "GET http://localhost:$PORT/.well-known/oauth-protected-resource",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:GET /.well-known/oauth-protected-resource/mcp",
@@ -79,7 +84,9 @@
       "entry": "web/app/.well-known/oauth-protected-resource/mcp/route.ts",
       "reach": "GET http://localhost:$PORT/.well-known/oauth-protected-resource/mcp",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:GET /api/backings/[id]",
@@ -87,7 +94,9 @@
       "entry": "web/app/api/backings/[id]/route.ts",
       "reach": "GET http://localhost:$PORT/api/backings/[id]",
       "area": "backings",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:GET /api/cron/anchors",
@@ -95,7 +104,19 @@
       "entry": "web/app/api/cron/anchors/route.ts",
       "reach": "GET http://localhost:$PORT/api/cron/anchors",
       "area": "cron",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
+    },
+    {
+      "id": "api:GET /api/drafts/[id]",
+      "kind": "api",
+      "entry": "web/app/api/drafts/[id]/route.ts",
+      "reach": "GET http://localhost:$PORT/api/drafts/[id]",
+      "area": "drafts",
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:GET /api/health",
@@ -123,7 +144,10 @@
       "entry": "web/app/api/records/[id]/route.ts",
       "reach": "GET http://localhost:$PORT/api/records/[id]",
       "area": "records",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:GET /api/witness",
@@ -131,6 +155,16 @@
       "entry": "web/app/api/witness/route.ts",
       "reach": "GET http://localhost:$PORT/api/witness",
       "area": "witness",
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
+    },
+    {
+      "id": "api:GET /apple-icon",
+      "kind": "api",
+      "entry": "web/app/apple-icon.tsx",
+      "reach": "GET http://localhost:$PORT/apple-icon",
+      "area": "apple-icon",
       "tests": []
     },
     {
@@ -148,6 +182,7 @@
       "reach": "GET http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
@@ -174,7 +209,9 @@
       "entry": "web/app/sitemap.ts",
       "reach": "GET http://localhost:$PORT/sitemap.xml",
       "area": "sitemap",
-      "tests": []
+      "tests": [
+        "tools/site/shots.ts"
+      ]
     },
     {
       "id": "api:GET /v/[slug]/badge.svg",
@@ -206,7 +243,9 @@
       "entry": "web/app/.well-known/oauth-authorization-server/route.ts",
       "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-authorization-server",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:OPTIONS /.well-known/oauth-protected-resource",
@@ -214,7 +253,9 @@
       "entry": "web/app/.well-known/oauth-protected-resource/route.ts",
       "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-protected-resource",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:OPTIONS /.well-known/oauth-protected-resource/mcp",
@@ -222,7 +263,9 @@
       "entry": "web/app/.well-known/oauth-protected-resource/mcp/route.ts",
       "reach": "OPTIONS http://localhost:$PORT/.well-known/oauth-protected-resource/mcp",
       "area": "root",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:OPTIONS /mcp",
@@ -231,6 +274,7 @@
       "reach": "OPTIONS http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
@@ -241,7 +285,9 @@
       "entry": "web/app/oauth/register/route.ts",
       "reach": "OPTIONS http://localhost:$PORT/oauth/register",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:OPTIONS /oauth/revoke",
@@ -249,7 +295,9 @@
       "entry": "web/app/oauth/revoke/route.ts",
       "reach": "OPTIONS http://localhost:$PORT/oauth/revoke",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:OPTIONS /oauth/token",
@@ -258,6 +306,7 @@
       "reach": "OPTIONS http://localhost:$PORT/oauth/token",
       "area": "oauth",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -267,7 +316,9 @@
       "entry": "web/app/api/admin/route.ts",
       "reach": "POST http://localhost:$PORT/api/admin",
       "area": "admin",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/auth/challenge",
@@ -275,7 +326,9 @@
       "entry": "web/app/api/auth/challenge/route.ts",
       "reach": "POST http://localhost:$PORT/api/auth/challenge",
       "area": "auth",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/auth/code",
@@ -283,7 +336,9 @@
       "entry": "web/app/api/auth/code/route.ts",
       "reach": "POST http://localhost:$PORT/api/auth/code",
       "area": "auth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/auth/key",
@@ -291,7 +346,9 @@
       "entry": "web/app/api/auth/key/route.ts",
       "reach": "POST http://localhost:$PORT/api/auth/key",
       "area": "auth",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/auth/oc",
@@ -332,6 +389,7 @@
       "reach": "POST http://localhost:$PORT/api/auth/verify",
       "area": "auth",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/quiet.test.ts"
       ]
     },
@@ -349,7 +407,9 @@
       "entry": "web/app/api/drafts/route.ts",
       "reach": "POST http://localhost:$PORT/api/drafts",
       "area": "drafts",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/drafts/[id]/freeze",
@@ -373,7 +433,10 @@
       "entry": "web/app/api/invites/accept/route.ts",
       "reach": "POST http://localhost:$PORT/api/invites/accept",
       "area": "invites",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/keys",
@@ -381,7 +444,10 @@
       "entry": "web/app/api/keys/route.ts",
       "reach": "POST http://localhost:$PORT/api/keys",
       "area": "keys",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/keys/challenge",
@@ -389,7 +455,10 @@
       "entry": "web/app/api/keys/challenge/route.ts",
       "reach": "POST http://localhost:$PORT/api/keys/challenge",
       "area": "keys",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/me",
@@ -397,7 +466,9 @@
       "entry": "web/app/api/me/route.ts",
       "reach": "POST http://localhost:$PORT/api/me",
       "area": "me",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/oauth/consent",
@@ -405,7 +476,9 @@
       "entry": "web/app/api/oauth/consent/route.ts",
       "reach": "POST http://localhost:$PORT/api/oauth/consent",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/oauth/disconnect",
@@ -413,7 +486,9 @@
       "entry": "web/app/api/oauth/disconnect/route.ts",
       "reach": "POST http://localhost:$PORT/api/oauth/disconnect",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/owner",
@@ -431,7 +506,10 @@
       "entry": "web/app/api/records/route.ts",
       "reach": "POST http://localhost:$PORT/api/records",
       "area": "records",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:POST /api/records/[id]/stamps",
@@ -464,6 +542,7 @@
       "reach": "POST http://localhost:$PORT/mcp",
       "area": "mcp",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp-rules.test.ts",
         "web/test/mcp.test.ts"
       ]
@@ -474,7 +553,9 @@
       "entry": "web/app/oauth/register/route.ts",
       "reach": "POST http://localhost:$PORT/oauth/register",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /oauth/revoke",
@@ -482,7 +563,9 @@
       "entry": "web/app/oauth/revoke/route.ts",
       "reach": "POST http://localhost:$PORT/oauth/revoke",
       "area": "oauth",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "api:POST /oauth/token",
@@ -491,6 +574,7 @@
       "reach": "POST http://localhost:$PORT/oauth/token",
       "area": "oauth",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -500,7 +584,9 @@
       "entry": "web/app/api/drafts/[id]/route.ts",
       "reach": "PUT http://localhost:$PORT/api/drafts/[id]",
       "area": "drafts",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "api:PUT /api/ventures/[slug]/lightning",
@@ -548,7 +634,9 @@
       "entry": "web/scripts/mcp-smoke.ts",
       "reach": "cd web && MAIL_DIR=$MAIL node scripts/mcp-smoke.ts http://localhost:$PORT \"Smoke Test MCP\"",
       "area": "ops",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "job:migrate",
@@ -589,6 +677,7 @@
       "reach": "http://localhost:$PORT/admin",
       "area": "admin",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/ops.test.ts"
       ]
     },
@@ -606,7 +695,9 @@
       "entry": "web/app/admin/people/page.tsx",
       "reach": "http://localhost:$PORT/admin/people",
       "area": "admin",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "page:/admin/people/[id]",
@@ -614,7 +705,9 @@
       "entry": "web/app/admin/people/[id]/page.tsx",
       "reach": "http://localhost:$PORT/admin/people/[id]",
       "area": "admin",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts"
+      ]
     },
     {
       "id": "page:/admin/register",
@@ -656,7 +749,9 @@
       "entry": "web/app/drafts/[id]/page.tsx",
       "reach": "http://localhost:$PORT/drafts/[id]",
       "area": "drafts",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "page:/home",
@@ -664,7 +759,10 @@
       "entry": "web/app/home/page.tsx",
       "reach": "http://localhost:$PORT/home",
       "area": "home",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "tools/site/flow.ts"
+      ]
     },
     {
       "id": "page:/how",
@@ -680,7 +778,11 @@
       "entry": "web/app/invite/[token]/page.tsx",
       "reach": "http://localhost:$PORT/invite/[token]",
       "area": "invite",
-      "tests": []
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts",
+        "web/test/mail.test.ts"
+      ]
     },
     {
       "id": "page:/key",
@@ -689,7 +791,10 @@
       "reach": "http://localhost:$PORT/key",
       "area": "key",
       "tests": [
-        "web/test/canonical.test.ts"
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts",
+        "web/test/canonical.test.ts",
+        "tools/site/flow.ts"
       ]
     },
     {
@@ -699,6 +804,7 @@
       "reach": "http://localhost:$PORT/oauth/authorize",
       "area": "oauth",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/mcp.test.ts"
       ]
     },
@@ -733,9 +839,12 @@
       "reach": "http://localhost:$PORT/signin",
       "area": "signin",
       "tests": [
+        "web/scripts/mcp-smoke.ts",
         "web/test/canonical.test.ts",
         "web/test/mcp.test.ts",
-        "web/test/tracker.test.ts"
+        "web/test/tracker.test.ts",
+        "tools/site/flow.ts",
+        "tools/site/shots.ts"
       ]
     },
     {
@@ -784,7 +893,9 @@
       "entry": "web/app/ventures/page.tsx",
       "reach": "http://localhost:$PORT/ventures",
       "area": "ventures",
-      "tests": []
+      "tests": [
+        "web/scripts/smoke.ts"
+      ]
     },
     {
       "id": "page:/verify",
@@ -793,7 +904,9 @@
       "reach": "http://localhost:$PORT/verify",
       "area": "verify",
       "tests": [
-        "web/test/quiet.test.ts"
+        "web/scripts/mcp-smoke.ts",
+        "web/test/quiet.test.ts",
+        "tools/site/flow.ts"
       ]
     }
   ]

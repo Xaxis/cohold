@@ -36,23 +36,6 @@ function pool(): pgLib.Pool {
   return globalThis.__coholdPool;
 }
 
-/**
- * One connection of the pool's own, for code written against node-postgres directly because a
- * plain Node script shares it. A connection that saw an error is closed, not reused.
- */
-export async function withClient<R>(fn: (client: pgLib.PoolClient) => Promise<R>): Promise<R> {
-  const client = await pool().connect();
-  let failed = false;
-  try {
-    return await fn(client);
-  } catch (e) {
-    failed = true;
-    throw e;
-  } finally {
-    client.release(failed);
-  }
-}
-
 /** Tagged-template SQL over the pool (sql.ts). */
 export function pg(): Sql {
   globalThis.__coholdSql ??= createSql(pool());

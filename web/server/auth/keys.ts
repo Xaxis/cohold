@@ -208,10 +208,3 @@ export async function keySignIn(req: Request): Promise<Response> {
   afterSignIn(k.person_id, { joined: created, via: "key", quiet: quietSignIn(req) });
   return json(200, { ok: true, new_person: created }, [["set-cookie", cookieFor(token, session)]]);
 }
-
-/** The passkey credentials behind a person's keys, for the browser to ask for the right one. */
-export async function passkeysFor(personId: string) {
-  return pg()<{ address: string; credential_id: string; label: string }[]>`
-    select address, credential_id, label from cohold.keys
-     where person_id = ${personId} and kind = 'passkey' and credential_id is not null`;
-}

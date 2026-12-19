@@ -160,8 +160,8 @@ A vote end to end:
 height its signature was anchored at (the earliest if several), or null. Checking signatures and
 anchors happens before the fold (`verifyBundle`), so the fold itself is pure.
 
-**Time.** An unanchored signature counts as anchored at `at` in the provisional view, and not at all
-in the confirmed view. A record is complete when the signatures it needs are anchored: the latest of
+**Time.** An unanchored signature counts from its record's declared height in the provisional view
+(so looking further ahead never moves it), and not at all in the confirmed view. A record is complete when the signatures it needs are anchored: the latest of
 the required individual signers, and the k-th earliest of each group. A register entry takes effect
 at the latest of its completion, the previous entry's effective height and its own declared height.
 When the charter names a witness, a signature's time is first raised to the witness checkpoint

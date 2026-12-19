@@ -19,12 +19,15 @@ export function SignPanel({
   body,
   bytes,
   keys,
+  signed,
   danger,
 }: {
   recordId: string;
   body: RecordBody;
   bytes: string;
   keys: MyKey[];
+  /** The viewer's keys that have signed this already. */
+  signed: string[];
   danger: number;
 }) {
   // The signing time is part of the signed message. It is taken in the browser once the page is
@@ -76,15 +79,27 @@ export function SignPanel({
         throw new Error("The signed message differs from the one shown. Nothing was sent.");
       const r = await post(`/api/records/${recordId}/stamps`, { envelope });
       if (!r.ok) throw new Error(messageOf(r, "The signature was refused."));
+      // Stays busy while the page leaves, so the signature can't be sent twice.
       if (r.data.slug) window.location.assign(`/v/${String(r.data.slug)}?formed=1`);
       else window.location.reload();
     } catch (e) {
       setError(
         e instanceof Error && e.name !== "NotAllowedError" ? e.message : "Signing was cancelled.",
       );
-    } finally {
       setBusy(false);
     }
+  }
+
+  if (keys.length === 0 && signed.length > 0) {
+    return (
+      <div className="card stack" role="status">
+        <h2 style={{ margin: 0 }}>Signed</h2>
+        <p className="small" style={{ margin: 0 }}>
+          Your signature is in. The record counts once everyone it names has signed: the list above
+          shows who is left.
+        </p>
+      </div>
+    );
   }
 
   if (keys.length === 0) {

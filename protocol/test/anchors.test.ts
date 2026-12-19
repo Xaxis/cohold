@@ -3,9 +3,16 @@
  * anchor. Fixtures are real mainnet headers.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { hexToBytes } from "@noble/hashes/utils.js";
-import { agreeingHeaders, powProblem, provenHeaders, targetOf } from "../src/anchors.ts";
+import {
+  agreeingHeaders,
+  otsAnchorCheck,
+  powProblem,
+  provenHeaders,
+  targetOf,
+} from "../src/anchors.ts";
 
 // Block 900,000 (hash 0000...0538edbf...96968a), as two explorers serve it.
 const B900K =
@@ -56,4 +63,34 @@ test("two sources must return the same header for a height, or the lookup fails"
   const other = hexToBytes(GENESIS);
   const split = agreeingHeaders([honest, { getHeaderAt: async () => other }]);
   await assert.rejects(split.getHeaderAt(900_000), /disagree/);
+});
+
+test("a real proof anchors; the same proof for other bytes, or garbage, fails; an unseen block waits", async () => {
+  const f = JSON.parse(readFileSync(new URL("./mainnet-anchor.json", import.meta.url), "utf8")) as {
+    digest: string;
+    height: number;
+    proof: string;
+    header: string;
+  };
+  const one = {
+    getHeaderAt: async (h: number) => (h === f.height ? hexToBytes(f.header) : null),
+  };
+  const check = otsAnchorCheck(one);
+  const real = await check(f.digest, { proof: f.proof, claimed_height: f.height });
+  assert.equal(real.height, f.height);
+  assert.equal(real.failed, undefined);
+  // The proof walked from another digest ends at another Merkle root: the real header refutes it.
+  const forged = await check("11".repeat(32), { proof: f.proof, claimed_height: f.height });
+  assert.equal(forged.height, null);
+  assert.equal(forged.failed, true);
+  assert.match(forged.note, /doesn't match/);
+  const junk = await check(f.digest, { proof: "AAAA", claimed_height: null });
+  assert.equal(junk.failed, true);
+  // A block these headers don't have yet: waiting, not a failure.
+  const unseen = await otsAnchorCheck({ getHeaderAt: async () => null })(f.digest, {
+    proof: f.proof,
+    claimed_height: f.height,
+  });
+  assert.equal(unseen.failed, undefined);
+  assert.match(unseen.note, /not in the headers yet/);
 });

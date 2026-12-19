@@ -105,8 +105,11 @@ export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: 
       closes: tip + period,
     };
     const r = await post("/api/records", { body });
-    setBusy(false);
-    if (!r.ok) return setError(messageOf(r, "Couldn't prepare the proposal."));
+    if (!r.ok) {
+      setBusy(false);
+      return setError(messageOf(r, "Couldn't prepare the proposal."));
+    }
+    // Stays busy while the page leaves for the signing page.
     window.location.assign(`/r/${String(r.data.id)}`);
   }
 
@@ -159,10 +162,12 @@ export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: 
             label="Voting stays open for"
             blocks={period}
             units={["days", "weeks"]}
-            onChange={(b) => setPeriod(Math.max(min, b))}
+            onChange={setPeriod}
           />
-          <p className="hint" style={{ margin: 0 }}>
-            The charter requires at least {blocksToWords(min)}. Closes at block {fmt(tip + period)}.
+          {/* Checked, not clamped: clamping as someone types turns "14" into 7 and then 74. */}
+          <p className={period < min ? "hint error" : "hint"} style={{ margin: 0 }}>
+            The charter requires at least {blocksToWords(min)}.{" "}
+            {period < min ? "Make it longer to propose." : `Closes at block ${fmt(tip + period)}.`}
           </p>
         </section>
 
@@ -337,7 +342,7 @@ export function Propose({ s, tip, slug }: { s: VentureState; tip: number; slug: 
         <button
           type="button"
           className="btn seal"
-          disabled={busy || !title.trim()}
+          disabled={busy || !title.trim() || period < min}
           onClick={() => void submit()}
         >
           {busy ? "Preparing…" : "Review and sign the proposal"}

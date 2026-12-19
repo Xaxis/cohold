@@ -192,14 +192,20 @@ function Invoice({
   useEffect(() => setWebln(typeof window !== "undefined" && !!window.webln), []);
 
   // Ask Cohold, which asks the founders' provider, until the gift is paid or the invoice expires.
+  // A failed ask is asked again; coming back to the page (from a wallet app) asks at once.
   useEffect(() => {
     if (gift.status !== "open") return;
     let stop = false;
+    let asking = false;
     let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
-      if (stop) return;
+      if (stop || asking) return;
+      clearTimeout(timer);
+      asking = true;
       tries += 1;
       const a = await call("GET", `/api/backings/${gift.id}`);
+      asking = false;
       if (stop) return;
       if (a.ok && a.data.status !== "open") {
         onChange({
@@ -210,12 +216,17 @@ function Invoice({
         });
         return;
       }
-      if (gift.provable || tries < 3) setTimeout(tick, tries < 40 ? 3000 : 10_000);
+      if (gift.provable || tries < 3) timer = setTimeout(tick, tries < 40 ? 3000 : 10_000);
     };
-    const t = setTimeout(tick, 3000);
+    const back = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    timer = setTimeout(tick, 3000);
+    document.addEventListener("visibilitychange", back);
     return () => {
       stop = true;
-      clearTimeout(t);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", back);
     };
   }, [gift.id, gift.status, gift.provable, onChange]);
 
@@ -227,8 +238,9 @@ function Invoice({
         </p>
         {gift.preimage ? (
           <p style={{ margin: 0 }}>
-            Proof of payment: the preimage <span className="hash">{gift.preimage}</span> hashes to
-            the invoice&apos;s payment hash <span className="hash">{gift.payment_hash}</span>.
+            Your receipt: the preimage <span className="hash">{gift.preimage}</span>, which hashes
+            to the invoice&apos;s payment hash <span className="hash">{gift.payment_hash}</span>.
+            Your wallet shows the same preimage.
           </p>
         ) : null}
         <div>
@@ -329,9 +341,9 @@ function badge(s: WireSupporter): { text: string; tone: string; title: string } 
   }
   if (s.status === "paid") {
     return {
-      text: "proven",
+      text: "paid",
       tone: "ok",
-      title: `Proof of payment: preimage ${s.preimage ?? ""} hashes to payment hash ${s.payment_hash ?? ""}`,
+      title: `The founders' Lightning provider reported it paid. The backer's wallet holds the receipt: preimage ${s.preimage ?? ""}, which hashes to payment hash ${s.payment_hash ?? ""}`,
     };
   }
   return { text: "founders confirm", tone: "warn", title: "A founder says this gift arrived" };
@@ -424,7 +436,7 @@ function FounderTools(p: Props) {
           />
           <p className="small muted" style={{ margin: "4px 0 0" }}>
             Cohold checks it takes payments. Use a provider that supports payment verification
-            (LUD-21) so gifts show as proven.
+            (LUD-21) so gifts show as paid the moment they settle.
           </p>
         </div>
         <div>

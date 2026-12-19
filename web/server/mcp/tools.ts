@@ -32,11 +32,17 @@ import {
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { type DraftData, type DraftFounder, draftProblems, STANDARD_VESTING } from "@/lib/draft";
+import {
+  type DraftData,
+  type DraftFounder,
+  draftProblems,
+  STANDARD_VESTING,
+  TAGLINE_MAX,
+} from "@/lib/draft";
 import { DECISIONS_FOR, KIND_WORDS, type Kind } from "@/lib/proposals";
 import { carryOutFor, resultNow } from "@/lib/resolve";
 import { audit } from "../audit";
-import { take } from "../auth/limits";
+import { room, take } from "../auth/limits";
 import { parseEmail } from "../auth/people";
 import type { Person } from "../auth/viewer";
 import { pg } from "../db";
@@ -46,6 +52,7 @@ import {
   freezeDraft,
   getDraft,
   inviteFounder,
+  inviteRules,
   myDrafts,
   saveDraft,
 } from "../drafts";
@@ -533,12 +540,12 @@ export function coholdServer(c: Ctx): McpServer {
       },
       guarded(async ({ venture }) => {
         // Each check reads every anchor's block from two public explorers: a few an hour.
-        const room = await take([
+        const taken = await take([
           { name: "mcp-verify-h", who: p.personId, limit: 20, windowSec: 3600 },
         ]);
-        if (!room.ok)
+        if (!taken.ok)
           return no(
-            `You've checked ventures a lot this hour. Try again in ${String(Math.ceil(room.retryAfterSec / 60))} minutes.`,
+            `You've checked ventures a lot this hour. Try again in ${String(Math.ceil(taken.retryAfterSec / 60))} minutes.`,
           );
         const { v, view } = await loadVenture(venture);
         const bundle = await bundleOf(v.id);
@@ -548,6 +555,11 @@ export function coholdServer(c: Ctx): McpServer {
         const now = fold(rep.records, { at: view.tip, provisional: true });
         const confirmed = fold(rep.records, { at: view.tip, provisional: false });
         const root = stateRootOf(now);
+        // What the independent verifier fails on, this fails on too.
+        const withheld = Math.max(
+          now.witness?.unpublished ?? 0,
+          confirmed.witness?.unpublished ?? 0,
+        );
         return ok({
           venture: v.slug,
           at_block: view.tip,
@@ -555,9 +567,15 @@ export function coholdServer(c: Ctx): McpServer {
           signatures: sigs.length,
           anchored: sigs.filter((x) => x.anchor !== null).length,
           problems: rep.problems,
+          anchors_not_confirmed: rep.anchorFailures,
+          signatures_the_witness_lists_but_the_records_leave_out: withheld,
           state_root_folded_here: root,
           state_root_cohold_shows: view.root,
-          match: root === view.root && rep.problems.length === 0,
+          match:
+            root === view.root &&
+            rep.problems.length === 0 &&
+            rep.anchorFailures.length === 0 &&
+            withheld === 0,
           confirmed_state_root: stateRootOf(confirmed),
           trust:
             "This ran on Cohold's own server. To trust nobody, run the open-source verifier yourself: node verify/cli.ts " +
@@ -817,7 +835,7 @@ export function coholdServer(c: Ctx): McpServer {
           "Starts a new draft charter with Cohold's defaults, with you as its first founder. Edit it with edit_draft, invite co-founders, then prepare it for signing.",
         inputSchema: {
           name: z.string().max(100).optional(),
-          tagline: z.string().max(200).optional(),
+          tagline: z.string().max(TAGLINE_MAX).optional(),
         },
         annotations: PREPARE,
       },
@@ -844,7 +862,7 @@ export function coholdServer(c: Ctx): McpServer {
         inputSchema: {
           draft: draftArg,
           name: z.string().max(100).optional(),
-          tagline: z.string().max(200).optional(),
+          tagline: z.string().max(TAGLINE_MAX).optional(),
           entity: z
             .object({
               legal_name: z.string().max(200),
@@ -945,10 +963,9 @@ export function coholdServer(c: Ctx): McpServer {
       guarded(async (a) => {
         const email = parseEmail(a.email);
         if (!email) return no("That doesn't look like an email address.");
-        const room = await take([
-          { name: "mcp-invite-h", who: p.personId, limit: 20, windowSec: 3600 },
-        ]);
-        if (!room.ok) return no("That's a lot of invitations for one hour. Try again later.");
+        // Counted by inviteFounder; asked first here so a refusal doesn't leave a new founder row.
+        const free = await room(inviteRules(p));
+        if (!free.ok) return no("That's a lot of invitations for now. Try again later.");
         let d = await ownDraft(a.draft);
         let key = a.founder;
         if (!key) {

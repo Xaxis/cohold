@@ -13,12 +13,27 @@ import { checkpointAll } from "@/server/register/witness";
 export async function GET(req: Request) {
   if (req.headers.get("authorization") !== `Bearer ${env().CRON_SECRET}`)
     return new Response("unauthorized", { status: 401 });
-  const checkpoints = await checkpointAll();
-  const submitted = await submitMissing(20);
-  const anchors = await upgradeAnchors(40, 300);
-  const connect = await backfill(10);
   const hourly = new Date().getMinutes() < 10;
-  const swept = hourly ? await sweep() : null;
-  const apps = hourly ? await sweepOauth() : null;
-  return Response.json({ checkpoints, submitted, anchors, connect, swept, apps });
+  // Each step stands alone: one that fails (a block explorer down, a slow provider) is reported
+  // and retried next run, and the others still do their work.
+  const failed: string[] = [];
+  const step = async <T>(name: string, run: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await run();
+    } catch (e) {
+      console.error(`cron step ${name} failed`, e);
+      failed.push(name);
+      return null;
+    }
+  };
+  const checkpoints = await step("checkpoints", checkpointAll);
+  const submitted = await step("submit", () => submitMissing(20));
+  const anchors = await step("anchors", () => upgradeAnchors(40, 300));
+  const connect = await step("connect", () => backfill(10));
+  const swept = hourly ? await step("sweep", sweep) : null;
+  const apps = hourly ? await step("apps", sweepOauth) : null;
+  return Response.json(
+    { checkpoints, submitted, anchors, connect, swept, apps, failed },
+    { status: failed.length ? 500 : 200 },
+  );
 }

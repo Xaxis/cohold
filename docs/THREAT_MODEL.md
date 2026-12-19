@@ -111,7 +111,7 @@ Not every "verified" on screen means the same thing:
 | Fold code from | Cohold's build | Cohold's build | Your checkout |
 | Records from | Cohold | Cohold | Cohold, or a saved file |
 | Signatures checked | No: the server lists who signed | Yes | Yes |
-| Anchors checked | No: the server supplies heights | Yes: headers both explorers agree on, with proof of work | Yes: one `--headers` source (mempool.space by default), with proof of work |
+| Anchors checked | No: the server supplies heights | Yes: headers both explorers agree on, with proof of work | Yes: headers mempool.space and blockstream.info agree on by default, or one `--headers` source of your choosing, with proof of work |
 | Tip from | Cohold's server | mempool.space | The header source, or `--at` |
 
 Connected apps add a boundary on the account side: an app's provider (or a program on the
@@ -214,7 +214,8 @@ after the close and did not count.
 
 - One ballot counts per voter: the earliest anchored. If two are anchored in the same block, the
   one with the lower record id counts. A ballot from an address with no weight at the snapshot is
-  ignored, except a founder's when the rule is "every founder".
+  ignored, except a founder's when the rule is "every founder" or the decision needs founder
+  consent: founders give consent as founders, not as owners.
 - A ballot counts only if its anchor is at or before the proposal's effective close (T3).
   Unanchored ballots count only in the provisional view.
 - A deadline resolution must list exactly the counting ballots and the recounted tally, or it is
@@ -284,6 +285,14 @@ only at anchors, such as a fixed ballot set or a challenge window, cannot close 
   late undoes a resolved vote" keeps the old reproduction.
 - A charter with `witness: null` is open to both attacks in full. Lint marks it danger
   (`no_witness`), and the venture page, `/verify` and the CLI say there is no witness.
+- Without a witness there is a third: anyone who signed a record's body before its declared height
+  and anchored that signature privately can reveal it later. The record's group then completes
+  below its declared height, the fold refuses the entry ("it claims a height after the block that
+  anchors it"), and everything built on it falls away; on a formation, the fold stops. One such
+  signature is enough for a proposal (one holder) or a resolution (anyone). A witness prevents
+  it, since a signature then counts from max(anchor, listing). Timing every signature from
+  max(anchor, declared height) would close it for witness-less charters too; that changes the
+  fold, so it waits for a protocol version.
 - The witness must publish every signature it lists. One that colludes with a signer can list a
   hidden ballot early and publish it later; the ballot then counts from that listing. While the
   ballot stays hidden, every fold shows it as `unpublished`, and the venture page, `/verify` and
@@ -336,8 +345,9 @@ more than one (`docs/OPEN_QUESTIONS.md` item 11).
   but not enforced by the fold.
 - With `unvested_votes: true` (the default), unvested founder shares vote, including in a vote to
   remove that founder.
-- A holder who moves to a new key after the snapshot still votes that proposal with the old key, so
-  a thief holding the old key can too (T9).
+- A holder who moves to a new key after the snapshot votes that proposal with the key they hold when
+  their ballot is anchored: once the move takes effect, the old key's ballot no longer counts, so a
+  thief holding the old key can vote only before the owner moves (T9).
 - Without a witness, a proposal anchored in private and revealed later (T5) takes its snapshot
   from its early anchor, which nobody saw coming. With one, it takes effect, and takes its
   snapshot, only once the witness lists it.
@@ -363,7 +373,7 @@ registrar cannot stop a vote, a removal, or an amendment that replaces the regis
   can refuse alone. The remedy is removing that founder or an amendment naming a new registrar,
   each a full voting period.
 - With the default registrar, removing every founder leaves no registrar until an amendment names
-  keys.
+  keys or a `founder_appoint` vote seats a founder again (REGISTER §8.7).
 
 #### T8. Founders blocking their own removal
 
@@ -381,8 +391,9 @@ registrar cannot stop a vote, a removal, or an amendment that replaces the regis
   enough votes to block removal against the real cap table (`entrenched`). A formation or an
   amendment proposal with danger findings cannot be signed until the signer ticks that they read
   them (`SignPanel.tsx`, `web/app/r/[id]/page.tsx`).
-- A removal or renewal follows the founder's seat across key changes: the fold keeps a `moved` map
-  (old address to new) and `current()` follows it at validation, at resolution and at enactment.
+- A removal or renewal follows the founder's seat across key changes: the fold keeps an ordered
+  `rekeys` list (old address to new, with when each took effect) and follows it at validation, at
+  resolution and at enactment.
 - Losing a seat never takes vested shares.
 
 **What remains.**
@@ -651,7 +662,7 @@ verifier's (mempool.space) and the CLI's (the header source, unless `--at` is gi
 **Defense** (`protocol/src/anchors.ts`).
 
 - `powProblem` and `provenHeaders` check each header's proof of work: its hash must meet the target
-  in its `bits`, and that target must be at least as hard as `MIN_DIFFICULTY` (10^13). A made-up
+  in its `bits`, and that target must be at least as hard as `MIN_DIFFICULTY` (5 × 10^13). A made-up
   header needs real mining. `otsAnchorCheck` wraps whatever source it is given with this check.
 - `agreeingHeaders` asks two independent explorers (`DEFAULT_HEADER_APIS`: mempool.space and
   blockstream.info) and takes a header only if both return the same bytes for that height. If
@@ -727,7 +738,9 @@ one in 50,000 a day, or about 0.7% after a year of nonstop trying, and each atte
 victim a code.
 
 **Sessions** (`sessions.ts`). 32 random bytes in a `__Host-` cookie, `HttpOnly`, `Secure`,
-`SameSite=Lax`. Only the SHA-256 is stored. Idle expiry 14 days, hard expiry 60 days. The proxy
+`SameSite=Lax`. Only the SHA-256 is stored. Idle expiry 14 days, hard expiry 60 days: the
+database renews the idle time on use and ends an idle session, and the cookie lasts the full 60
+days (a cookie set once can't follow the renewals, so it used to end active sessions at day 14). The proxy
 remembers live sessions for 30 seconds; handlers check again.
 
 **orangecheck sign-in** (`oc.ts`). The token must be issued for this site's origin (audience),
@@ -860,6 +873,20 @@ stated retention. See `docs/LEGAL_OPEN_QUESTIONS.md`.
   the database. The check runs when a record is stored, not when its last signature arrives, so a
   record valid then can still be published and refused. A holder can publish many ballots on one
   vote; one counts, all stay in the bundle. There is no automated test for these checks.
+- **Signature spam.** A signature used to be accepted from any key: it then sat in the record's
+  public bundle, showed among its signers, cost an anchor submission, and went into the witness's
+  next checkpoint. Enough of them between two runs would have pushed a checkpoint past the
+  protocol's 10,000-entry limit and silenced the witness for that venture. Fixed in `addStamp`
+  (`web/server/register/store.ts`): only a key the record asks for, or one that counts toward a
+  group not yet met (`canSign`), may sign; anyone else gets 403.
+- **Withdrawn records.** Posting a withdrawn record's body again used to clear its withdrawal, so
+  anyone who had seen a charter its owner took back could revive it. A withdrawn record now stays
+  withdrawn (409).
+- **Invitation mail.** Each invitation mails a stranger from Cohold's address. The site's route
+  had no limit (only the MCP tool did), so one account could send unlimited mail under a subject it
+  wrote. Both now share `inviteRules` (`web/server/drafts.ts`): 20 invitations an hour per inviter.
+  Mail to one address stops after 5 a day from anyone, but the invitation is still made and its
+  link shown, so a stranger can't use the limit to block someone else's invitations.
 - **Anchor queue.** 40 proofs per cron run, never-checked first: a flood delays real confirmations.
   Failed submissions are retried 20 a run, oldest first (T17).
 - **Fold cost.** Each venture page view folds the register twice on the server with no cache, and
@@ -1010,9 +1037,12 @@ project can be imported. None of it touches the signed register.
 - **The server fetches a host that users name.** The provider's host comes from founders, so every
   request goes through one guarded fetch (`web/server/lightning.ts`): https only, no redirects, a
   short timeout, a size cap, and private and local addresses refused at connect time.
-- **False claims.** "Paid" means the provider returned a preimage that hashes to the invoice's
-  payment hash, which anyone can recheck. "Received" is a founder's word, and Cosign imports are
-  Cosign's word. Pages must keep saying which is which.
+- **False claims.** "Paid" means the founders' provider reported the invoice settled and returned a
+  preimage that hashes to its payment hash. That is the provider's word: whoever made the invoice
+  knows its preimage, so a provider the founders run themselves can mark any gift paid. Only the
+  backer's wallet, which learns the preimage by paying, holds a receipt that proves anything.
+  "Received" is a founder's word, and Cosign imports are Cosign's word. Pages must keep saying
+  which is which, and never call a gift proven.
 - **Redirected gifts.** Whoever sets the venture's Lightning address decides where gifts go. Who set
   it and when is stored (`lightning_set_by`, `lightning_set_at`).
 - **Looking like investing.** Gifts next to a cap table can read as an offering. That is a legal

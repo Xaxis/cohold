@@ -7,7 +7,13 @@ import { CharterEditor, Num, Span } from "@/components/CharterEditor";
 import { CharterText } from "@/components/CharterText";
 import { fmt } from "@/components/format";
 import { call, messageOf, post } from "@/lib/api";
-import { type DraftData, type DraftFounder, draftProblems, STANDARD_VESTING } from "@/lib/draft";
+import {
+  type DraftData,
+  type DraftFounder,
+  draftProblems,
+  STANDARD_VESTING,
+  TAGLINE_MAX,
+} from "@/lib/draft";
 
 interface Props {
   id: string;
@@ -25,10 +31,17 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
   const [error, setError] = useState<string | null>(null);
   const [inviteFor, setInviteFor] = useState<string | null>(null);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [invited, setInvited] = useState<{ link: string; mailed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
-  /** The draft as last sent to the server: only a change from it is saved. */
+  const [sending, setSending] = useState(false);
+  /** The draft as the server last answered it. */
   const stored = useRef(JSON.stringify(initial));
+  /** The draft last sent, answered or not: the server will hold this once its saves are done. */
+  const sent = useRef(stored.current);
+  /** The draft on screen now: a save that answers after a newer edit doesn't claim "Saved". */
+  const latest = useRef(stored.current);
+  /** Saves go one at a time, in order, so the last one sent is the one the server keeps. */
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
   const c = d.charter;
   const setC = (f: (c: Charter) => Charter) =>
@@ -36,29 +49,74 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
   const setF = (key: string, f: (x: DraftFounder) => DraftFounder) =>
     setD((x) => ({ ...x, founders: x.founders.map((y) => (y.key === key ? f(y) : y)) }));
 
-  // Compared with what was stored rather than skipping a first run: effects can run more than
-  // once (React's strict mode runs them twice), and a save of an unchanged draft unlocks it.
+  // Compared with what was sent rather than skipping a first run: effects can run more than once
+  // (React's strict mode runs them twice), and a save of an unchanged draft unlocks it. Compared
+  // with what was sent, not what was answered: an edit undone while its save is on the way must be
+  // sent again, or the server keeps the edit the screen no longer shows.
   useEffect(() => {
     if (!owner) return;
     const json = JSON.stringify(d);
-    if (json === stored.current) {
-      setSaving("saved");
+    latest.current = json;
+    if (json === sent.current) {
+      if (json === stored.current) setSaving("saved");
       return;
     }
     setSaving("saving");
-    const t = setTimeout(async () => {
-      const r = await call("PUT", `/api/drafts/${id}`, { data: d });
-      if (r.ok) {
-        stored.current = json;
-        setSaving("saved");
+    const t = setTimeout(() => {
+      sent.current = json;
+      queue.current = queue.current.then(async () => {
+        const r = await call("PUT", `/api/drafts/${id}`, { data: JSON.parse(json) });
+        if (!r.ok) {
+          // The server kept what it had: sending this again is a change worth sending.
+          if (sent.current === json) sent.current = stored.current;
+          if (latest.current !== json) return;
+          setSaving("error");
+          setError(messageOf(r, "Couldn't save."));
+          return;
+        }
+        // Take in what only the server knows, such as a founder who joined meanwhile and their key.
+        const server = r.data.data as DraftData | undefined;
+        const now = server ? JSON.stringify(server) : json;
+        stored.current = now;
+        if (sent.current === json) sent.current = now;
         setStatus(String(r.data.status));
-      } else {
-        setSaving("error");
-        setError(messageOf(r, "Couldn't save."));
-      }
+        if (latest.current !== json) return; // a newer edit is already on its way
+        latest.current = now;
+        setError(null);
+        if (server && now !== json) setD(server);
+        setSaving("saved");
+      });
     }, 700);
     return () => clearTimeout(t);
   }, [d, id, owner]);
+
+  // A co-founder accepting changes the draft on the server; while anyone is still invited, look
+  // again when the owner comes back to this tab, so Lock opens without a reload.
+  const waitingOn = d.founders.some((f) => f.email && !f.person_id);
+  useEffect(() => {
+    if (!owner || !waitingOn) return;
+    const look = async () => {
+      // Only while nothing is waiting to be saved or on its way: never over the owner's own edits.
+      const idle = () => latest.current === stored.current && sent.current === stored.current;
+      if (document.visibilityState !== "visible" || !idle()) return;
+      const r = await call("GET", `/api/drafts/${id}`);
+      const server = r.ok ? (r.data.data as DraftData | undefined) : undefined;
+      if (!server || !idle()) return;
+      const json = JSON.stringify(server);
+      if (json === stored.current) return;
+      stored.current = json;
+      sent.current = json;
+      latest.current = json;
+      setD(server);
+      setStatus(String(r.data.status));
+    };
+    document.addEventListener("visibilitychange", look);
+    const every = setInterval(() => void look(), 20_000);
+    return () => {
+      document.removeEventListener("visibilitychange", look);
+      clearInterval(every);
+    };
+  }, [id, owner, waitingOn]);
 
   const total = d.founders.reduce((n, f) => n + f.shares, 0);
   const findings = useMemo(
@@ -75,19 +133,31 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
 
   async function invite(key: string) {
     setError(null);
-    setInviteLink(null);
+    setInvited(null);
+    setSending(true);
     const r = await post(`/api/drafts/${id}/invite`, { founder: key, email: inviteEmail });
+    setSending(false);
     if (!r.ok) return setError(messageOf(r, "Couldn't invite."));
-    setF(key, (f) => ({ ...f, email: inviteEmail.trim().toLowerCase() }));
-    setInviteLink(String(r.data.link));
+    // The server stored the email on the draft too: count it as stored, not as an edit to save.
+    const email = inviteEmail.trim().toLowerCase();
+    const next = { ...d, founders: d.founders.map((f) => (f.key === key ? { ...f, email } : f)) };
+    if (latest.current === stored.current && sent.current === stored.current) {
+      stored.current = JSON.stringify(next);
+      sent.current = stored.current;
+    }
+    setD(next);
+    setInvited({ link: String(r.data.link), mailed: r.data.mailed === true });
   }
 
   async function freeze() {
     setBusy(true);
     setError(null);
     const r = await post(`/api/drafts/${id}/freeze`);
-    setBusy(false);
-    if (!r.ok) return setError(messageOf(r, "Couldn't lock the charter."));
+    if (!r.ok) {
+      setBusy(false);
+      return setError(messageOf(r, "Couldn't lock the charter."));
+    }
+    // Stays busy: the page is leaving for the signing page.
     window.location.assign(`/r/${String(r.data.record)}`);
   }
 
@@ -138,7 +208,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
               <input
                 id="vtag"
                 value={d.tagline}
-                maxLength={140}
+                maxLength={TAGLINE_MAX}
                 onChange={(e) => setD({ ...d, tagline: e.target.value })}
               />
             </div>
@@ -409,7 +479,7 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
                         onClick={() => {
                           setInviteFor(f.key);
                           setInviteEmail(f.email ?? "");
-                          setInviteLink(null);
+                          setInvited(null);
                         }}
                       >
                         {f.email ? "Invite again" : "Invite"}
@@ -441,15 +511,22 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
                       <button
                         type="button"
                         className="btn primary"
+                        disabled={sending}
                         onClick={() => void invite(f.key)}
                       >
-                        Send invite
+                        {sending ? "Sending…" : "Send invite"}
                       </button>
                     </div>
-                    {inviteLink ? (
-                      <p className="small note ok" style={{ margin: 0 }}>
-                        Invited. You can also send them this link:{" "}
-                        <span className="hash">{inviteLink}</span>
+                    {invited ? (
+                      <p
+                        className={`small note ${invited.mailed ? "ok" : "warn"}`}
+                        role="status"
+                        style={{ margin: 0 }}
+                      >
+                        {invited.mailed
+                          ? "Invited by email. You can also send them this link: "
+                          : "The invitation email didn't go out. Send them this link yourself: "}
+                        <span className="hash">{invited.link}</span>
                       </p>
                     ) : null}
                   </div>
@@ -530,19 +607,25 @@ export function Builder({ id, initial, status: initialStatus, recordId, me, owne
               below. Founders will see these when they sign.
             </p>
           ) : null}
-          {owner ? (
+          {owner && status === "signing" && recordId ? (
+            <a className="btn seal" href={`/r/${recordId}`}>
+              Review and sign the locked charter
+            </a>
+          ) : owner ? (
             <button
               type="button"
               className="btn seal"
-              disabled={busy || problems.length > 0 || saving === "saving"}
+              disabled={busy || problems.length > 0 || saving !== "saved"}
               onClick={() => void freeze()}
             >
-              {busy
-                ? "Locking…"
-                : status === "signing"
-                  ? "Lock again for signing"
-                  : "Lock the charter for signing"}
+              {busy ? "Locking…" : "Lock the charter for signing"}
             </button>
+          ) : null}
+          {owner && saving === "error" ? (
+            <p className="small" style={{ margin: 0 }}>
+              The latest changes aren&apos;t saved, so the charter can&apos;t be locked yet. Edit
+              anything to try saving again.
+            </p>
           ) : null}
           {error ? (
             <p role="alert" className="error" style={{ margin: 0 }}>

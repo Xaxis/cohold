@@ -20,8 +20,9 @@ type Step = { label: string; state: "wait" | "run" | "ok" | "fail"; detail?: str
 
 async function tipFromMempool(): Promise<number> {
   const r = await fetch("https://mempool.space/api/blocks/tip/height");
-  if (!r.ok) throw new Error("mempool.space did not answer");
-  return Number(await r.text());
+  const t = r.ok ? (await r.text()).trim() : "";
+  if (!/^\d{1,8}$/.test(t)) throw new Error("mempool.space gave no block height");
+  return Number(t);
 }
 
 export function Verifier({ initial }: { initial: string }) {
@@ -35,6 +36,8 @@ export function Verifier({ initial }: { initial: string }) {
     root: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** One line a screen reader hears when a check starts and ends. */
+  const [said, setSaid] = useState("");
   // Numbers each check: only the latest may change the page, so an earlier one that finishes later
   // can't put its venture's results under another's (development runs effects twice, and a person
   // can start a second check before the first is done).
@@ -43,9 +46,6 @@ export function Verifier({ initial }: { initial: string }) {
   const run = useCallback(async (bundle: unknown, me: number) => {
     const live = () => latest.current === me;
     if (!live()) return;
-    setError(null);
-    setReport(null);
-    setState(null);
     const s: Step[] = [
       { label: "Read the records", state: "run" },
       { label: "Check every signature (BIP-322 over OC Stamps)", state: "wait" },
@@ -77,10 +77,13 @@ export function Verifier({ initial }: { initial: string }) {
           ? `${String(rep.problems.length)} problem(s)`
           : `${String(sigs.length)} signatures verify`,
       } as Step;
+      const forged = rep.anchorFailures.length;
       s[2] = {
         ...s[2],
-        state: "ok",
-        detail: `${String(anchored)} of ${String(sigs.length)} anchored in Bitcoin so far`,
+        state: forged ? "fail" : "ok",
+        detail: forged
+          ? `${String(forged)} anchor proof(s) couldn't be confirmed: ${rep.anchorFailures[0]?.note ?? ""}`
+          : `${String(anchored)} of ${String(sigs.length)} anchored in Bitcoin so far`,
       } as Step;
       s[3] = { ...s[3], state: "run" } as Step;
       show();
@@ -89,9 +92,23 @@ export function Verifier({ initial }: { initial: string }) {
       if (!live()) return;
       const confirmed = fold(rep.records, { at: tip, provisional: false });
       const now = fold(rep.records, { at: tip, provisional: true });
-      s[3] = { ...s[3], state: "ok", detail: `as of block ${fmt(tip)}` } as Step;
+      // The witness lists signatures these records leave out: some are being withheld.
+      const withheld = Math.max(confirmed.witness?.unpublished ?? 0, now.witness?.unpublished ?? 0);
+      s[3] = withheld
+        ? ({
+            ...s[3],
+            state: "fail",
+            detail: `the witness lists ${fmt(withheld)} signature(s) these records leave out`,
+          } as Step)
+        : ({ ...s[3], state: "ok", detail: `as of block ${fmt(tip)}` } as Step);
       show();
       setState({ confirmed, now, tip, root: stateRootOf(now) });
+      const failed = rep.problems.length + forged + (withheld ? 1 : 0);
+      setSaid(
+        failed
+          ? `${confirmed.name} did not verify: ${s.find((x) => x.state === "fail")?.detail ?? ""}`
+          : `${confirmed.name} verified: ${String(sigs.length)} signatures, ${String(anchored)} anchored in Bitcoin.`,
+      );
     } catch (e) {
       if (!live()) return;
       const i = s.findIndex((x) => x.state === "run");
@@ -103,26 +120,47 @@ export function Verifier({ initial }: { initial: string }) {
         };
       show();
       setError(e instanceof Error ? e.message : String(e));
+      setSaid("The check stopped with an error.");
     }
+  }, []);
+
+  /** Starts a check: nothing from the last one stays on screen next to this one's answer. */
+  const begin = useCallback(() => {
+    const me = ++latest.current;
+    setError(null);
+    setReport(null);
+    setState(null);
+    setSteps([]);
+    setSaid("Checking…");
+    return me;
   }, []);
 
   const fetchAndRun = useCallback(
     async (src: string) => {
+      // A slug, or a venture's address pasted with or without https://.
       const slug = src
         .trim()
-        .replace(/^https?:\/\/[^/]+\/v\//, "")
-        .replace(/\/.*$/, "");
+        .replace(/^(?:https?:\/\/)?[^/\s]*\/v\//, "")
+        .replace(/[/?#].*$/, "");
       if (!slug) return;
-      const me = ++latest.current;
+      const me = begin();
       try {
         const r = await fetch(`/v/${encodeURIComponent(slug)}/bundle.json`);
         if (!r.ok) throw new Error(`no venture "${slug}" here`);
         await run(await r.json(), me);
       } catch (e) {
-        if (latest.current === me) setError(e instanceof Error ? e.message : String(e));
+        if (latest.current !== me) return;
+        setError(
+          e instanceof TypeError
+            ? "Cohold couldn't be reached. Check your connection and try again."
+            : e instanceof Error
+              ? e.message
+              : String(e),
+        );
+        setSaid("The check stopped with an error.");
       }
     },
-    [run],
+    [run, begin],
   );
 
   useEffect(() => {
@@ -190,12 +228,15 @@ export function Verifier({ initial }: { initial: string }) {
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
-              const me = ++latest.current;
+              const me = begin();
+              let bundle: unknown;
               try {
-                await run(JSON.parse(await f.text()), me);
+                bundle = JSON.parse(await f.text());
               } catch {
                 if (latest.current === me) setError("That file isn't JSON.");
+                return;
               }
+              await run(bundle, me);
             }}
           />
         </div>
@@ -223,6 +264,9 @@ export function Verifier({ initial }: { initial: string }) {
             </li>
           ))}
         </ol>
+        <p className="sr-only" role="status">
+          {said}
+        </p>
         {error ? (
           <p role="alert" className="note danger" style={{ margin: 0 }}>
             {error}

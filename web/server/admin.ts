@@ -172,12 +172,23 @@ export async function overview(): Promise<Overview> {
     records: series(perDay(recs)),
     waiting: [],
   };
-  overview.waiting = await waiting();
+  overview.waiting = await waitingList();
   return overview;
 }
 
 /** What needs the owner: each item says what, since when, and where to deal with it. */
 export async function waiting(): Promise<Waiting[]> {
+  await requireOwner();
+  return waitingList();
+}
+
+/**
+ * The same list for the owner's console, which has no browser session: it is reached only through
+ * the console's signed requests (server/ops.ts), never from a page.
+ */
+export const waitingForConsole = (): Promise<Waiting[]> => waitingList();
+
+async function waitingList(): Promise<Waiting[]> {
   const db = pg();
   const out: Waiting[] = [];
   const [a] = await db<{ n: number; oldest: Date | null }[]>`

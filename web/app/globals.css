@@ -710,6 +710,12 @@ select {
   white-space: normal;
   text-align: center;
 }
+/* Too narrow for two labels side by side: one full-width button each, rather than one wrapping. */
+@media (max-width: 420px) {
+  .signin-ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .join-panel {
   padding: 16px;
   background: var(--paper-2);
@@ -947,7 +953,16 @@ td .hash {
   font-family: var(--serif);
   font-size: 1.07rem;
   line-height: 1.62;
+  max-width: 70ch;
   overflow-wrap: break-word;
+}
+.charter .clause-key {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  word-break: break-all;
+  background: none;
+  border: 0;
+  padding: 0;
 }
 .charter section + section {
   margin-top: 1.9em;
@@ -1596,6 +1611,25 @@ pre.shell .p {
 :root[data-theme="dark"] .o5 {
   --c: #90a12a;
 }
+/* A band set in the dark tokens takes the dark inks too, whatever the page's theme. */
+.vault .o0 {
+  --c: #25a083;
+}
+.vault .o1 {
+  --c: #9a7de8;
+}
+.vault .o2 {
+  --c: #d06a38;
+}
+.vault .o3 {
+  --c: #2a9ec2;
+}
+.vault .o4 {
+  --c: #e25d92;
+}
+.vault .o5 {
+  --c: #90a12a;
+}
 table.owners td {
   vertical-align: middle;
   padding: 14px 10px;
@@ -1804,7 +1838,7 @@ table.owners .hash {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   gap: 72px;
-  align-items: center;
+  align-items: start;
   max-width: 1240px;
   margin: 0 auto;
   padding: 24px 40px 0;
@@ -1819,9 +1853,6 @@ table.owners .hash {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     padding: 0 16px;
-  }
-  .door .aside .seal-svg {
-    display: none;
   }
   /* On a phone the form comes first: that is what the reader came for. */
   .door > .aside {

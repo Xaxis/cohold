@@ -476,7 +476,15 @@ try {
   await a.page.goto(`${base}${draft}`);
   const locked = a.page.getByText("This charter is locked for signing.");
   await see(a.page, locked, "charter locked for signing");
-  await hydrated(a.page.getByRole("button", { name: "Lock again for signing" }));
+  // A locked charter offers its own signing page, never a second lock: a second formation record
+  // would split the founders' signatures between two.
+  const review = await hydrated(
+    a.page.getByRole("link", { name: "Review and sign the locked charter" }),
+  );
+  check(
+    (await review.getAttribute("href")) === `/r/${formation}`,
+    "the locked builder's link does not go to the record being signed",
+  );
   await a.page.waitForTimeout(1500);
   check(
     (await locked.isVisible()) && (await a.page.getByText("Saved", { exact: true }).isVisible()),

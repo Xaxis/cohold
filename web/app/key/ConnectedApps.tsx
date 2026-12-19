@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Seal } from "@/components/Seal";
 import { messageOf, post } from "@/lib/api";
 
@@ -29,19 +29,19 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [gone, setGone] = useState<Set<string>>(new Set());
+  const [said, setSaid] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
 
-  async function disconnect(grant: string) {
-    setBusy(grant);
+  async function disconnect(a: WireApp) {
+    setBusy(a.grantId);
     setError(null);
-    try {
-      const r = await post("/api/oauth/disconnect", { grant });
-      if (r.ok || r.status === 404) setGone(new Set([...gone, grant]));
-      else setError(messageOf(r, "Couldn't disconnect that app."));
-    } catch {
-      setError("Couldn't reach Cohold. Check your connection.");
-    } finally {
-      setBusy(null);
-    }
+    const r = await post("/api/oauth/disconnect", { grant: a.grantId });
+    setBusy(null);
+    if (!r.ok && r.status !== 404) return setError(messageOf(r, "Couldn't disconnect that app."));
+    setGone(new Set([...gone, a.grantId]));
+    setSaid(`${a.name} is disconnected.`);
+    // Its row, and the button that had focus, are gone: keep the reader in this section.
+    heading.current?.focus();
   }
 
   const shown = apps.filter((a) => !gone.has(a.grantId));
@@ -51,7 +51,7 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
         <p className="kicker" style={{ margin: 0 }}>
           Access
         </p>
-        <h2 id="apps-h" style={{ margin: 0 }}>
+        <h2 id="apps-h" ref={heading} tabIndex={-1} style={{ margin: 0 }}>
           Connected apps
         </h2>
       </div>
@@ -75,7 +75,8 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
                 type="button"
                 className="btn ghost small"
                 disabled={!!busy}
-                onClick={() => void disconnect(a.grantId)}
+                aria-label={`Disconnect ${a.name}`}
+                onClick={() => void disconnect(a)}
               >
                 {busy === a.grantId ? "Disconnecting…" : "Disconnect"}
               </button>
@@ -89,6 +90,9 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
           here. <Link href="/connect">How to connect</Link>.
         </p>
       )}
+      <p className="sr-only" role="status">
+        {said}
+      </p>
       {error ? (
         <p role="alert" className="error" style={{ margin: 0 }}>
           {error}

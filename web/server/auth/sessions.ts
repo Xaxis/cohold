@@ -101,10 +101,8 @@ export async function createSession(
   return { token, session: fromRow(row) };
 }
 
-/** The live session behind a cookie token; `touched` when this use renewed it. */
-export async function findSession(
-  token: string | undefined,
-): Promise<{ session: Session; touched: boolean } | undefined> {
+/** The live session behind a cookie token, its idle time renewed by this use (at most every 15 min). */
+export async function findSession(token: string | undefined): Promise<Session | undefined> {
   if (!token || !TOKEN.test(token)) return undefined;
   const [row] = await pg()<Row[]>`
     select * from cohold.sessions
@@ -113,10 +111,10 @@ export async function findSession(
   if (!row) return undefined;
   const s = fromRow(row);
   const now = new Date();
-  if (now.getTime() - s.seenAt.getTime() < TOUCH_EVERY_MS) return { session: s, touched: false };
+  if (now.getTime() - s.seenAt.getTime() < TOUCH_EVERY_MS) return s;
   const idleUntil = new Date(Math.min(now.getTime() + IDLE_SEC * 1000, s.endsAt.getTime()));
   await pg()`update cohold.sessions set seen_at = ${now}, idle_until = ${idleUntil} where id = ${s.id}`;
-  return { session: { ...s, seenAt: now, idleUntil }, touched: true };
+  return { ...s, seenAt: now, idleUntil };
 }
 
 export async function endSessionByToken(token: string | undefined): Promise<void> {
@@ -141,14 +139,6 @@ export async function endAllSessions(personId: string): Promise<number> {
   return rows.count;
 }
 
-export async function listSessions(personId: string): Promise<Session[]> {
-  const rows = await pg()<Row[]>`
-    select * from cohold.sessions
-    where person_id = ${personId} and idle_until > now() and ends_at > now()
-    order by seen_at desc`;
-  return rows.map(fromRow);
-}
-
 /** Drops ended sessions, used-up codes and stale counters; the daily cron calls it. */
 export async function sweep(): Promise<{ sessions: number; codes: number; limits: number }> {
   const sessions = await pg()`
@@ -161,13 +151,12 @@ export async function sweep(): Promise<{ sessions: number; codes: number; limits
   return { sessions: sessions.count, codes: codes.count, limits: limits.count };
 }
 
+/**
+ * The cookie lasts as long as the session can: idle time is renewed in the database on every use,
+ * which a cookie set once can't follow, so the database alone ends an idle session.
+ */
 export function cookieFor(token: string, session: Session): string {
-  const maxAge = Math.max(
-    0,
-    Math.floor(
-      (Math.min(session.idleUntil.getTime(), session.endsAt.getTime()) - Date.now()) / 1000,
-    ),
-  );
+  const maxAge = Math.max(0, Math.floor((session.endsAt.getTime() - Date.now()) / 1000));
   return `${COOKIE}=${token}; Path=/; Max-Age=${String(maxAge)}; HttpOnly; Secure; SameSite=Lax`;
 }
 

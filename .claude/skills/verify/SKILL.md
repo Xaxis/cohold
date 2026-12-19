@@ -23,7 +23,7 @@ Run from the repository root.
 |---|---|---|---|
 | typecheck | `pnpm typecheck` | types in protocol, verify and web (runs `next typegen` first) | passes, about 60 s |
 | lint | `pnpm lint` | biome, plus `tools/check-text.ts`: no em or en dashes in app, protocol or docs text | passes, about 3 s |
-| test | `pnpm test` | protocol rules (`protocol/test/*.test.ts`: fold, regressions, witness, votes, seats, anchors, vectors folded in random orders, properties) and web units (`web/test/*.test.ts`: Lightning invoices, canonical host, seals, vote rules on a hundred dots, orangecheck link rules and sign-in order, quiet test sign-ins, the owner endpoint, the badge, OAuth and MCP for connected apps) | passes, about 30 s (188 protocol, 54 web) |
+| test | `pnpm test` | protocol rules (`protocol/test/*.test.ts`: fold, regressions, witness, votes, seats, anchors, vectors folded in random orders, properties) and web units (`web/test/*.test.ts`: Lightning invoices, canonical host, seals, vote rules on a hundred dots, orangecheck link rules and sign-in order, quiet test sign-ins, the owner endpoint, the badge, OAuth and MCP for connected apps, the mail templates, venture addresses and taglines) | passes, about 30 s (190 protocol, 58 web) |
 | build | `pnpm build` | the production Next build | passes; CPU heavy, run it through the machine's heavy-job wrapper if it has one |
 | verify | `pnpm verify <venture url>` | the independent verifier against a real venture | see [verify](features/verify.md) |
 

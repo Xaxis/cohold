@@ -197,7 +197,8 @@
 }
 .v-row {
   display: grid;
-  grid-template-columns: 7em 56px minmax(0, 1fr) auto;
+  /* rem, not em: the header row's smaller type would shrink an em column out of line. */
+  grid-template-columns: 7rem 56px minmax(0, 1fr) auto;
   gap: 24px;
   align-items: center;
   padding: 18px 0;
@@ -404,6 +405,7 @@ a.v-row:hover strong {
 }
 .how-part:first-child {
   border-top: 0;
+  padding-top: 0;
 }
 .how-part > h2 {
   display: flex;
@@ -417,6 +419,12 @@ a.v-row:hover strong {
   font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--engrave);
+}
+/* Commands wrap between words, never inside one: a broken URL can't be copied. */
+.how-part pre.shell {
+  word-break: normal;
+  overflow-wrap: break-word;
+  margin-bottom: 16px;
 }
 .how-part > p {
   font-family: var(--sans);
@@ -460,7 +468,7 @@ a.v-row:hover strong {
   gap: 6px;
   font-family: var(--mono);
   font-size: 0.7rem;
-  color: var(--brass);
+  color: var(--ink-2);
 }
 .rec-id .seal-svg {
   width: 28px;
@@ -713,7 +721,7 @@ a.v-row:hover strong {
   stroke-width: 1.5;
 }
 .pv-r1 {
-  fill: color-mix(in srgb, var(--brass) 5%, transparent);
+  fill: color-mix(in srgb, var(--ink) 4%, transparent);
   stroke-dasharray: 2 4;
 }
 .pv-r2 {
@@ -767,7 +775,7 @@ a.v-row:hover strong {
 }
 .pv-dot {
   fill: var(--card);
-  stroke: var(--brass);
+  stroke: var(--ink-2);
   stroke-width: 2;
 }
 .pv-node.lit .pv-dot {
@@ -808,14 +816,14 @@ a.v-row:hover strong {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  border: 2px solid var(--brass);
+  border: 2px solid var(--ink-2);
 }
 .pv-tier.t0 {
   background: var(--engrave);
   border-color: var(--engrave);
 }
 .pv-tier.t1 {
-  background: var(--brass);
+  background: var(--ink-2);
 }
 .pv-detail {
   min-height: 15rem;
@@ -1186,8 +1194,8 @@ a.v-row:hover strong {
   }
 }
 .pr-meter {
-  /* Owners past the free 25 are amber, against the first 25 in signature blue, in both themes. */
-  --pr-more: var(--brass);
+  /* Owners past the free 25 in ink, against the first 25 in signature blue, in both themes. */
+  --pr-more: var(--ink);
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 40px;
@@ -1438,18 +1446,41 @@ a.v-row:hover strong {
   height: 1.5px;
   background: var(--rule-2);
 }
+.pr-short {
+  display: none;
+}
+/* On a phone each feature takes a line of its own, with the three plans' answers in a row under
+   it: three narrow columns beside a fourth left feature names six lines tall. */
 @media (max-width: 700px) {
-  .pr-table thead th,
-  .pr-table thead td,
-  .pr-table tbody td,
-  .pr-table tbody th {
-    padding: 10px 6px;
+  .pr-table,
+  .pr-table thead,
+  .pr-table tbody {
+    display: block;
+  }
+  .pr-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pr-table thead td {
-    width: 31%;
+    display: none;
+  }
+  .pr-table thead th,
+  .pr-table tbody td {
+    width: auto;
+    padding: 10px 8px;
+  }
+  .pr-table tbody th {
+    grid-column: 1 / -1;
+    padding: 14px 0 4px;
+    font-size: 0.92rem;
+    border-bottom: 0;
+  }
+  .pr-table tbody td {
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.82rem;
   }
   .pr-big {
-    font-size: 1.3rem;
+    font-size: 1.5rem;
   }
   .pr-name {
     font-size: 0.95rem;
@@ -1458,22 +1489,22 @@ a.v-row:hover strong {
   .pr-table thead th > .pr-who {
     display: none;
   }
-  .pr-table tbody th {
-    font-size: 0.82rem;
-  }
-  .pr-table tbody td {
-    font-size: 0.78rem;
+  .pr-table thead th > .pr-short {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--ink-3);
   }
 }
 .pr-soon {
   display: inline-block;
   margin-left: 8px;
   padding: 0 6px;
-  border: 1px solid var(--brass);
+  border: 1px solid var(--rule-2);
   font-family: var(--mono);
   font-size: 0.68rem;
   line-height: 1.5;
-  color: var(--brass);
+  color: var(--ink-3);
   vertical-align: 0.1em;
 }
 .pr-soon-note {
@@ -1503,14 +1534,12 @@ a.v-row:hover strong {
   border-top: 2px solid var(--ink);
   color: var(--ink-2);
 }
-.pr-never s {
+.pr-never b {
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1;
   color: var(--ink);
-  text-decoration-color: var(--danger);
-  text-decoration-thickness: 0.09em;
 }
 .pr-asked dl {
   margin: 0;
@@ -1600,8 +1629,11 @@ a.v-row:hover strong {
 .tm-toc li {
   counter-increment: tm;
 }
+/* The number in a column of its own, so a long title wraps under its words, not under the number. */
 .tm-toc a {
-  display: block;
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  align-items: baseline;
   padding: 6px 0 6px 16px;
   color: var(--ink-2);
   text-decoration: none;
@@ -1612,7 +1644,6 @@ a.v-row:hover strong {
   font-family: var(--mono);
   font-size: 0.7rem;
   color: var(--engrave);
-  margin-right: 10px;
 }
 .tm-toc a:hover {
   color: var(--ink);

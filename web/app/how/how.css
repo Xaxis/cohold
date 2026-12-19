@@ -37,7 +37,7 @@
 .fold-arrow {
   font-family: var(--mono);
   font-size: 0.72rem;
-  color: var(--brass);
+  color: var(--ink-3);
   padding: 0 4px;
   display: grid;
   justify-items: center;
