@@ -84,7 +84,7 @@ An object with exactly these 11 keys. Each value is a decision rule.
 | Rule | Fields | Passes when |
 |---|---|---|
 | `{ "by": "founders" }` | none | Every founder seated when the proposal entered the register votes yes. |
-| `{ "by": "vote", "threshold_bp", "quorum_bp", "founder_consent" }` | `threshold_bp` 1 to 9,999; `quorum_bp` 0 to 10,000; `founder_consent` boolean | Yes votes are more than the threshold, enough weight took part, and, with `founder_consent`, every seated founder voted yes (a founder with no votes still gives or withholds consent). Exact rules in [REGISTER.md](REGISTER.md) sections 10 and 11. |
+| `{ "by": "vote", "threshold_bp", "quorum_bp", "founder_consent" }` | `threshold_bp` 1 to 9,999; `quorum_bp` 0 to 10,000; `founder_consent` boolean | Yes votes are more than the threshold, enough weight took part, and, with `founder_consent`, every seated founder voted yes (a founder with no votes still gives or withholds consent; with no founder seated at the snapshot, no vote with consent can pass). Exact rules in [REGISTER.md](REGISTER.md) sections 10 and 11. |
 
 | Decision | Plain name | Action it carries |
 |---|---|---|

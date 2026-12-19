@@ -925,3 +925,127 @@ describe("smaller fixes", () => {
     }
   });
 });
+
+describe("found in the fold review of 2026-12-19", () => {
+  test("a past provisional fold counts a ballot anchored later like one not anchored yet", () => {
+    const { rec, id } = twoFounders();
+    const p = asSigned(prop(id, id, H0 + 10), [ADA], H0 + 11);
+    const later = asSigned(bal(id, p.id, ADA), [ADA], H0 + 300);
+    const never = asSigned(bal(id, p.id, BEN), [BEN], null);
+    const s = fold([rec, p, later, never], at(H0 + 100, true));
+    const counted = (k: Key) => s.proposals[0]?.ballots.find((b) => b.voter === k.address)?.counted;
+    assert.equal(counted(BEN), true);
+    assert.equal(counted(ADA), true);
+    // A confirmed fold at that height sees neither.
+    const c = fold([rec, p, later, never], at(H0 + 100));
+    assert.ok(!c.proposals[0]?.ballots.some((b) => b.counted));
+  });
+
+  test("a renewal enacted more than a term after the lapse lapses its new term at its end", () => {
+    const c = defaultCharter();
+    c.founders.term_blocks = 2000;
+    c.founders.renewal_window_blocks = 500;
+    const f = asSigned(
+      formation([ADA, BEN], [issuance(ADA, 6_000_000), issuance(BEN, 4_000_000)], c),
+      [ADA, BEN],
+      H0 + 1,
+    );
+    const id = f.id;
+    const end = H0 + 2000;
+    const p = asSigned(
+      prop(id, id, end + 100, {
+        decision: "founder_renew",
+        action: { type: "renew_founder", address: ADA.address, term: 2 },
+      }),
+      [BEN],
+      end + 101,
+    );
+    const y = [
+      asSigned(bal(id, p.id, ADA), [ADA], end + 200),
+      asSigned(bal(id, p.id, BEN), [BEN], end + 200),
+    ];
+    // Recorded 2,500 blocks after the old term ended: the new term (2,000 blocks) is over too.
+    const r = asSigned(
+      res(id, p.id, end + 2500, p.id, y, T(10_000_000), "deadline"),
+      [BEN],
+      end + 2501,
+    );
+    const e = end + 2501;
+    const ada = (s: VentureState) => s.seats.find((x) => x.address === ADA.address);
+    const now = fold([f, p, ...y, r], at(e));
+    assert.equal(ada(now)?.term, 2);
+    assert.equal(ada(now)?.status, "lapsed");
+    assert.equal(ada(now)?.ended_at, end + 2000);
+    // One block on, the seat reads the same: the lapse was already counted at the resolution's own
+    // height, not found a block later.
+    assert.deepEqual(ada(fold([f, p, ...y, r], at(e + 1))), ada(now));
+    // So an entry after it can't act on a seat that had already ended.
+    const quit: ResignBody = {
+      cohold: 1,
+      type: "resign",
+      venture: id,
+      prev: r.id,
+      height: end + 2500,
+      address: ADA.address,
+    };
+    const s = fold([f, p, ...y, r, asSigned(quit, [ADA], end + 2500)], at(e + 10));
+    assert.equal(ada(s)?.status, "lapsed");
+    assert.equal(ada(s)?.ended_at, end + 2000);
+  });
+
+  test("a late renewal can't restore shares into a class the charter has since dropped", () => {
+    const c = defaultCharter();
+    c.founders.term_blocks = 26_280;
+    c.classes.push({
+      id: "fclass",
+      name: "Founder",
+      authorized: 10_000_000,
+      votes_per_share: 1,
+      sunset: null,
+      liquidation_rank: 0,
+    });
+    const vest = {
+      start: H0,
+      cliff_blocks: 52_560,
+      duration_blocks: 210_240,
+      period_blocks: 4_380,
+      milestones: [],
+    };
+    const f = asSigned(
+      formation([ADA], [issuance(ADA, 1_000_000, vest, "fclass"), issuance(CY, 5_000_000)], c),
+      [ADA, CY],
+      H0 + 1,
+    );
+    const id = f.id;
+    // Ada lapses before her cliff: all her fclass shares are cancelled, and an amendment drops it.
+    const end = H0 + 26_280;
+    const c2: Charter = structuredClone(c);
+    c2.version = 2;
+    c2.classes = c2.classes.filter((x) => x.id !== "fclass");
+    const all = T(5_000_000, 0, 0, true, 5_000_000);
+    const p1 = asSigned(
+      prop(id, id, end + 10, { decision: "amend", action: { type: "amend", charter: c2 } }),
+      [CY],
+      end + 11,
+    );
+    const b1 = asSigned(bal(id, p1.id, CY), [CY], end + 20);
+    const r1 = asSigned(res(id, p1.id, end + 30, p1.id, [b1], all), [CY], end + 31);
+    const p2 = asSigned(
+      prop(id, r1.id, end + 40, {
+        decision: "founder_renew",
+        action: { type: "renew_founder", address: ADA.address, term: 2 },
+      }),
+      [CY],
+      end + 41,
+    );
+    const b2 = asSigned(bal(id, p2.id, CY), [CY], end + 50);
+    const r2 = asSigned(res(id, p2.id, end + 60, p2.id, [b2], all), [CY], end + 61);
+    const s = fold([f, p1, b1, r1, p2, b2, r2], at(end + 100));
+    const e2 = s.entries.find((x) => x.id === r2.id);
+    assert.equal(e2?.status, "rejected");
+    assert.match(e2?.reason ?? "", /fclass/);
+    // Nothing was restored: Ada holds no shares in a class the charter doesn't have.
+    const ada = s.holders.find((h) => h.address === ADA.address);
+    assert.equal(ada?.outstanding ?? 0, 0);
+  });
+});

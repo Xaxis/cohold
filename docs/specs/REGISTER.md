@@ -395,8 +395,9 @@ group is empty. The recovery path is a vote, and a vote needs no registrar: any 
 votes can propose `founder_appoint`, ballots are signed by their voters, and a resolution needs
 one signature from anyone (section 3). When the resolution is enacted the appointed founder is
 seated and is the registrar again. This works when `decisions.founder_appoint` is decided by
-`{ "by": "vote" }`, as in the default charter. A `{ "by": "founders" }` rule can never pass with
-nobody seated, so such a charter would first need an `amend` by vote to change it.
+`{ "by": "vote" }` without `founder_consent`, as in the default charter. A `{ "by": "founders" }`
+rule, or a vote with `founder_consent`, can never pass with nobody seated, so such a charter would
+first need an `amend` by a vote without consent to change it.
 
 ## 9. Vesting
 

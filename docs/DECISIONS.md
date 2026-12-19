@@ -219,3 +219,30 @@ Why: the owner asked for orangecheck to wrap Cohold's own login, so each account
 identity beside its Bitcoin keys, with no step for the person. Sending only a random id keeps that
 from becoming a way to learn who uses Cohold.
 
+
+## D18. The fold follows its spec where the two disagreed, without a new version
+
+A review of the fold on 2026-12-19 found three places where `protocol/src/fold.ts` did not do what
+the specs say:
+
+- **A late renewal.** REGISTER §8.4: a founder renewed after their term ran out starts the new term
+  where the old one ended, and "lapses are then processed again up to e". The fold skipped that
+  pass, so a renewal recorded more than a full term late left the seat seated past its new term's
+  end, until the next fold height found it lapsed. Now the lapse is counted at the renewal's own
+  height, at the new term's end.
+- **A restore into a dropped class.** CHARTER §3: a late renewal's restored shares must fit their
+  class. The fold checked only classes still in the charter, so a renewal after an amendment
+  dropped a class put shares back into a class the charter no longer had. Such a renewal is now
+  refused.
+- **A ballot seen from the past.** REGISTER §10.2: a signature anchored after the fold's height
+  is "treated as not anchored yet". A provisional fold at a past height counted a ballot never
+  anchored, from its proposal's height, but not one anchored later. Both now count alike.
+
+Each changes state only in those cases. Every live venture folds to the same state roots with and
+without the change (checked against each one's bundle with real anchors, in both views, at 410
+heights from its formation to one and four years ahead), and no test vector moves, so records and roots already signed are
+untouched. That is why this is a fix to the implementation and not a protocol version: the
+version is what the specs say, and the specs did not change.
+
+Why: anyone verifying a venture reads the specs, and the fold must be what they read. A gap
+between the two is a bug in the fold.

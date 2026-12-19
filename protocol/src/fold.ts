@@ -391,6 +391,12 @@ function endSeat(
 /** Ends every term that ran out at or before `h`, in order. */
 function advance(w: Work, h: Height) {
   if (h <= w.height) return;
+  lapseUpTo(w, h);
+  w.height = h;
+}
+
+/** Ends, in order, every seat whose term ran out by `h`, each at its own term's end. */
+function lapseUpTo(w: Work, h: Height) {
   for (;;) {
     let next: SeatState | undefined;
     for (const s of w.seats.values()) {
@@ -400,7 +406,6 @@ function advance(w: Work, h: Height) {
     if (!next) break;
     endSeat(w, next, next.term_end, "lapsed", null);
   }
-  w.height = h;
 }
 
 function addLots(w: Work, record: RecordId, issuances: Issuance[], h: Height) {
@@ -458,6 +463,13 @@ function checkRestore(w: Work, seat: SeatState, h: Height) {
     if (after <= before) continue;
     outstanding.set(l.class, (outstanding.get(l.class) ?? 0) + after - before);
     grew.add(l.class);
+  }
+  // A class an amendment dropped can't take shares back: the charter no longer has it (CHARTER §3).
+  for (const id of grew) {
+    if (!w.charter.classes.some((c) => c.id === id))
+      reject(
+        `restoring the founder's cancelled shares would put them back in class "${id}", which the charter no longer has`,
+      );
   }
   for (const c of w.charter.classes) {
     const n = outstanding.get(c.id) ?? 0;
@@ -936,9 +948,10 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
       // Anchored after this height: as far as a fold at `at` knows, not anchored at all.
       const anchored = sig !== null && sig <= at ? sig : null;
       const pending = anchored === null;
-      // A ballot declares no height: before its anchor, a provisional fold counts it from the
-      // block its proposal took effect, the earliest it could have been cast.
-      const time = anchored ?? (provisional && sig === null ? p.opened : INF);
+      // A ballot declares no height: before its anchor (or before an anchor this fold can't see
+      // yet, REGISTER §10.2), a provisional fold counts it from the block its proposal took
+      // effect, the earliest it could have been cast.
+      const time = anchored ?? (provisional ? p.opened : INF);
       const st: BallotState = {
         id: r.id,
         voter: b.voter,
@@ -1340,8 +1353,9 @@ export function fold(input: readonly SignedRecord[], opts: FoldOptions): Venture
           s.term_start = boundary;
           s.term_end = boundary + w.charter.founders.term_blocks;
           s.history.push({ height: e, event: `renewed for term ${String(a.term)}`, record: r.id });
-          w.height = Math.min(w.height, e);
-          advance(w, e);
+          // A renewal recorded more than a term late starts a term that has already run out: lapse
+          // it at its end, as REGISTER §8.4 says, before anything after it acts on the seat.
+          lapseUpTo(w, e);
         } else if (a.type === "milestone") {
           (w.lots.get(a.lot) as LotState).resolved[a.milestone] = e;
         }
