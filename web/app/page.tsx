@@ -95,6 +95,9 @@ export default async function Landing() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-grid">
           <div className="hero-copy">
+            {/* An outside uptime check reads this exact sentence as proof the home page works: it
+                is the one text only a working home page carries. Reword it only after the owner's
+                monitoring is told the new words, or the site is reported down. */}
             <h1 id="hero-title">The cap table nobody can quietly edit.</h1>
             <p className="lede">
               Cohold keeps a venture&apos;s shares, charter and votes as records its owners sign
