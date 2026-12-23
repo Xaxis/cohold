@@ -673,6 +673,33 @@ a.v-row:hover strong {
   min-width: 0;
 }
 
+/* /key: deleting the account. What stays is ruled off from what goes; the confirm field sits under
+   its own rule, so the danger button never shares a line with anything else on the page. */
+.del-stays {
+  margin-top: 16px;
+}
+.del-stays li {
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--ink);
+}
+.del-stays li + li {
+  margin-top: 8px;
+}
+.del-yours {
+  margin: 16px 0 0;
+  padding-left: 1.2em;
+}
+.del-yours li + li {
+  margin-top: 6px;
+}
+.del-confirm {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.del-confirm input {
+  max-width: 16rem;
+}
+
 /* /oauth/authorize: a checkbox beside its words, not above them. */
 .tick {
   display: flex;

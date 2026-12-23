@@ -84,7 +84,8 @@ after any failure.
 - **API and the whole signed flow:** `node --env-file=../.env scripts/smoke.ts
   http://localhost:$PORT "Smoke Test <name>"` (from `web/`) drives join, draft, invite,
   freeze, both founders signing, a vote, both ballots and the result, with real BIP-322
-  signatures, then re-verifies the public bundle; with `CRON_SECRET` set (local runs) it runs
+  signatures, then re-verifies the public bundle, and ends by deleting a founder's account (the
+  register still verifies, and the same key joins again and signs for the venture); with `CRON_SECRET` set (local runs) it runs
   the cron and checks the witness lists every signature. `SMOKE_ACT=1` adds an update, a key
   change and a resignation; `SMOKE_LIGHTNING=<address>` and `SMOKE_COSIGN=<project link>` add
   backing. Never `SMOKE_ACT` on the live demo.

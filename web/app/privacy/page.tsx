@@ -72,7 +72,7 @@ const FLOWS: Flow[] = [
     ring: 2,
     at: 150,
     gets: "The page you opened and where you came from. No cookies, nothing stored on your device; your IP address makes a daily anonymous count and is never stored.",
-    why: "So Cohold's operator knows which pages people use. Invitation links and drafts are never counted.",
+    why: "So Atypic, which runs Cohold, knows which pages people use. Invitation links and drafts are never counted.",
     when: "Open any page with ?ov_ignore=1 and this browser is never counted again.",
   },
   {
@@ -104,6 +104,9 @@ export default function PrivacyPage() {
           Your keys never leave your device. Cohold keeps what it needs to know who signed what, and
           makes that part public on purpose. Choose a part to see exactly what it gets.
         </p>
+        <p className="small muted">
+          Cohold is made and run by Atypic, a software business based in Alaska, United States.
+        </p>
       </header>
 
       <PrivacyMap flows={FLOWS} />
@@ -131,8 +134,8 @@ export default function PrivacyPage() {
             <li>Where and when you sign in.</li>
           </ul>
           <p className="hint">
-            Only Cohold's operator can look these up, to help you or to stop abuse. Cookies only
-            keep you signed in and guard sign-in codes; nothing follows you to other sites.
+            Only Atypic, which runs Cohold, can look these up, to help you or to stop abuse. Cookies
+            only keep you signed in and guard sign-in codes; nothing follows you to other sites.
           </p>
         </div>
       </section>
@@ -158,6 +161,12 @@ export default function PrivacyPage() {
             and this browser stays out of the visit counts.
           </li>
           <li>
+            <b>Delete your account.</b> At the foot of <Link href="/key#delete">your key</Link>{" "}
+            page. Cohold forgets your email and name, which keys are yours, your sessions, drafts,
+            connected apps and sign-in history, and deletes the orangecheck identity it made for you
+            unless you claimed it. If you signed in by email, a receipt goes there.
+          </li>
+          <li>
             <b>Read the code.</b> Everything here is in the{" "}
             <a href="https://github.com/Xaxis/cohold">open source</a>, including the{" "}
             <a href="https://github.com/Xaxis/cohold/blob/main/docs/THREAT_MODEL.md">
@@ -167,8 +176,8 @@ export default function PrivacyPage() {
           </li>
         </ol>
         <p className="hint">
-          Deleting an account isn't built yet. Your signed records would stay either way: they
-          belong to the register.
+          Deleting can't reach the register: records you signed stay there, public and permanent,
+          because anyone may already hold a copy. So put nothing private in a record.
         </p>
       </section>
     </div>

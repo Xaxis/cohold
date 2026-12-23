@@ -3,7 +3,7 @@
 Join or sign in by an emailed code, by signing a challenge with a Bitcoin key, or with
 OrangeCheck; then attach more keys to the account.
 
-<!-- covers: page:/signin, page:/key, api:* /api/auth/*, api:* /api/keys*, api:POST /api/me -->
+<!-- covers: page:/signin, page:/key, api:* /api/auth/*, api:* /api/keys*, api:* /api/me -->
 
 ## Sub-features
 
@@ -48,6 +48,18 @@ OrangeCheck; then attach more keys to the account.
 - passkey keys: `/key` derives a signing key from a passkey (PRF, then HKDF, then secp256k1)
   in the browser (`web/lib/keys.ts`); the private key never leaves it.
 - me: `POST /api/me` updates the display name.
+- delete: `DELETE /api/me {"confirm":"delete"}` (fresh session, else 403 `not_fresh`; without the
+  word 400 `unconfirmed`) deletes the account (`web/server/auth/forget.ts`): withdraws unpublished
+  records it started, deletes its audit rows (by id, and by email for email sign-ins) and the
+  person row (sessions, keys, challenges, drafts with their invitations, connected apps cascade),
+  then deletes its Connect identity at orangecheck (`oc.connect_deleted`; a claimed one is only
+  detached) and mails a receipt (`deletedMail`). Answers `{ok, identity}` and clears the cookie.
+  Records, stamps and anchors are untouched. When orangecheck can't be reached it writes
+  `oc.connect_left`, and the hourly cron (`forgotten` step, `retryForgotten`) retries for 30 days.
+  An identity that finishes provisioning after its account was deleted is deleted at once
+  (`connect.ts`). The /key card "Delete your account" (`app/key/DeleteAccount.tsx`) lists the
+  person's ventures, open drafts and pending records first; after deleting, the browser lands on
+  `/signin?deleted=1`, whose left panel says "Cohold has forgotten you".
 
 ## How to reach it
 
@@ -73,6 +85,17 @@ Proves it when: the mail file holds a code, and verify answers 200 with a
 Runtime, keys: the smoke run joins two people by key and, with `SMOKE_ACT=1`, adds a
 second key through `/api/keys`. Proves it when it prints `joined: Ada Founder bc1p...` and
 the key change step passes.
+
+Runtime, deleting an account: the smoke run's last phase (always on). Ben starts a proposal and
+leaves it unsigned, is refused without the word, deletes his account, finds his old cookie answers
+401 and the proposal 404, the bundle still verifies with every signature, then joins again with the
+same key and `/key` lists the venture under "You sign for". Proves it when it prints `delete: Ben's
+account deleted (orangecheck identity: deleted); his unsigned proposal withdrawn; all N signatures
+still verify; his key joined again and signs for <name>`. Read back: `select action, detail from
+cohold.audit_log where action in ('account.deleted','oc.connect_deleted','oc.connect_left') order
+by at desc limit 4`. For an email account, sign in by code, age the session (Gotchas) to see 403
+`not_fresh`, then delete: the last file in `$MAIL_DIR` for that address is "Your Cohold account is
+deleted.", and no `audit_log` row has that email as `actor`.
 
 Runtime, orangecheck identity: sign in by email code (above) on a local server whose `.env`
 has `OCHK_CONNECT_KEY`, open `/key`, wait a few seconds and reload. Proves it when the
@@ -122,4 +145,6 @@ through Connect; `forget-venture.ts` deletes them and prints their full dids.
   while the owner has closed sign-ups no new account is made by any route (`joinClosed`).
 - To check the freshness rule, age the session in the database
   (`update cohold.sessions set created_at = now() - interval '11 minutes' where person_id = ...`):
-  `/api/keys/challenge` and `/api/keys` then answer 403 `not_fresh`.
+  `/api/keys/challenge`, `/api/keys` and `DELETE /api/me` then answer 403 `not_fresh`.
+- Deleting an account never deletes records: forget-venture still removes a smoke venture whose
+  founders deleted their accounts (their stamps keep the venture, with `person_id` null).

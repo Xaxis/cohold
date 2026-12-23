@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 };
 
 /** The terms, numbered across sections as a charter's clauses are. Last changed: UPDATED. */
-const UPDATED = "December 14, 2026";
+const UPDATED = "December 23, 2026";
 
 const SECTIONS: { id: string; title: string; clauses: React.ReactNode[] }[] = [
   {
     id: "what",
     title: "What Cohold is",
     clauses: [
-      "Cohold (“we”) is the service at cohold.space. It lets the people behind a venture write a charter, sign it with Bitcoin keys, and keep their shares, seats and votes as signed records that anyone can check.",
+      "Cohold is the service at cohold.space, made and run by Atypic (“we”), a software business based in Alaska, United States. It lets the people behind a venture write a charter, sign it with Bitcoin keys, and keep their shares, seats and votes as signed records that anyone can check.",
       "Cohold is software. It is not a law firm, a broker-dealer, a funding portal, an exchange, an investment adviser or a transfer agent. It lists no offerings, matches no investors, and holds and moves no money.",
       "Nothing Cohold shows you is legal, tax or investment advice. Templates and checks help you write a charter; whether it suits your venture and your law is for you and your counsel.",
     ],
@@ -51,6 +51,7 @@ const SECTIONS: { id: string; title: string; clauses: React.ReactNode[] }[] = [
       "Don't use Cohold to offer or sell securities unlawfully, to defraud anyone, or to break any law that applies to you or your venture.",
       "Don't attack the service, get around its limits, or overload it. Reading public registers at a fair pace, by hand or by program, is welcome.",
       "We may suspend an account that breaks these terms. A suspension stops someone signing in; it never changes a register, which only signatures can change.",
+      "You can delete your account at any time, on your key page. That deletes what we keep about you. Like a suspension, it never changes a register: records you signed stay on it.",
     ],
   },
   {

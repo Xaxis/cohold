@@ -61,7 +61,9 @@ OpenTimestamps proofs moving.
 - privacy: `/privacy` ("What leaves your hands"): `PrivacyMap.tsx` draws your device, Cohold
   and the services it or your browser talks to as three rings; choosing a part lights its path and
   says what it gets and why. Then what is public (the register) against what is kept private, and
-  the person's choices (join without email, the orangecheck identity, `?ov_ignore=1`). Keep it in
+  the person's choices (join without email, the orangecheck identity, connected apps, `?ov_ignore=1`,
+  deleting the account from `/key#delete`). It names the operator under the lede: "Cohold is made
+  and run by Atypic, a software business based in Alaska, United States." Keep it in
   step with what the code sends: Connect (`connect.ts`), mail, the console's tracker (`ops.ts`),
   OpenTimestamps and the verifier's block explorers.
 - pricing: `/pricing` ("One price per venture."): `PriceMeter.tsx` lets the reader drag a
@@ -73,7 +75,9 @@ OpenTimestamps proofs moving.
   price and the pilot's end come from `web/lib/pricing.ts`; nothing bills yet (the pilot is free).
 - terms: `/terms` ("The terms, set out like a charter"): numbered clauses in the charter's own
   style (`.charter`), in sections linked from a contents list. They quote the pilot's end from
-  `web/lib/pricing.ts`.
+  `web/lib/pricing.ts`. Clause 1 names the operator (Atypic, "we", based in Alaska, United States);
+  "Using Cohold fairly" says an account can be deleted from the key page and that deleting, like a
+  suspension, never changes a register. Bump `UPDATED` with every change.
 - link previews: `/opengraph-image` (every page without its own) and `/v/<slug>/opengraph-image`
   (a venture's name, tagline, seal, ownership split and formation block, from its register) are
   1200x630 PNGs drawn by `web/components/OgCard.tsx` in the site's own type (WOFF files and their
@@ -87,7 +91,8 @@ OpenTimestamps proofs moving.
 - cron: `/api/cron/anchors` (Bearer `CRON_SECRET`; Vercel runs it every 10 minutes per
   `web/vercel.json`) signs the witness checkpoints that are due (`web/server/register/witness.ts`),
   resubmits stamps whose first calendar submission failed, upgrades pending proofs, and hourly
-  sweeps expired sign-in rows. Each step runs on its own: one that throws is named in `failed`
+  sweeps expired sign-in rows and retries deleting the orangecheck identities of deleted accounts
+  that orangecheck couldn't take (`forgotten`: `{deleted, left}`). Each step runs on its own: one that throws is named in `failed`
   and the run answers 500, but the others still run.
 - witness: `/api/witness` answers this host's publication witness (D16):
   `{"address":"bc1p...","grace_blocks":1008,"heartbeat_blocks":144}`, or `"address":null` when

@@ -409,7 +409,9 @@ Data protection law was not researched (not in research).
 **Cohold today.** Public: display names, addresses, holdings, vesting, ballots, signing times, entity
 details. Private to Cohold: emails, which keys belong to whom, IP prefixes in sessions, and an audit
 log that keeps full emails on sign-in events. Legal identity is meant for an encrypted private
-register (Phase 2, via OC Lock) behind `register_ref`, which is empty today.
+register (Phase 2, via OC Lock) behind `register_ref`, which is empty today. Anyone can delete their
+account from /key: that erases what Cohold keeps privately (THREAT_MODEL T19), never the register.
+The terms and privacy page name the operator: Atypic, based in Alaska, United States.
 
 **What changes with the answer.** Pseudonymous names by default, an explicit statement of what
 becomes public at the moment of signing, a retention limit for sessions and audit data, a data

@@ -375,6 +375,45 @@ if (witness.address && process.env.CRON_SECRET) {
     `witness: ${String(cps.length)} checkpoint(s) list all ${String(sigs.length)} signatures; a second run signed none`,
   );
 }
+// Deleting an account forgets the person, never the register. Ben starts a proposal and leaves it
+// unsigned, then deletes his account: the proposal is withdrawn, his old cookie is worthless, and the
+// bundle verifies with every signature it had. His same key then joins again as a new account that
+// signs for the venture. That account is deleted too, so the run leaves nobody behind.
+{
+  const tipNow = Number(await (await fetch("https://mempool.space/api/blocks/tip/height")).text());
+  const before = await verifyBundle(await bundle(slug));
+  const sigs = (r: typeof before) => r.records.reduce((n, x) => n + x.signatures.size, 0);
+  const unsigned: ProposalBody = {
+    cohold: 1,
+    type: "proposal",
+    venture: formationId,
+    prev: fold(before.records, { at: tipNow, provisional: true }).head,
+    height: tipNow,
+    decision: "general",
+    title: "Left unsigned",
+    text: "Withdrawn when the account that started it is deleted.",
+    action: null,
+    closes: tipNow + 1_008,
+  };
+  const unsignedId = await record(ben, unsigned);
+  await call(null, "GET", `/api/records/${unsignedId}`);
+  await expectRefusal(call(ben, "DELETE", "/api/me", {}), /400 .*unconfirmed/);
+  const oldCookie = ben.cookie;
+  const gone = await call(ben, "DELETE", "/api/me", { confirm: "delete" });
+  await expectRefusal(call({ ...ben, cookie: oldCookie }, "POST", "/api/me", { name: "x" }), /401/);
+  await expectRefusal(call(null, "GET", `/api/records/${unsignedId}`), /404/);
+  const after = await verifyBundle(await bundle(slug));
+  if (after.problems.length || sigs(after) !== sigs(before))
+    throw new Error(`deleting an account changed the register: ${JSON.stringify(after.problems)}`);
+  await join(ben);
+  const key = await (await fetch(`${ORIGIN}/key`, { headers: { cookie: ben.cookie } })).text();
+  if (!key.includes(`href="/v/${slug}"`) || !key.includes("You sign for"))
+    throw new Error("Ben's key, joined again, doesn't sign for the venture");
+  await call(ben, "DELETE", "/api/me", { confirm: "delete" });
+  console.log(
+    `delete: Ben's account deleted (orangecheck identity: ${String(gone.identity)}); his unsigned proposal withdrawn; all ${String(sigs(after))} signatures still verify; his key joined again and signs for ${NAME}`,
+  );
+}
 console.log(`OK ${ORIGIN}/v/${slug}`);
 
 async function expectRefusal(p: Promise<unknown>, why: RegExp) {

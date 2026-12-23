@@ -759,6 +759,16 @@ join for the same identity, becomes a sign-in; and a link that changed nothing i
 than starting a session for an identity the account doesn't hold. A link mails the account a
 notice, as a new key does.
 
+**Deleting an account** (`forget.ts`, `DELETE /api/me`). It needs a session from the last ten
+minutes and the word "delete", so a stolen cookie that is days old can't do it, and an email account
+is mailed a receipt. What a thief gains is small: deleting reaches only what Cohold keeps (email,
+name, which keys are the person's, sessions, drafts, connected apps, sign-in history, the Connect
+identity) and withdraws
+unpublished records the account started. The register and the keys are untouched: a passkey makes
+the same key again, so the person joins again and signs as before. The Connect identity is deleted
+at orangecheck, or only detached if the person claimed it; when orangecheck can't be reached, the
+hourly cron retries for 30 days from the `oc.connect_left` audit entry.
+
 **Sign out everywhere** (`oc-ended.ts`). A session started by orangecheck keeps the token's
 handle, audience and issue time. orangecheck's list of ended handles for cohold.space is read once
 a minute, signed with the project's secret: a session ended there is deleted here within about two
@@ -849,6 +859,11 @@ sign-in events.
   wallet key might, and then a person's holdings link to their coins.
 - One address used in several ventures links them (`venturesOf` in `web/server/ventures.ts` does
   exactly that for the home page).
+
+**Deleting an account** (T18) removes what Cohold holds about the person, except invitations other
+people sent to their address, which stay with those people's drafts, the masked address and network
+prefix the audit log keeps for each code request, and the sign-in limit counters keyed by the
+address, which the hourly sweep drops within two days. It cannot reach anything public.
 
 **What remains.** Published records cannot be erased, since anyone may hold a copy; the app should
 say plainly what becomes public before anyone signs. Ballots are open: Delaware does not require

@@ -84,7 +84,7 @@ export function ConnectedApps({ apps, mcpUrl }: { apps: WireApp[]; mcpUrl: strin
           ))}
         </ul>
       ) : (
-        <p className="small muted" style={{ margin: 0 }}>
+        <p className="small muted" style={{ marginBottom: 0 }}>
           None. Connect Claude, ChatGPT or another MCP app to <code className="mono">{mcpUrl}</code>{" "}
           to read your ventures and prepare records from there. It can never sign: you always sign
           here. <Link href="/connect">How to connect</Link>.

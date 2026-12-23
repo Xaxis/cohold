@@ -610,6 +610,8 @@ main {
   font-weight: 600;
   font-size: 0.94rem;
   letter-spacing: -0.005em;
+  /* The sans's word space is narrow at this weight: "Keep a key" read as "Keepa key". */
+  word-spacing: 0.08em;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -1857,6 +1859,10 @@ table.owners .hash {
   /* On a phone the form comes first: that is what the reader came for. */
   .door > .aside {
     order: 1;
+  }
+  /* Except right after deleting an account: first say that it worked. */
+  .door.deleted > .aside {
+    order: 0;
   }
 }
 

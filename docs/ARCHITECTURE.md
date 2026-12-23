@@ -256,7 +256,8 @@ the current tip twice, provisional and confirmed. Nothing derived is stored.
                   -> verifiedAnchor: header at that height must carry the proof's Merkle root,
                      carry real proof of work, and be the same at both explorers
                   -> anchors status 'confirmed', height, block_hash
- hourly           the same cron sweeps expired sessions, codes and rate counters
+ hourly           the same cron sweeps expired sessions, codes and rate counters, and retries
+                  deleting the orangecheck identities of deleted accounts (retryForgotten)
 ```
 
 - Calendars are `@orangecheck/stamp-ots`'s defaults: two run by the OpenTimestamps project and one

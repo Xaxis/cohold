@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { safeNext } from "@/lib/next";
+import { footprint } from "@/server/auth/forget";
 import { isFresh } from "@/server/auth/sessions";
 import { requireViewer } from "@/server/auth/viewer";
 import { pg } from "@/server/db";
 import { connectEnabled, env, ocEnabled } from "@/server/env";
 import { connectedApps } from "@/server/mcp/store";
+import { venturesOf } from "@/server/ventures";
 import { ConnectedApps } from "./ConnectedApps";
+import { DeleteAccount } from "./DeleteAccount";
 import { KeySetup } from "./KeySetup";
 import { OcIdentity } from "./OcIdentity";
 
@@ -38,6 +41,7 @@ export default async function KeyPage({
     connected: day(a.createdAt),
     used: a.usedAt ? day(a.usedAt) : null,
   }));
+  const [ventures, left] = await Promise.all([venturesOf(v.addresses), footprint(v.personId)]);
   return (
     <div className="narrow stack">
       {sp.welcome ? (
@@ -65,6 +69,12 @@ export default async function KeyPage({
         otherWayIn={!!v.email || keys.length > 0}
       />
       <ConnectedApps apps={apps} mcpUrl={`${env().PUBLIC_ORIGIN}/mcp`} />
+      <DeleteAccount
+        ventures={ventures.map((x) => ({ name: x.name, slug: x.slug }))}
+        drafts={left.drafts}
+        pending={left.pending}
+        fresh={isFresh(v.session)}
+      />
     </div>
   );
 }

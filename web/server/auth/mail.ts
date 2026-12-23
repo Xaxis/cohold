@@ -183,6 +183,23 @@ ${after(then)}`;
   };
 }
 
+/**
+ * The receipt for a deleted account, to the address Cohold just forgot: the last thing it sends. If
+ * someone else deleted it, the person learns at once, and that their keys are still theirs.
+ */
+export function deletedMail(to: string, origin: string, key: string): Mail {
+  const say = "Your Cohold account is deleted.";
+  const what =
+    "Cohold has deleted your email, name, drafts, sessions, connected apps and sign-in history, and no longer knows which keys are yours. Records you signed stay on their ventures' registers: they are public and permanent.";
+  const then =
+    "If this wasn't you, your keys are still yours: join again with the same passkey or wallet and you can sign for your ventures again.";
+  const text = `${say}\n\n${what}\n\n${then}\n\n${origin}\n`;
+  const body = `${lead(say)}
+${lead(what)}
+${after(then)}`;
+  return { to, subject: say, text, html: frame(say, body, origin), key };
+}
+
 /** Tells the person orangecheck sign-in was linked to their account: a new way in, like a key. */
 export function ocLinkedMail(to: string, did: string, origin: string, key: string): Mail {
   const say = "orangecheck sign-in was linked to your Cohold account:";

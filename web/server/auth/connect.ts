@@ -10,13 +10,14 @@
  *
  * A refusal or an outage never blocks Cohold's own sign-in: provisioning runs after the response,
  * and the cron retries anyone still without an identity, backing off up to a day between tries.
- * Cohold has no account deletion yet; the test cleanup (scripts/forget-venture.ts) deletes the
- * identities of the test people it forgets.
+ * Deleting an account deletes its identity too (forget.ts), as the test cleanup
+ * (scripts/forget-venture.ts) does for the test people it forgets.
  */
 import { connectClaimLink, connectProvision } from "@orangecheck/me-client/server";
 import { audit } from "../audit";
 import { pg } from "../db";
 import { env } from "../env";
+import { forgetIdentity } from "./forget";
 
 export type Provisioned = "made" | "had" | "off" | "refused";
 
@@ -47,8 +48,18 @@ export async function provision(
   }
   // Someone who linked orangecheck sign-in meanwhile keeps that did; this one is kept too, so it
   // can be deleted with the account.
-  await pg()`update cohold.people set did_connect = ${r.did_oc}, connect_tried_at = now()
+  const kept =
+    await pg()`update cohold.people set did_connect = ${r.did_oc}, connect_tried_at = now()
     where id = ${personId} and did_connect is null`;
+  if (!kept.count) {
+    // Deleted while orangecheck was making it (provisioning runs after a join's response): the
+    // identity goes the way of the account rather than outlive it.
+    const [still] = await pg()`select 1 from cohold.people where id = ${personId}`;
+    if (!still) {
+      await forgetIdentity(personId, r.did_oc);
+      return { result: "off" };
+    }
+  }
   await audit({ actor: personId, action: "oc.connect_made", detail: { is_new: r.is_new } });
   return { result: "made" };
 }

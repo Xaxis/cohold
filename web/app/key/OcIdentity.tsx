@@ -169,11 +169,11 @@ export function OcIdentity({
       ) : null}
 
       {!fresh ? (
-        <p className="note small" style={{ margin: 0 }}>
+        <p className="note small" style={{ marginBottom: 0 }}>
           For your safety, linking, unlinking and claiming need a sign-in from the last ten minutes.{" "}
           <button
             type="button"
-            className="btn ghost small"
+            className="btn small"
             disabled={!!busy}
             onClick={() => void again()}
           >

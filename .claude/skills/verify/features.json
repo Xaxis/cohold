@@ -47,6 +47,17 @@
   ],
   "features": [
     {
+      "id": "api:DELETE /api/me",
+      "kind": "api",
+      "entry": "web/app/api/me/route.ts",
+      "reach": "DELETE http://localhost:$PORT/api/me",
+      "area": "me",
+      "tests": [
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
+      ]
+    },
+    {
       "id": "api:DELETE /mcp",
       "kind": "api",
       "entry": "web/app/mcp/route.ts",
@@ -467,7 +478,8 @@
       "reach": "POST http://localhost:$PORT/api/me",
       "area": "me",
       "tests": [
-        "web/scripts/mcp-smoke.ts"
+        "web/scripts/mcp-smoke.ts",
+        "web/scripts/smoke.ts"
       ]
     },
     {

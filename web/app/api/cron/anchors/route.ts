@@ -1,4 +1,5 @@
 import { backfill } from "@/server/auth/connect";
+import { retryForgotten } from "@/server/auth/forget";
 import { sweep } from "@/server/auth/sessions";
 import { env } from "@/server/env";
 import { sweepOauth } from "@/server/mcp/store";
@@ -8,7 +9,8 @@ import { checkpointAll } from "@/server/register/witness";
 /**
  * Every ten minutes: sign the witness checkpoints that are due, submit signatures whose first
  * submission failed, upgrade pending OpenTimestamps proofs, give a few more people their
- * orangecheck identity (OC Connect); hourly, sweep expired sign-in rows and connected-app rows.
+ * orangecheck identity (OC Connect); hourly, sweep expired sign-in rows and connected-app rows, and
+ * retry deleting the orangecheck identities of deleted accounts that orangecheck couldn't take.
  */
 export async function GET(req: Request) {
   if (req.headers.get("authorization") !== `Bearer ${env().CRON_SECRET}`)
@@ -32,8 +34,9 @@ export async function GET(req: Request) {
   const connect = await step("connect", () => backfill(10));
   const swept = hourly ? await step("sweep", sweep) : null;
   const apps = hourly ? await step("apps", sweepOauth) : null;
+  const forgotten = hourly ? await step("forgotten", () => retryForgotten(20)) : null;
   return Response.json(
-    { checkpoints, submitted, anchors, connect, swept, apps, failed },
+    { checkpoints, submitted, anchors, connect, swept, apps, forgotten, failed },
     { status: failed.length ? 500 : 200 },
   );
 }
