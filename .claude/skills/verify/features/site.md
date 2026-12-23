@@ -77,7 +77,13 @@ OpenTimestamps proofs moving.
   style (`.charter`), in sections linked from a contents list. They quote the pilot's end from
   `web/lib/pricing.ts`. Clause 1 names the operator (Atypic, "we", based in Alaska, United States);
   "Using Cohold fairly" says an account can be deleted from the key page and that deleting, like a
-  suspension, never changes a register. Bump `UPDATED` with every change.
+  suspension, never changes a register. "The fine print" sets the governing law (Alaska, United
+  States, mirroring Atypic's own terms) and gives the private contact, `CONTACT_EMAIL` in
+  `web/lib/contact.ts` (hello@cohold.space, forwarded to the owner by the registrar's mail
+  forwarding; the domain's MX records are the registrar's, while sign-in mail still goes out
+  through Resend on `send.cohold.space`). /privacy gives the same address for privacy requests and
+  for deleting an account someone can't sign in to, and the deletion receipt (`deletedMail`) names
+  it. Bump `UPDATED` with every change.
 - link previews: `/opengraph-image` (every page without its own) and `/v/<slug>/opengraph-image`
   (a venture's name, tagline, seal, ownership split and formation block, from its register) are
   1200x630 PNGs drawn by `web/components/OgCard.tsx` in the site's own type (WOFF files and their

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Spy } from "@/components/Spy";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { PILOT_ENDS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -94,9 +95,20 @@ const SECTIONS: { id: string; title: string; clauses: React.ReactNode[] }[] = [
     clauses: [
       "Cohold's code is open source under the MIT license, which governs the code. These terms govern the service at cohold.space.",
       "Cohold is provided as it is. To the extent the law allows, we are not liable for indirect or consequential losses, and our total liability to you is limited to what you paid us in the 12 months before the claim, or $100 if that is more.",
+      <>
+        These terms are governed by the laws of the State of Alaska, United States, without regard
+        to its conflict-of-law rules. Any dispute about them or Cohold will be decided in the state
+        or federal courts located in Alaska, and you and Atypic agree to those courts&apos;
+        jurisdiction. If you are a consumer, you may also have the right to bring a claim where you
+        live. Before going to court, please write to us at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>: most problems are solved faster
+        that way.
+      </>,
       "If we change these terms, we say so on this page and, for a change that matters, by email or on the site at least 30 days before it takes effect.",
       <>
-        Questions about these terms: open an issue on{" "}
+        Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> for anything private: a
+        privacy request, help deleting your account, or a legal notice. Public questions about these
+        terms are welcome as an issue on{" "}
         <a href="https://github.com/Xaxis/cohold/issues">Cohold&apos;s code page</a>.
       </>,
     ],

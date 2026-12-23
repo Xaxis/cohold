@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { type Flow, PrivacyMap } from "./PrivacyMap";
 
 export const metadata: Metadata = {
@@ -105,7 +106,8 @@ export default function PrivacyPage() {
           makes that part public on purpose. Choose a part to see exactly what it gets.
         </p>
         <p className="small muted">
-          Cohold is made and run by Atypic, a software business based in Alaska, United States.
+          Cohold is made and run by Atypic, a software business based in Alaska, United States. For
+          a privacy request, write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </header>
 
@@ -164,7 +166,8 @@ export default function PrivacyPage() {
             <b>Delete your account.</b> At the foot of <Link href="/key#delete">your key</Link>{" "}
             page. Cohold forgets your email and name, which keys are yours, your sessions, drafts,
             connected apps and sign-in history, and deletes the orangecheck identity it made for you
-            unless you claimed it. If you signed in by email, a receipt goes there.
+            unless you claimed it. If you signed in by email, a receipt goes there. Can&apos;t sign
+            in to do it? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </li>
           <li>
             <b>Read the code.</b> Everything here is in the{" "}

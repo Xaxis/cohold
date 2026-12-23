@@ -2,6 +2,7 @@
  * Email through Resend: sign-in codes. There is no fallback sender: if cohold.space cannot send,
  * the request fails loudly rather than mail arriving from somewhere else.
  */
+import { CONTACT_EMAIL } from "../../lib/contact.ts";
 import { env } from "../env.ts";
 import { maskEmail } from "./people.ts";
 
@@ -191,8 +192,7 @@ export function deletedMail(to: string, origin: string, key: string): Mail {
   const say = "Your Cohold account is deleted.";
   const what =
     "Cohold has deleted your email, name, drafts, sessions, connected apps and sign-in history, and no longer knows which keys are yours. Records you signed stay on their ventures' registers: they are public and permanent.";
-  const then =
-    "If this wasn't you, your keys are still yours: join again with the same passkey or wallet and you can sign for your ventures again.";
+  const then = `If this wasn't you, your keys are still yours: join again with the same passkey or wallet and you can sign for your ventures again, and write to ${CONTACT_EMAIL}.`;
   const text = `${say}\n\n${what}\n\n${then}\n\n${origin}\n`;
   const body = `${lead(say)}
 ${lead(what)}
